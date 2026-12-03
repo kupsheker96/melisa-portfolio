@@ -156,3 +156,18 @@
     if (tries++ < 200) setTimeout(wait, 50);
   })();
 })();
+
+/* (Dec 3) Home: the top bar is there on the landing (the name) and on the footer, and steps away in between */
+(function () {
+  var D = document, W = window, H = D.documentElement;
+  var pick = function (s) { return [].filter.call(D.querySelectorAll(s), function (e) { return !e.closest('x-dc'); })[0]; };
+  var hero = null, mc = null, raf = 0;
+  var tick = function () {
+    raf = 0; hero = hero || pick('#top'); mc = mc || pick('.mainc'); if (!hero || !mc) return;
+    var vh = W.innerHeight, onHero = hero.getBoundingClientRect().bottom > vh * 0.35, onFoot = mc.getBoundingClientRect().bottom < vh * 0.3;
+    H.classList.toggle('me-barhide', !(onHero || onFoot));
+  };
+  var kick = function () { if (!raf) raf = requestAnimationFrame(tick); };
+  W.addEventListener('scroll', kick, { passive: true }); W.addEventListener('resize', kick);
+  var n = 0; (function wait() { tick(); if ((!hero || !mc) && n++ < 200) setTimeout(wait, 50); })();
+})();

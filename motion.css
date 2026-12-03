@@ -486,3 +486,11 @@ html.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:hover{background:#dfdfdb}
 @media (prefers-reduced-motion:reduce){.ab2{margin-top:0;height:calc(100svh + 560svh)}.ab2-ui .abw{transition:none!important;transform:none!important}}
 /* (Dec 3) the cards are a deck: the tail holds the last two being dealt off */
 @media (prefers-reduced-motion:no-preference){.cc-tail{height:120vh !important}.cc-in{transform-origin:50% 50% !important}}
+
+/* (Dec 3) Home: the top bar shows only on the landing and on the footer; everywhere else it steps away */
+html.me-home nav[aria-label="Main"],html.me-mu-top .me-mu{transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+html.me-home.me-barhide nav[aria-label="Main"],html.me-home.me-barhide .me-mu{opacity:0 !important;transform:translateY(-16px) !important;pointer-events:none !important}
+html.me-home.me-barhide nav[aria-label="Main"] *,html.me-home.me-barhide .me-mu *{pointer-events:none !important}
+/* the footer's first row sits under the bar, not behind it */
+html.me-home .foot .fstate{padding-top:64px !important}
+@media (max-width:639px){html.me-home .foot .fstate{padding-top:52px !important}}
