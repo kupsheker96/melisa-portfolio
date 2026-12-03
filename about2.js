@@ -115,7 +115,7 @@
         var u = sm(cl((f - R.dl[k]) / 0.68)), ax = A[k * 2], ay = A[k * 2 + 1], dx = B[k * 2] - ax, dy = B[k * 2 + 1] - ay, bow = Math.sin(u * Math.PI) * R.ar[k] * 0.22;
         var px = ax + dx * u - dy * bow, py = ay + dy * u + dx * bow, z = sA + (sB - sA) * u;
         R.px[k] = px; R.py[k] = py; px += R.ox[k]; py += R.oy[k];
-        ((R.vi[k] || R.ht[k] > 0.4) && z > P * 0.4 ? vv : R.ht[k] > 0.4 ? vl : z > P * 0.4 ? hi : lo).push(px - z / 2, py - z / 2, z);
+        (R.ht[k] > 0.4 && z > P * 0.4 ? vv : R.ht[k] > 0.4 ? vl : z > P * 0.4 ? hi : lo).push(px - z / 2, py - z / 2, z);
       }
       rects(x, lo, 'rgba(244,243,239,.4)'); rects(x, vl, 'rgba(142,107,255,.85)'); rects(x, hi, '#f4f3ef'); rects(x, vv, '#8e6bff');
     }
