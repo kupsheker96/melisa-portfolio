@@ -89,17 +89,22 @@ button{font:inherit;color:inherit}
 .c2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + 2vh) var(--pad) calc(var(--pad) * .9)}
 .c2 .hd{flex:none;text-align:center}
 .c2 .st{position:absolute;right:var(--pad);top:calc(56px + 2vh);text-align:right}
-.c2 .fig{flex:1 1 auto;width:100%;min-height:140px;margin:clamp(12px,2.4vh,28px) 0}
+.c2 .fig{flex:0 1 62svh;width:100%;min-height:140px;margin:auto 0}
+/* the second page: a cream sheet that swells up out of dots (like the violet roles screen), black type */
+.c2 .pg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + 2vh) var(--pad);color:var(--bg);visibility:hidden}
+.c2 .pg.on{visibility:visible}
+.c2 .pg .lab{position:absolute;left:0;right:0;top:calc(56px + 2vh);text-align:center;color:#6d7078}
 .c2 .txt{flex:none;width:100%;text-align:center}
-.c2 .main{max-width:27ch;margin:0 auto;font:420 clamp(20px,2.05vw,36px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.c2 .main{max-width:25ch;margin:0 auto;font:440 clamp(26px,3.5vw,60px)/1.12 'Archivo',sans-serif;letter-spacing:-.025em;text-wrap:balance}
 .c2 .main .nw{white-space:nowrap}
 .c2 .main .k{transition:background .5s var(--ease),color .5s var(--ease);padding:0 .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.c2 .main .k.hl{background:var(--ink);color:var(--bg)}
-.c2 .main .k.hl.v{background:var(--vio);color:#121316}
-.c2 .main .k.hl .wi{color:var(--bg)!important}
-.c2 .wi{color:#4d5058}
-.c2 .sub{flex:none;margin:clamp(14px,2.6vh,30px) auto 0;max-width:50ch;text-align:center;font:400 clamp(15px,1.2vw,20px)/1.4 'Archivo',sans-serif;text-wrap:balance}
-@media (max-width:760px){.c2 .main{font-size:19px;max-width:22ch}.c2 .sub{font-size:14px;max-width:34ch}.c2 .st{display:none}}
+.c2 .main .k.hl{background:var(--bg)}
+.c2 .main .k.hl .wi{color:var(--ink)!important}
+.c2 .main .k.hl.v{background:var(--vio)}
+.c2 .main .k.hl.v .wi{color:var(--bg)!important}
+.c2 .wi{color:#cfcec9}
+.c2 .sub{flex:none;margin:clamp(20px,4vh,44px) auto 0;max-width:46ch;text-align:center;font:420 clamp(16px,1.45vw,23px)/1.4 'Archivo',sans-serif;text-wrap:balance}
+@media (max-width:760px){.c2 .main{font-size:clamp(19px,5.6vw,26px);max-width:100%}.c2 .sub{font-size:15px;max-width:30ch}.c2 .st{display:none}}
 
 /* ===== 3 · Three questions, centred ===== */
 .c3 .intro{position:absolute;left:0;right:0;top:calc(68px + 4vh);text-align:center;margin:0;font:380 clamp(18px,1.6vw,26px)/1.2 'Archivo',sans-serif;letter-spacing:-.01em}
@@ -254,27 +259,25 @@ C[1] = { name: 'Fields', h: 420,
   } };
 
 /* =========================== 2 · Both, differently =========================== */
-C[2] = { name: 'Both, differently', h: 520,
+C[2] = { name: 'Both, differently', h: 760,
   lead: 'The sentence acted out, as a lenticular print made of the Index’s dots. The dots rise into HOW THINGS WORK; scroll turns the print and every column flips like a slat, in a wave from the centre, into WHY PEOPLE INTERACT; one more turn and both phrases settle together, one in cream and one in violet. Looking at both, differently.',
   pts: [['What changed', 'Alignment: the page is now one centred column (label, dot type, statement, subtext), so the type is sized to the space it has and can never overlap the statement again. Text: the dot letters no longer mix two phrases column by column, which is what made them unreadable; each state is one clean phrase, and the last state shows both phrases on their own lines. The subtext is balanced, so no single word hangs on the last line.'],
         ['Motion', 'Entry: the dots rise from below into the first phrase, centre first. Flips: each column turns like a slat (it narrows to an edge, then opens on the other side), lifts slightly as it turns, and the wave front glows violet as it sweeps outward. Every step is scroll-scrubbed with eased, overlapping columns, so it flows instead of snapping. The matching words in the statement highlight as each phrase lands.'],
         ['Dots', 'The Index’s square dots on a dim grid; violet only for the wave front and for the second phrase in the last state.'],
         ['Small reward', 'Move the cursor over the field and the columns under it turn ahead, as if you were tilting the print; tap on a phone to do the same.'],
         ['In / out', 'Enters from the hero’s dot dissolve; the two-colour final state leads straight into the violet roles screen.'],
-        ['Reading', 'The statement and subtext now read with the scroll: each word starts dim, passes through violet (the same violet as the dots’ wave front) and settles in cream, in reading order. The three parts of the sentence finish just as their dot phrase lands, and the subtext reads in last. The dot grid is cleared behind the text so it stays legible.'],
+        ['Second page', 'Once both phrases have landed, a cream sheet swells up from the bottom out of square dots, with a violet leading edge, the same way the violet roles screen comes in. The statement then reads on its own page in black: each word goes from pale grey through violet to black in reading order, each part of the sentence highlights as it finishes, and the subtext reads in last.'],
         ['Mobile', 'Same column; each phrase on three lines so the type stays large, the final state on four; finer pitch; tap to tilt.']],
   build: function () {
     var P = small ? 6 : 9, cols = Math.ceil(Wd / P) + 1, rows = Math.ceil(Ht / P) + 1;
     var html = esc(MAIN).replace('how things work,', '<span class="nw"><span class="k k1">how things work</span>,</span>').replace('why people interact with them,', '<span class="nw"><span class="k k2">why people interact with them</span>,</span>').replace('look at both differently.', '<span class="nw"><span class="k k3">look at both differently</span>.</span>');
-    ui.innerHTML = '<div class="c2"><span class="hd lab rise">[ About ]</span><span class="st lab rise">01 / 03</span><div class="fig"></div><div class="txt"><p class="main"></p></div><p class="sub"></p></div>';
+    ui.innerHTML = '<div class="c2"><span class="hd lab rise">[ About ]</span><span class="st lab rise">01 / 03</span><div class="fig"></div><div class="pg" aria-label="About"><span class="lab">[ About ]</span><div class="txt"><p class="main"></p></div><p class="sub"></p></div></div>';
     var main = ui.querySelector('.main'); splitLines(main, html, false); var subEl = ui.querySelector('.sub'); splitLines(subEl, esc(SUB), false);
     // scroll reading: the statement fills in three parts, each finishing as its dot phrase lands; the subtext fills last
     var WS = [], seg = 0, mw = [].slice.call(main.querySelectorAll('.wi')), sw = [].slice.call(subEl.querySelectorAll('.wi'));
     var segs = [[], [], [], sw]; mw.forEach(function (w) { segs[seg].push(w); if (/,$/.test(w.textContent) && seg < 2) seg++; });
-    var WIN = [[0.03, 0.27], [0.29, 0.52], [0.55, 0.76], [0.76, 0.95]];
+    var WIN = [[0.6, 0.71], [0.71, 0.8], [0.8, 0.89], [0.88, 0.96]];
     segs.forEach(function (g, si) { g.forEach(function (w, j) { var a = WIN[si][0], b = WIN[si][1], n = Math.max(1, g.length); WS.push({ el: w, t0: a + (b - a) * 0.72 * j / n, d: (b - a) * 0.34, f: -1 }); }); });
-    var tr = ui.querySelector('.txt').getBoundingClientRect(), ur = subEl.getBoundingClientRect(), sr0 = stage.getBoundingClientRect();
-    var clr = [Math.min(tr.left, ur.left) - sr0.left - 28, tr.top - sr0.top - 22, Math.max(tr.right, ur.right) - sr0.left + 28, ur.bottom - sr0.top + 22];
     var fr = ui.querySelector('.fig').getBoundingClientRect(), sr = stage.getBoundingClientRect();
     var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
     if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
@@ -284,7 +287,7 @@ C[2] = { name: 'Both, differently', h: 520,
     var ab1 = mk(abL, small ? [0, 1] : [0], 1.16), ab2 = mk(abL, small ? [2, 3] : [1], 1.16), ab = new Float32Array(ab1.length), abc = new Uint8Array(ab1.length);
     for (var i = 0; i < ab.length; i++) { ab[i] = Math.max(ab1[i], ab2[i]); abc[i] = ab2[i] > ab1[i] ? 1 : 0; }
     var MK = [{ v: new Float32Array(ab.length) }, { v: A }, { v: B }, { v: ab, c: abc }];
-    var R0 = { P: P, cols: cols, rows: rows, MK: MK, WS: WS, clr: clr, main: main, hd: ui.querySelector('.hd'), sub: subEl, st: ui.querySelector('.st'), k: [1, 2, 3].map(function (i) { return [].slice.call(main.querySelectorAll('.k' + i)); }), mx: -1e4, pt: -1e4, ph: -1 };
+    var R0 = { P: P, cols: cols, rows: rows, MK: MK, WS: WS, PW: small ? 10 : 14, pg: ui.querySelector('.pg'), main: main, hd: ui.querySelector('.hd'), sub: subEl, st: ui.querySelector('.st'), k: [1, 2, 3].map(function (i) { return [].slice.call(main.querySelectorAll('.k' + i)); }), mx: -1e4, pt: -1e4, ph: -1 };
     var hov = function (e) { var b = stage.getBoundingClientRect(); R0.mx = e.clientX - b.left; R0.pt = performance.now(); kick(); };
     stage.onpointermove = function (e) { if (e.pointerType === 'mouse') hov(e); }; stage.onpointerdown = function (e) { if (e.pointerType !== 'mouse') hov(e); };
     stage.onpointerleave = function () { R0.mx = -1e4; kick(); };
@@ -292,16 +295,21 @@ C[2] = { name: 'Both, differently', h: 520,
   },
   draw: function (q, t) {
     var P = R.P, cols = R.cols, rows = R.rows, MK = R.MK, PI = Math.PI;
-    setOn(R.hd, q > 0.01); setOn(R.st, q > 0.01); setOn(R.main, q > 0.02); setOn(R.sub, q > 0.66);
-    var ink0 = [77, 80, 88], vi = [142, 107, 255], ink1 = [244, 243, 239];
+    // page 1 (0 to .5): the dot print, timed as before; .5 to .6: a cream sheet swells up out of dots; .6 on: the statement reads in black
+    var qq = q; q = cl(q / 0.5) * 0.8;
+    var g = cl((qq - 0.5) / 0.1), full = g >= 1;
+    setOn(R.hd, qq > 0.01 && !full); setOn(R.st, qq > 0.01 && !full); setOn(R.pg, qq > 0.585); setOn(R.main, qq > 0.585); setOn(R.sub, qq > 0.86);
+    var ink0 = [207, 206, 201], vi = [142, 107, 255], ink1 = [18, 19, 22];
     R.WS.forEach(function (w) {
-      var f = sm(cl((q - w.t0) / w.d)); f = Math.round(f * 40) / 40; if (f === w.f) return; w.f = f;
+      var f = sm(cl((qq - w.t0) / w.d)); f = Math.round(f * 40) / 40; if (f === w.f) return; w.f = f;
       var u = f < 0.5 ? f * 2 : (f - 0.5) * 2, A = f < 0.5 ? ink0 : vi, B = f < 0.5 ? vi : ink1;   // dim, then the violet scan, then ink
       w.el.style.color = 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * u) + ',' + Math.round(A[1] + (B[1] - A[1]) * u) + ',' + Math.round(A[2] + (B[2] - A[2]) * u) + ')';
     });
     var ph = q < 0.4 ? 0 : q < 0.66 ? 1 : 2;
     if (ph !== R.ph) { R.ph = ph; R.st.textContent = '0' + (ph + 1) + ' / 03'; }
-    R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === ph && q > (i ? 0 : 0.17)); e.classList.toggle('v', i === 2); }); });
+    var hk = qq < 0.715 ? -1 : qq < 0.805 ? 0 : qq < 0.895 ? 1 : 2;   // on the page, each part highlights as it finishes reading
+    R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === hk); e.classList.toggle('v', i === 2); }); });
+    if (full) { x.fillStyle = '#f4f3ef'; x.fillRect(0, 0, Wd, Ht); return false; }
     var lens = 0, LR = small ? 70 : 120; if (R.mx > -1e3) lens = FINE ? 1 : cl(1 - (t - R.pt) / 1400);
     // three turns of the print: rise in, A to B, B to both; each column starts later the further it is from the centre
     var T = [[0.0, 0.17], [0.27, 0.15], [0.53, 0.15]], SPR = 0.09;
@@ -318,12 +326,21 @@ C[2] = { name: 'Both, differently', h: 520,
       else { var a = f * PI; if (f < 0.5) { M = MK[k]; sc = Math.cos(a); } else { M = MK[k + 1]; sc = -Math.cos(a); } dy = -Math.sin(a) * P * 1.1; hot = sc < 0.45; }
       for (var r = 0; r < rows; r++) {
         var i = r * cols + c, v = M.v[i], py = r * P + P / 2;
-        if (v < 0.08 || sc < 0.03) { if (px > R.clr[0] && px < R.clr[2] && py > R.clr[1] && py < R.clr[3]) continue; dim.push(px - ds / 2, py - ds / 2, ds, ds); continue; }
+        if (v < 0.08 || sc < 0.03) { dim.push(px - ds / 2, py - ds / 2, ds, ds); continue; }
         var sz = P * 0.9 * Math.min(1, v), w = Math.max(1, sz * sc), oy = k === 0 ? dy * (0.35 + hash(c, r) * 0.9) : dy;
         (hot || (M.c && M.c[i]) ? vio : ink).push(px - w / 2, py - sz / 2 + oy, w, sz);
       }
     }
     rects4(x, dim, 'rgba(244,243,239,.2)'); rects4(x, ink, '#f4f3ef'); rects4(x, vio, '#8e6bff');
+    if (g > 0) {   // the sheet: cream squares grow from the bottom edge up, a ragged dithered front, violet on the leading edge
+      var PW = R.PW, cr = [], vf = [], gc = Math.ceil(Wd / PW) + 1, gr = Math.ceil(Ht / PW) + 1;
+      for (var r2 = 0; r2 < gr; r2++) for (var c2 = 0; c2 < gc; c2++) {
+        var yn = 1 - (r2 * PW + PW / 2) / Ht, tt = cl((g * 1.55 - yn * 1.1 - hash(c2, r2) * 0.3) / 0.22);
+        if (tt <= 0) continue; var z = PW * 1.08 * eo(tt), cx = c2 * PW + PW / 2, cy = r2 * PW + PW / 2;
+        (tt < 0.5 ? vf : cr).push(cx - z / 2, cy - z / 2, z, z);
+      }
+      rects4(x, vf, '#8e6bff'); rects4(x, cr, '#f4f3ef');
+    }
     return !FINE && lens > 0;
   } };
 
