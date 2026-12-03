@@ -4,3 +4,8 @@
 /runday.html /#work 301
 /elfo /#work 301
 /elfo.html /#work 301
+/lab/about-lab-3.html /lab/about-1.html 301
+/lab/about-lab-2.html /lab/about-1.html 301
+/lab/about-lab.html /lab/about-1.html 301
+/lab /lab/about-1.html 302
+/lab/ /lab/about-1.html 302
