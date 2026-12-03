@@ -939,7 +939,7 @@
     var Hm = null, GX = null, GY = null, out = [];
     var vis = true, raf = 0, mx = -1e4, my = -1e4, still = !LIVE || RM, lastMove = -1e4, lastScroll = -1e4, tm = 0, lastT = now();
     var ang = -2.36, avg = 0, prevB = 0, lastBeat = 0, beat = 0, press = IN ? 0 : 1, pressT0 = 0;
-    var stw = D.querySelector('[data-inkroot] .stw');
+    var stw = D.querySelector('[data-inkroot] .stw, [data-inkroot] .ab1');
     var font = function (fs) { oc.font = '800 ' + fs + 'px Archivo, sans-serif'; try { oc.fontStretch = 'extra-condensed'; } catch (e) { } };
     // a line of type fitted into a box, read back on the dot grid
     var mask = function (M, word, bx, by, bw, bh, bottom) {
@@ -1060,7 +1060,7 @@
     W.__meIntroCanvas = true; H.classList.add('me-lfon');
     var DPm = null, PCm = null, pcN = -1, pcF = 0, pcX = 0, pcB = 0;
     var vis = true, raf = 0, mx = -1e4, my = -1e4, still = !LIVE || RM, t0 = now(), tm = 0, lastT = now(), lastStep = 0, avg = 0, prevB = 0, sh = [0, 0], LIT = 0;
-    var stw = D.querySelector('[data-inkroot] .stw'), sts = stw && stw.querySelector('.sts');
+    var stw = D.querySelector('[data-inkroot] .stw, [data-inkroot] .ab1'), sts = stw && stw.querySelector('.sts, .ab1-st');
     var font = function (fs) { oc.font = '800 ' + fs + 'px Archivo, sans-serif'; try { oc.fontStretch = 'extra-condensed'; } catch (e) { } };
     // draw some text offscreen and read it back as coarse pixels on the line grid
     var cells = function (rowsN, paint, thr) {
@@ -1484,7 +1484,7 @@
        grow up from the bottom of the screen, staggered, until they close into a flat violet field (fast, ~40% of a
        screen of scroll). It holds while the roles change. Then, with the UI/UX card already in place underneath, the
        cells shrink back to dots from the top down and the layer lifts off the whole screen, revealing the card. */
-    var pan = D.querySelector('.me-yrs-s'), stw = D.querySelector('[data-inkroot] .stw'), sts = stw && stw.querySelector('.sts'), cards = D.getElementById('work'), lastK = '';
+    var pan = D.querySelector('.me-yrs-s'), stw = D.querySelector('[data-inkroot] .stw, [data-inkroot] .ab1'), sts = stw && stw.querySelector('.sts, .ab1-st'), cards = D.getElementById('work'), lastK = '';
     var pc = D.createElement('canvas'), px = pc.getContext('2d'); pc.className = 'me-yrs-cv'; pc.setAttribute('aria-hidden', 'true'); if (pan) pan.insertBefore(pc, pan.firstChild);
     var pdpr = Math.min(1.5, W.devicePixelRatio || 1), cw = 0, chh = 0, G = 40, gc = 0, gr = 0, thIn = null, thOut = null;
     var pbuild = function () {
@@ -2075,7 +2075,7 @@
     return out;
   }
   function underline() {
-    var w = D.querySelector('[data-inkroot] .stw'), st = w && w.querySelector('.sts'), p = st && st.querySelector('.stmt'); if (!p || !LIVE || RM) return;
+    var w = D.querySelector('[data-inkroot] .stw, [data-inkroot] .ab1'), st = w && w.querySelector('.sts'), p = st && st.querySelector('.stmt'); if (!p || !LIVE || RM) return;
     var NS = 'http://www.w3.org/2000/svg', svg = D.createElementNS(NS, 'svg'), tip = D.createElementNS(NS, 'rect'), scr = D.createElementNS(NS, 'rect'), g = D.createElementNS(NS, 'g');
     svg.setAttribute('class', 'me-ul'); svg.setAttribute('aria-hidden', 'true');
     g.setAttribute('fill', 'none'); g.setAttribute('stroke', 'rgba(244,243,239,.62)'); g.setAttribute('stroke-width', '1.25'); g.setAttribute('stroke-linecap', 'round'); g.setAttribute('stroke-linejoin', 'round');
