@@ -413,7 +413,7 @@ html.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:hover{background:#dfdfdb}
 @keyframes brmq{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.br-mq-t{animation:none}.br-mq{overflow-x:auto}}
 /* (Nov 26) the violet layer is drawn as square cells; it sits over the cards until it lifts */
-.me-yrs-s{z-index:8 !important;transform:none !important}
+.me-yrs-s{z-index:6 !important;transform:none !important}
 .me-yrs-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1}
 .me-yrs-t{position:relative}
 #c-uiux{margin-bottom:95vh}
@@ -461,3 +461,28 @@ html.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:hover{background:#dfdfdb}
 @media (max-width:760px){.ab1-ui .main{font-size:clamp(19px,5.6vw,26px);max-width:100%}.ab1-ui .sub{font-size:15px;max-width:30ch}.ab1-ui .ct{display:none}}
 @media (min-height:1500px){.ab1{height:1600px}}
 @media (prefers-reduced-motion:reduce){.ab1-ui .abw,.ab1-ui .rise{transition:none!important;transform:none!important;opacity:1!important}}
+
+/* About 2 (Dec 3): "A first draft" (about2.js). Pinned under the last two cards as they are dealt off (--lead) */
+.ab2{--lead:120;position:relative;height:calc(100svh + 120vh + 560svh);margin:-220vh calc(-1 * clamp(16px,4vw,56px)) 0}
+.ab2-st{position:sticky;top:0;height:100svh;overflow:hidden}
+.ab2-st > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ab2-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + 2vh) clamp(16px,4vw,56px) clamp(16px,4vw,56px)}
+.ab2-ui .hd{flex:none;font:300 11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:#9a9ea6;opacity:0;transition:opacity .6s}
+.ab2-ui .hd.on{opacity:1}
+.ab2-ui .fig{flex:0 1 56svh;width:100%;min-height:160px;margin:auto 0 0}
+.ab2-ui .caps{position:relative;flex:none;width:100%;height:clamp(70px,13vh,130px);margin:clamp(10px,2vh,24px) 0 auto}
+.ab2-ui .cp{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;font:600 clamp(34px,5vw,88px)/1 'Archivo',sans-serif;font-stretch:66%;letter-spacing:-.02em;color:#f4f3ef}
+.ab2-ui .fin{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);top:50%;transform:translateY(-50%);margin:0 auto;max-width:30ch;text-align:center;font:440 clamp(22px,2.5vw,42px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance;visibility:hidden}
+.ab2-ui .fin.on{visibility:visible}
+.ab2-ui .abm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.ab2-ui .abw{display:inline-block;transform:translate3d(0,108%,0);transition:transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 95ms)}
+.ab2-ui .on .abw{transform:none}
+.ab2-ui .fin .abw{color:#4d5058}
+.ab2-ui .fin .k{background:#8e6bff;padding:0 .1em;margin:0 -.1em;transition:background .5s}
+.ab2-ui .fin .k .abw{color:#121316!important}
+.ab2-ui .fin .k.off{background:transparent}
+.ab2-ui .fin .k.off .abw{color:inherit!important}
+@media (max-width:760px){.ab2-ui .cp{font-size:clamp(30px,9vw,44px)}.ab2-ui .fin{font-size:clamp(19px,5.4vw,24px)}}
+@media (prefers-reduced-motion:reduce){.ab2{margin-top:0;height:calc(100svh + 560svh)}.ab2-ui .abw{transition:none!important;transform:none!important}}
+/* (Dec 3) the cards are a deck: the tail holds the last two being dealt off */
+@media (prefers-reduced-motion:no-preference){.cc-tail{height:120vh !important}.cc-in{transform-origin:50% 50% !important}}

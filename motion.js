@@ -1514,9 +1514,9 @@
       var vh = W.innerHeight, r = stw.getBoundingClientRect(), top = parseFloat(getComputedStyle(sts).top) || 0;
       var span = Math.max(1, stw.offsetHeight - sts.offsetHeight), at = (top - r.top) - 0.84 * span;
       var p = RM ? (at > 0 ? 1 : 0) : cl(at / (vh * 0.45));
-      var ct = cards ? cards.getBoundingClientRect().top : 1e9, q = RM ? (ct <= 0 ? 1 : 0) : cl(-ct / (vh * 0.9));
+      var ct = cards ? cards.getBoundingClientRect().top : 1e9, q = ct <= 0 ? 1 : 0;   // (Dec 3) no lift-off: the UI/UX card rises over the violet as a card, which then hides
       var gone = q >= 1;
-      W.__meCover = p > 0 && !gone;   // the cards wait (headings, photos) until this layer has lifted
+      W.__meCover = p > 0 && !gone && ct > vh * 0.6;   // the cards wait (headings, photos) until this layer has lifted
       var k = (p <= 0 || gone) ? 'h' : p.toFixed(4) + '|' + q.toFixed(4); if (k === lastK) return; lastK = k;
       pan.style.visibility = k === 'h' ? 'hidden' : 'visible';
       if (k !== 'h') pdraw(p, q);
