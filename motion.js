@@ -374,8 +374,47 @@
   onBody(function () { rendered(function () { setTimeout(init, 0); }); });
 
   function init() {
-    clock(); rows(); hero(); hs(); about(); cursor(); play(); words(); brief(); topbar(); railDot(); underline(); cards(); bridge(); setTimeout(navScramble, 0); setTimeout(projScramble, 0); roles();
+    clock(); rows(); hero(); hs(); about(); cursor(); play(); words(); brief(); topbar(); railDot(); underline(); cards(); bridge(); setTimeout(navScramble, 0); setTimeout(projScramble, 0); roles(); grunge();
     if (!EMB && !SHELLED) music();
+  }
+
+  /* (Dec 3) grunge over the whole site, from the landing's round 2 (after romainavalle.dev): a heavy black-and-white
+     grain that jumps like film, soft ink blotches drifting slowly, and the odd thin scratch. One fixed canvas, never
+     catches the pointer, runs at film speed (~24 fps) and sleeps when the tab is hidden; still with reduced motion. */
+  function grunge() {
+    if (EMB || D.querySelector('.me-grunge')) return;
+    var cv = D.createElement('canvas'); cv.className = 'me-grunge'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv);
+    var x = cv.getContext('2d'); if (!x) return; H.classList.add('me-grunge-on');
+    var dpr = 1, w = 0, h = 0, GR = D.createElement('canvas'), pat = null, BL = D.createElement('canvas'), blT = -1, scr = [], last = 0, raf = 0;
+    var vn = function (px, py) { var xi = Math.floor(px), yi = Math.floor(py), xf = px - xi, yf = py - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+    var fbm = function (px, py) { return vn(px, py) * 0.65 + vn(px * 2.03 + 17.1, py * 2.03 + 9.2) * 0.35; };
+    GR.width = GR.height = 256;
+    (function () { var g = GR.getContext('2d'), im = g.createImageData(256, 256);
+      for (var i = 0; i < im.data.length; i += 4) { var v = Math.random(), wh = v > 0.5; im.data[i] = im.data[i + 1] = im.data[i + 2] = wh ? 244 : 0; im.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * (wh ? 60 : 120); }
+      g.putImageData(im, 0, 0); })();
+    var size = function () { w = W.innerWidth; h = W.innerHeight; cv.width = w; cv.height = h; pat = x.createPattern(GR, 'repeat'); blT = -1; };
+    var frame = function (t) {
+      raf = 0; if (D.hidden) return;
+      if (!RM && t - last < 41) { raf = requestAnimationFrame(frame); return; } last = t;
+      var ts = t / 1000; x.clearRect(0, 0, w, h);
+      // blotches: a coarse noise field redrawn twice a second, stretched over the screen
+      var tb = Math.floor(ts * 2); if (tb !== blT) { blT = tb; var bw = Math.ceil(w / 24), bh = Math.ceil(h / 24); BL.width = bw; BL.height = bh;
+        var b = BL.getContext('2d'), id = b.createImageData(bw, bh);
+        for (var yy = 0; yy < bh; yy++) for (var xx = 0; xx < bw; xx++) { var n = fbm(xx * 0.18 + ts * 0.05, yy * 0.18 - ts * 0.03), k = (yy * bw + xx) * 4; id.data[k] = id.data[k + 1] = id.data[k + 2] = 18; id.data[k + 3] = Math.max(0, n - 0.5) * 2 * 50; }
+        b.putImageData(id, 0, 0); }
+      x.imageSmoothingEnabled = true; x.drawImage(BL, 0, 0, w, h);
+      // scratches
+      if (!RM && Math.random() < 0.05) scr.push({ x: Math.random() * w, y: Math.random() * h * 0.6, h: h * (0.12 + Math.random() * 0.5), life: 1, c: Math.random() < 0.5 });
+      scr = scr.filter(function (z) { z.life -= 0.08; if (z.life <= 0) return false; x.globalAlpha = z.life * 0.3; x.fillStyle = z.c ? '#f4f3ef' : '#121316'; x.fillRect(z.x, z.y, 1, z.h); return true; }); x.globalAlpha = 1;
+      // grain, jumping every frame
+      x.save(); x.translate(-(Math.random() * 256) | 0, -(Math.random() * 256) | 0); x.fillStyle = pat; x.fillRect(0, 0, w + 256, h + 256); x.restore();
+      if (!RM) raf = requestAnimationFrame(frame);
+    };
+    var kick = function () { if (!raf) raf = requestAnimationFrame(frame); };
+    size(); kick();
+    W.addEventListener('resize', function () { size(); kick(); });
+    D.addEventListener('visibilitychange', kick);
   }
 
   /* Ankara time in the hero line */

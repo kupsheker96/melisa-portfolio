@@ -501,3 +501,8 @@ html.me-home .foot .fstate{padding-top:64px !important}
 .cc-ls a:hover b.me-scr-p,.cc-ls a:focus-visible b.me-scr-p{transform:translateX(.3em)}
 .cc-ls a:hover b.me-scr-p::before,.cc-ls a:focus-visible b.me-scr-p::before{transform:translateX(-.3em) scale(1)}
 .cc-ls b.me-scr-p .pj-l{font-size:inherit !important;transform:none !important;transition:none}
+
+/* (Dec 3) the site-wide grunge layer (motion.js grunge()); it replaces the old CSS grain */
+.me-grunge{position:fixed;inset:0;width:100vw;height:100vh;z-index:955;pointer-events:none}
+html.me-grunge-on .atmos-grain,html.me-grunge-on .mi-grain{display:none !important}
+@media print{.me-grunge{display:none !important}}
