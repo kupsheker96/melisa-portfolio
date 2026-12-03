@@ -471,18 +471,38 @@ html.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:hover{background:#dfdfdb}
 .ab2-ui .hd.on{opacity:1}
 .ab2-ui .fig{flex:0 1 56svh;width:100%;min-height:160px;margin:auto 0 0}
 .ab2-ui .caps{position:relative;flex:none;width:100%;height:clamp(70px,13vh,130px);margin:clamp(10px,2vh,24px) 0 auto}
-.ab2-ui .cp{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;font:600 clamp(34px,5vw,88px)/1 'Archivo',sans-serif;font-stretch:66%;letter-spacing:-.02em;color:#f4f3ef}
+.ab2-ui .cp{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;font:400 clamp(34px,4.6vw,82px)/1 'Mondwest',serif;font-synthesis:none;letter-spacing:0;color:#f4f3ef}
 .ab2-ui .fin{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);top:50%;transform:translateY(-50%);margin:0 auto;max-width:30ch;text-align:center;font:440 clamp(22px,2.5vw,42px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance;visibility:hidden}
 .ab2-ui .fin.on{visibility:visible}
 .ab2-ui .abm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
-.ab2-ui .abw{display:inline-block;transform:translate3d(0,108%,0);transition:transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 95ms)}
+.ab2-ui .abw{display:inline-block;transform:translate3d(0,145%,0);transition:transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 95ms)}
 .ab2-ui .on .abw{transform:none}
 .ab2-ui .fin .abw{color:#4d5058}
 .ab2-ui .fin .k{background:#8e6bff;padding:0 .1em;margin:0 -.1em;transition:background .5s}
 .ab2-ui .fin .k .abw{color:#121316!important}
 .ab2-ui .fin .k.off{background:transparent}
 .ab2-ui .fin .k.off .abw{color:inherit!important}
-@media (max-width:760px){.ab2-ui .cp{font-size:clamp(30px,9vw,44px)}.ab2-ui .fin{font-size:clamp(19px,5.4vw,24px)}}
+@media (max-width:760px){.ab2-ui .cp{font-size:clamp(28px,8.4vw,40px)}.ab2-ui .fin{font-size:clamp(19px,5.4vw,24px)}}
 @media (prefers-reduced-motion:reduce){.ab2{margin-top:0;height:calc(100svh + 560svh)}.ab2-ui .abw{transition:none!important;transform:none!important}}
 /* (Dec 3) the cards are a deck: the tail holds the last two being dealt off */
 @media (prefers-reduced-motion:no-preference){.cc-tail{height:120vh !important}.cc-in{transform-origin:50% 50% !important}}
+
+/* (Dec 3) Home: the top bar shows only on the landing and on the footer; everywhere else it steps away */
+html.me-home nav[aria-label="Main"],html.me-mu-top .me-mu{transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+html.me-home.me-barhide nav[aria-label="Main"],html.me-home.me-barhide .me-mu{opacity:0 !important;transform:translateY(-16px) !important;pointer-events:none !important}
+html.me-home.me-barhide nav[aria-label="Main"] *,html.me-home.me-barhide .me-mu *{pointer-events:none !important}
+/* the footer's first row sits under the bar, not behind it */
+html.me-home .foot .fstate{padding-top:64px !important}
+@media (max-width:639px){html.me-home .foot .fstate{padding-top:52px !important}}
+
+/* (Dec 3) project names: the card headings' hover (square in, step aside, scramble) */
+.cc-ls b.me-scr-p{position:relative;display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.cc-ls b.me-scr-p::before{content:"";position:absolute;left:0;top:50%;width:.16em;height:.16em;margin-top:-.08em;background:currentColor;transform:scale(0);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.cc-ls a:hover b.me-scr-p,.cc-ls a:focus-visible b.me-scr-p{transform:translateX(.3em)}
+.cc-ls a:hover b.me-scr-p::before,.cc-ls a:focus-visible b.me-scr-p::before{transform:translateX(-.3em) scale(1)}
+.cc-ls b.me-scr-p .pj-l{font-size:inherit !important;transform:none !important;transition:none}
+
+/* (Dec 3) the site-wide grunge layer (motion.js grunge()); it replaces the old CSS grain */
+.me-grunge{position:fixed;inset:0;width:100vw;height:100vh;z-index:955;pointer-events:none}
+html.me-grunge-on .atmos-grain,html.me-grunge-on .mi-grain{display:none !important}
+@media print{.me-grunge{display:none !important}}
