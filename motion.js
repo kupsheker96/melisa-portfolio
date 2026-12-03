@@ -391,7 +391,7 @@
     var fbm = function (px, py) { return vn(px, py) * 0.65 + vn(px * 2.03 + 17.1, py * 2.03 + 9.2) * 0.35; };
     GR.width = GR.height = 256;
     (function () { var g = GR.getContext('2d'), im = g.createImageData(256, 256);
-      for (var i = 0; i < im.data.length; i += 4) { var v = Math.random(), wh = v > 0.5; im.data[i] = im.data[i + 1] = im.data[i + 2] = wh ? 244 : 0; im.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * (wh ? 60 : 120); }
+      for (var i = 0; i < im.data.length; i += 4) { var v = Math.random(), wh = v > 0.5; im.data[i] = im.data[i + 1] = im.data[i + 2] = wh ? 244 : 0; im.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * (wh ? 28 : 55); }
       g.putImageData(im, 0, 0); })();
     var size = function () { w = W.innerWidth; h = W.innerHeight; cv.width = w; cv.height = h; pat = x.createPattern(GR, 'repeat'); blT = -1; };
     var frame = function (t) {

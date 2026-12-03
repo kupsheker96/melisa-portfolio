@@ -101,7 +101,7 @@ function blk(a, X, Y, w, s, lv, seed) {
 var GR = null, GRp = null, BL = null, BLt = -1;
 function grain(ts) {
   if (!GR) { GR = D.createElement('canvas'); GR.width = GR.height = 256; var g = GR.getContext('2d'), im = g.createImageData(256, 256);
-    for (var i = 0; i < im.data.length; i += 4) { var v = Math.random(), w = v > 0.5; im.data[i] = im.data[i + 1] = im.data[i + 2] = w ? 244 : 0; im.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * (w ? 70 : 150); }
+    for (var i = 0; i < im.data.length; i += 4) { var v = Math.random(), w = v > 0.5; im.data[i] = im.data[i + 1] = im.data[i + 2] = w ? 244 : 0; im.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * (w ? 32 : 70); }
     g.putImageData(im, 0, 0); GRp = x.createPattern(GR, 'repeat'); }
   // ink blotches: a coarse noise field, stretched over the screen and redrawn twice a second, darkening in patches
   var tb = Math.floor(ts * 2); if (!BL || tb !== BLt) { BLt = tb; var bw = Math.ceil(Wd / 24), bh = Math.ceil(Ht / 24); BL = BL || D.createElement('canvas'); BL.width = bw; BL.height = bh;
