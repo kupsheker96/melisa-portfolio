@@ -239,7 +239,7 @@
         var ask = function () { el.classList.add('ask'); };
         if (W.__meMusicTry) W.__meMusicTry(function (ok) { if (ok) leave(true); else ask(); }); else ask();
       }, 700);
-      setTimeout(function () { leave(false); }, 16000);   // nobody moved: open anyway; the music starts on their first click
+      setTimeout(function () { leave(false); }, 2200);   // (Dec 3) don't wait on a gesture: open by itself shortly after 100; the music starts on their first click
     };
     (function tick() {
       var t = now() - t0, lin = Math.min(1, t / MIN), p = ready && IN.ready !== false ? lin : Math.min(lin, 0.9 + 0.1 * Math.min(1, t / MAX));
@@ -385,7 +385,7 @@
     if (EMB || D.querySelector('.me-grunge')) return;
     var cv = D.createElement('canvas'); cv.className = 'me-grunge'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv);
     var x = cv.getContext('2d'); if (!x) return; H.classList.add('me-grunge-on');
-    var dpr = 1, w = 0, h = 0, GR = D.createElement('canvas'), pat = null, BL = D.createElement('canvas'), blT = -1, scr = [], last = 0, raf = 0;
+    var still = false, dpr = 1, w = 0, h = 0, GR = D.createElement('canvas'), pat = null, BL = D.createElement('canvas'), blT = -1, scr = [], last = 0, raf = 0;
     var vn = function (px, py) { var xi = Math.floor(px), yi = Math.floor(py), xf = px - xi, yf = py - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
       var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
     var fbm = function (px, py) { return vn(px, py) * 0.65 + vn(px * 2.03 + 17.1, py * 2.03 + 9.2) * 0.35; };
@@ -396,7 +396,7 @@
     var size = function () { w = W.innerWidth; h = W.innerHeight; cv.width = w; cv.height = h; pat = x.createPattern(GR, 'repeat'); blT = -1; };
     var frame = function (t) {
       raf = 0; if (D.hidden) return;
-      if (!RM && t - last < 41) { raf = requestAnimationFrame(frame); return; } last = t;
+      if (!(RM || still) && t - last < 41) { raf = requestAnimationFrame(frame); return; } last = t;
       var ts = t / 1000; x.clearRect(0, 0, w, h);
       // blotches: a coarse noise field redrawn twice a second, stretched over the screen
       var tb = Math.floor(ts * 2); if (tb !== blT) { blT = tb; var bw = Math.ceil(w / 24), bh = Math.ceil(h / 24); BL.width = bw; BL.height = bh;
@@ -405,16 +405,23 @@
         b.putImageData(id, 0, 0); }
       x.imageSmoothingEnabled = true; x.drawImage(BL, 0, 0, w, h);
       // scratches
-      if (!RM && Math.random() < 0.05) scr.push({ x: Math.random() * w, y: Math.random() * h * 0.6, h: h * (0.12 + Math.random() * 0.5), life: 1, c: Math.random() < 0.5 });
+      if (!(RM || still) && Math.random() < 0.05) scr.push({ x: Math.random() * w, y: Math.random() * h * 0.6, h: h * (0.12 + Math.random() * 0.5), life: 1, c: Math.random() < 0.5 });
       scr = scr.filter(function (z) { z.life -= 0.08; if (z.life <= 0) return false; x.globalAlpha = z.life * 0.3; x.fillStyle = z.c ? '#f4f3ef' : '#121316'; x.fillRect(z.x, z.y, 1, z.h); return true; }); x.globalAlpha = 1;
       // grain, jumping every frame
       x.save(); x.translate(-(Math.random() * 256) | 0, -(Math.random() * 256) | 0); x.fillStyle = pat; x.fillRect(0, 0, w + 256, h + 256); x.restore();
-      if (!RM) raf = requestAnimationFrame(frame);
+      if (!(RM || still)) raf = requestAnimationFrame(frame);
     };
     var kick = function () { if (!raf) raf = requestAnimationFrame(frame); };
     size(); kick();
     W.addEventListener('resize', function () { size(); kick(); });
     D.addEventListener('visibilitychange', kick);
+    // (Dec 3) slower computers: if, once the intro is over, the page can't hold 30 fps for two seconds, the grain becomes a still texture
+    // (drawn once, no blotch drift or scratches), so it costs nothing while scrolling
+    var lite = function () { if (H.classList.contains('me-lite')) return; H.classList.add('me-lite'); still = true; cancelAnimationFrame(raf); raf = 0; last = 0; kick(); };
+    if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) lite();
+    else (W.__introWait || function (f) { f(); })(function () {
+      setTimeout(function () { if (D.hidden) return; var n = 0, t1 = now(); (function probe() { n++; if (now() - t1 < 2000) requestAnimationFrame(probe); else if (n / 2 < 30) lite(); })(); }, 3000);
+    });
   }
 
   /* Ankara time in the hero line */
