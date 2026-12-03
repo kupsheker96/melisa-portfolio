@@ -374,7 +374,7 @@
   onBody(function () { rendered(function () { setTimeout(init, 0); }); });
 
   function init() {
-    clock(); rows(); hero(); hs(); about(); cursor(); play(); words(); brief(); topbar(); railDot(); underline(); cards(); bridge(); setTimeout(navScramble, 0); roles();
+    clock(); rows(); hero(); hs(); about(); cursor(); play(); words(); brief(); topbar(); railDot(); underline(); cards(); bridge(); setTimeout(navScramble, 0); setTimeout(projScramble, 0); roles();
     if (!EMB && !SHELLED) music();
   }
 
@@ -1526,6 +1526,28 @@
     };
     W.addEventListener('scroll', place, { passive: true }); W.addEventListener('resize', function () { lastK = ''; thIn = null; place(); }); place();
     D.addEventListener('visibilitychange', loop);
+  }
+
+  /* (Dec 3) the project names in the cards' lists take the card headings' hover: a square drops in before the name,
+     the name steps aside, and its letters scramble and settle left to right (~0.45s) */
+  function projScramble() {
+    if (RM) return;
+    var CHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&?';
+    [].slice.call(D.querySelectorAll('.cc-ls a')).forEach(function (a) {
+      var b = a.querySelector('b'); if (!b || b.classList.contains('me-scr-p') || b.closest('x-dc')) return;
+      var txt = b.textContent; b.setAttribute('aria-label', txt); b.classList.add('me-scr-p');
+      b.innerHTML = txt.split('').map(function (ch) { return ch === ' ' ? ' ' : '<span class="pj-l" aria-hidden="true">' + ch.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>'; }).join('');
+      var Ls = [].slice.call(b.querySelectorAll('.pj-l')), orig = Ls.map(function (l) { return l.textContent; }), raf = 0;
+      var run = function () {
+        cancelAnimationFrame(raf); var t0 = now(), n = Ls.length;
+        (function f() {
+          var p = (now() - t0) / 450, k = Math.floor(p * (n + 2));
+          Ls.forEach(function (l, i) { l.textContent = (p >= 1 || i < k - 1) ? orig[i] : CHS[(Math.random() * CHS.length) | 0]; });
+          if (p < 1) raf = requestAnimationFrame(f);
+        })();
+      };
+      a.addEventListener('mouseenter', run); a.addEventListener('focus', run);
+    });
   }
 
   /* top bar (Nov 25, after her reference): on hover a small square drops in before the label and the label scrambles

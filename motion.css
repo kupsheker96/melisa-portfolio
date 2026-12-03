@@ -494,3 +494,10 @@ html.me-home.me-barhide nav[aria-label="Main"] *,html.me-home.me-barhide .me-mu 
 /* the footer's first row sits under the bar, not behind it */
 html.me-home .foot .fstate{padding-top:64px !important}
 @media (max-width:639px){html.me-home .foot .fstate{padding-top:52px !important}}
+
+/* (Dec 3) project names: the card headings' hover (square in, step aside, scramble) */
+.cc-ls b.me-scr-p{position:relative;display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.cc-ls b.me-scr-p::before{content:"";position:absolute;left:0;top:50%;width:.16em;height:.16em;margin-top:-.08em;background:currentColor;transform:scale(0);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.cc-ls a:hover b.me-scr-p,.cc-ls a:focus-visible b.me-scr-p{transform:translateX(.3em)}
+.cc-ls a:hover b.me-scr-p::before,.cc-ls a:focus-visible b.me-scr-p::before{transform:translateX(-.3em) scale(1)}
+.cc-ls b.me-scr-p .pj-l{font-size:inherit !important;transform:none !important;transition:none}
