@@ -91,12 +91,14 @@ button{font:inherit;color:inherit}
 .c2 .st{position:absolute;right:var(--pad);top:calc(56px + 2vh);text-align:right}
 .c2 .fig{flex:1 1 auto;width:100%;min-height:140px;margin:clamp(12px,2.4vh,28px) 0}
 .c2 .txt{flex:none;width:100%;text-align:center}
-.c2 .main{max-width:27ch;margin:0 auto;font:380 clamp(20px,2vw,34px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.c2 .main{max-width:27ch;margin:0 auto;font:420 clamp(20px,2.05vw,36px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance}
 .c2 .main .nw{white-space:nowrap}
 .c2 .main .k{transition:background .5s var(--ease),color .5s var(--ease);padding:0 .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .c2 .main .k.hl{background:var(--ink);color:var(--bg)}
 .c2 .main .k.hl.v{background:var(--vio);color:#121316}
-.c2 .sub{flex:none;margin:clamp(14px,2.6vh,30px) auto 0;max-width:50ch;text-align:center;font:380 clamp(15px,1.15vw,19px)/1.4 'Archivo',sans-serif;color:#c9ccd1;text-wrap:balance}
+.c2 .main .k.hl .wi{color:var(--bg)!important}
+.c2 .wi{color:#4d5058}
+.c2 .sub{flex:none;margin:clamp(14px,2.6vh,30px) auto 0;max-width:50ch;text-align:center;font:400 clamp(15px,1.2vw,20px)/1.4 'Archivo',sans-serif;text-wrap:balance}
 @media (max-width:760px){.c2 .main{font-size:19px;max-width:22ch}.c2 .sub{font-size:14px;max-width:34ch}.c2 .st{display:none}}
 
 /* ===== 3 · Three questions, centred ===== */
@@ -259,12 +261,20 @@ C[2] = { name: 'Both, differently', h: 520,
         ['Dots', 'The Index’s square dots on a dim grid; violet only for the wave front and for the second phrase in the last state.'],
         ['Small reward', 'Move the cursor over the field and the columns under it turn ahead, as if you were tilting the print; tap on a phone to do the same.'],
         ['In / out', 'Enters from the hero’s dot dissolve; the two-colour final state leads straight into the violet roles screen.'],
+        ['Reading', 'The statement and subtext now read with the scroll: each word starts dim, passes through violet (the same violet as the dots’ wave front) and settles in cream, in reading order. The three parts of the sentence finish just as their dot phrase lands, and the subtext reads in last. The dot grid is cleared behind the text so it stays legible.'],
         ['Mobile', 'Same column; each phrase on three lines so the type stays large, the final state on four; finer pitch; tap to tilt.']],
   build: function () {
     var P = small ? 6 : 9, cols = Math.ceil(Wd / P) + 1, rows = Math.ceil(Ht / P) + 1;
     var html = esc(MAIN).replace('how things work,', '<span class="nw"><span class="k k1">how things work</span>,</span>').replace('why people interact with them,', '<span class="nw"><span class="k k2">why people interact with them</span>,</span>').replace('look at both differently.', '<span class="nw"><span class="k k3">look at both differently</span>.</span>');
-    ui.innerHTML = '<div class="c2"><span class="hd lab rise">[ About ]</span><span class="st lab rise">01 / 03</span><div class="fig"></div><div class="txt"><p class="main"></p></div><p class="sub rise">' + esc(SUB) + '</p></div>';
-    var main = ui.querySelector('.main'); splitLines(main, html, false);
+    ui.innerHTML = '<div class="c2"><span class="hd lab rise">[ About ]</span><span class="st lab rise">01 / 03</span><div class="fig"></div><div class="txt"><p class="main"></p></div><p class="sub"></p></div>';
+    var main = ui.querySelector('.main'); splitLines(main, html, false); var subEl = ui.querySelector('.sub'); splitLines(subEl, esc(SUB), false);
+    // scroll reading: the statement fills in three parts, each finishing as its dot phrase lands; the subtext fills last
+    var WS = [], seg = 0, mw = [].slice.call(main.querySelectorAll('.wi')), sw = [].slice.call(subEl.querySelectorAll('.wi'));
+    var segs = [[], [], [], sw]; mw.forEach(function (w) { segs[seg].push(w); if (/,$/.test(w.textContent) && seg < 2) seg++; });
+    var WIN = [[0.03, 0.27], [0.29, 0.52], [0.55, 0.76], [0.76, 0.95]];
+    segs.forEach(function (g, si) { g.forEach(function (w, j) { var a = WIN[si][0], b = WIN[si][1], n = Math.max(1, g.length); WS.push({ el: w, t0: a + (b - a) * 0.72 * j / n, d: (b - a) * 0.34, f: -1 }); }); });
+    var tr = ui.querySelector('.txt').getBoundingClientRect(), ur = subEl.getBoundingClientRect(), sr0 = stage.getBoundingClientRect();
+    var clr = [Math.min(tr.left, ur.left) - sr0.left - 28, tr.top - sr0.top - 22, Math.max(tr.right, ur.right) - sr0.left + 28, ur.bottom - sr0.top + 22];
     var fr = ui.querySelector('.fig').getBoundingClientRect(), sr = stage.getBoundingClientRect();
     var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
     if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
@@ -274,7 +284,7 @@ C[2] = { name: 'Both, differently', h: 520,
     var ab1 = mk(abL, small ? [0, 1] : [0], 1.16), ab2 = mk(abL, small ? [2, 3] : [1], 1.16), ab = new Float32Array(ab1.length), abc = new Uint8Array(ab1.length);
     for (var i = 0; i < ab.length; i++) { ab[i] = Math.max(ab1[i], ab2[i]); abc[i] = ab2[i] > ab1[i] ? 1 : 0; }
     var MK = [{ v: new Float32Array(ab.length) }, { v: A }, { v: B }, { v: ab, c: abc }];
-    var R0 = { P: P, cols: cols, rows: rows, MK: MK, main: main, hd: ui.querySelector('.hd'), sub: ui.querySelector('.sub'), st: ui.querySelector('.st'), k: [1, 2, 3].map(function (i) { return [].slice.call(main.querySelectorAll('.k' + i)); }), mx: -1e4, pt: -1e4, ph: -1 };
+    var R0 = { P: P, cols: cols, rows: rows, MK: MK, WS: WS, clr: clr, main: main, hd: ui.querySelector('.hd'), sub: subEl, st: ui.querySelector('.st'), k: [1, 2, 3].map(function (i) { return [].slice.call(main.querySelectorAll('.k' + i)); }), mx: -1e4, pt: -1e4, ph: -1 };
     var hov = function (e) { var b = stage.getBoundingClientRect(); R0.mx = e.clientX - b.left; R0.pt = performance.now(); kick(); };
     stage.onpointermove = function (e) { if (e.pointerType === 'mouse') hov(e); }; stage.onpointerdown = function (e) { if (e.pointerType !== 'mouse') hov(e); };
     stage.onpointerleave = function () { R0.mx = -1e4; kick(); };
@@ -282,7 +292,13 @@ C[2] = { name: 'Both, differently', h: 520,
   },
   draw: function (q, t) {
     var P = R.P, cols = R.cols, rows = R.rows, MK = R.MK, PI = Math.PI;
-    setOn(R.hd, q > 0.01); setOn(R.st, q > 0.01); setOn(R.main, q > 0.05); setOn(R.sub, q > 0.74);
+    setOn(R.hd, q > 0.01); setOn(R.st, q > 0.01); setOn(R.main, q > 0.02); setOn(R.sub, q > 0.66);
+    var ink0 = [77, 80, 88], vi = [142, 107, 255], ink1 = [244, 243, 239];
+    R.WS.forEach(function (w) {
+      var f = sm(cl((q - w.t0) / w.d)); f = Math.round(f * 40) / 40; if (f === w.f) return; w.f = f;
+      var u = f < 0.5 ? f * 2 : (f - 0.5) * 2, A = f < 0.5 ? ink0 : vi, B = f < 0.5 ? vi : ink1;   // dim, then the violet scan, then ink
+      w.el.style.color = 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * u) + ',' + Math.round(A[1] + (B[1] - A[1]) * u) + ',' + Math.round(A[2] + (B[2] - A[2]) * u) + ')';
+    });
     var ph = q < 0.4 ? 0 : q < 0.66 ? 1 : 2;
     if (ph !== R.ph) { R.ph = ph; R.st.textContent = '0' + (ph + 1) + ' / 03'; }
     R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === ph && q > (i ? 0 : 0.17)); e.classList.toggle('v', i === 2); }); });
@@ -302,7 +318,7 @@ C[2] = { name: 'Both, differently', h: 520,
       else { var a = f * PI; if (f < 0.5) { M = MK[k]; sc = Math.cos(a); } else { M = MK[k + 1]; sc = -Math.cos(a); } dy = -Math.sin(a) * P * 1.1; hot = sc < 0.45; }
       for (var r = 0; r < rows; r++) {
         var i = r * cols + c, v = M.v[i], py = r * P + P / 2;
-        if (v < 0.08 || sc < 0.03) { dim.push(px - ds / 2, py - ds / 2, ds, ds); continue; }
+        if (v < 0.08 || sc < 0.03) { if (px > R.clr[0] && px < R.clr[2] && py > R.clr[1] && py < R.clr[3]) continue; dim.push(px - ds / 2, py - ds / 2, ds, ds); continue; }
         var sz = P * 0.9 * Math.min(1, v), w = Math.max(1, sz * sc), oy = k === 0 ? dy * (0.35 + hash(c, r) * 0.9) : dy;
         (hot || (M.c && M.c[i]) ? vio : ink).push(px - w / 2, py - sz / 2 + oy, w, sz);
       }
