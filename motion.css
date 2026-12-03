@@ -322,3 +322,167 @@ html.me-lock,html.me-lock body{overflow:hidden}
 [data-inkroot] .vlit{transform:none !important}
 /* the floating bar sits over the footer's top row on Home: that row steps down below it */
 html.me-home footer.foot > :first-child{margin-top:52px}
+
+/* landing, pressed version (Nov 25): grey halftone surface, the hero's type in ink */
+html.me-pz .me-hm{color:rgba(18,19,22,.66);border-top-color:rgba(18,19,22,.28);transition:opacity .3s}
+html.me-pz:not(.me-pz-l) .me-hm{opacity:0}
+html.me-pz .me-hm .me-clock{color:#121316}
+html.me-pz .mi2,html.me-pz .mi2-go{color:#121316}
+html.me-pz .mi2-go{border-bottom-color:rgba(18,19,22,.4)}
+html.me-pz.intro2 .mainc{background:#dfdfdb !important}
+html.me-pz.me-pz-l nav[aria-label="Main"] .nb:not(:hover):not(:focus-visible),html.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:not(:hover){background:#dfdfdb}
+
+/* no vertical grid lines (Nov 25): the column lines and the margin rule are gone, the grid stays in the layout */
+.atmos-grid .ag-l,.atmos-grid .ag-hl{display:none !important}
+.vl,.vlit,.vmark,.fline{display:none !important}
+/* card photos dissolve into square pixels at the screen edges (Nov 25) */
+.cc-t .me-dust{position:absolute;display:none;pointer-events:none;image-rendering:pixelated}
+.cc-t.me-dusting .me-dust{display:block}
+.cc-t.me-dusting img{opacity:0}
+.cc-t.me-dusting{background:transparent !important}
+.me-kc{align-items:center;text-align:center}
+/* top bar hover (Nov 25): a square drops in before the label, the label scrambles and settles; no fill */
+nav[aria-label="Main"] a.me-scr .nt,nav[aria-label="Main"] a.me-scr:not(.nb){position:relative}
+nav[aria-label="Main"] a.me-scr{transition:padding-left .25s cubic-bezier(.2,.7,.2,1)}
+nav[aria-label="Main"] a.me-scr .nt::before,nav[aria-label="Main"] a.me-scr:not(.nb)::before{content:"";position:absolute;left:-14px;top:50%;width:7px;height:7px;margin-top:-3.5px;background:currentColor;transform:scale(0);transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+nav[aria-label="Main"] a.me-scr:not(.nb){display:inline-block}
+nav[aria-label="Main"] a.me-scr .nt{display:inline-block;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+nav[aria-label="Main"] a.me-scr:hover .nt,nav[aria-label="Main"] a.me-scr:focus-visible .nt{transform:translateX(14px)}
+nav[aria-label="Main"] a.me-scr:hover .nt::before,nav[aria-label="Main"] a.me-scr:focus-visible .nt::before,nav[aria-label="Main"] a.me-scr:not(.nb):hover::before{transform:scale(1)}
+html.me-home nav[aria-label="Main"] .nb:hover,html.me-home nav[aria-label="Main"] .nb:focus-visible{background:transparent !important;color:var(--navc,#f4f3ef) !important;border-color:color-mix(in srgb,var(--navc,#f4f3ef) 55%,transparent)}
+html.me-pz.me-pz-l nav[aria-label="Main"] .nb:hover{background:#dfdfdb !important}
+nav[aria-label="Main"] a.me-scr .nt,.me-mb .me-lbl{font-variant-numeric:tabular-nums}
+html.me-mu-top .me-mu .me-mb:hover{background:transparent;color:var(--navc,#f4f3ef);border-color:color-mix(in srgb,var(--navc,#f4f3ef) 55%,transparent)}
+html.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:hover{background:#dfdfdb}
+/* (Nov 25) the statement sits in the middle of the screen, both ways */
+[data-inkroot] .sts{top:calc((100svh - min(76vh,740px)) / 2)}
+/* discipline headings: the top bar's hover (Nov 25) */
+.cc-h.me-scr-h{position:relative;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.cc-h.me-scr-h::before{content:"";position:absolute;left:0;top:50%;width:.16em;height:.16em;margin-top:-.08em;background:currentColor;transform:scale(0);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.cc-h.me-scr-h:hover{transform:translateX(.3em)}
+.cc-h.me-scr-h:hover::before{transform:translateX(-.3em) scale(1)}
+/* between the statement and the disciplines (Nov 25): one line, centred, the role changing in the pixel face */
+.me-yrs{position:relative;height:150svh}
+.me-yrs-s{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:0 clamp(16px,4vw,56px);background:transparent;visibility:hidden}
+.me-yrs-t{margin:0;max-width:22ch;text-align:center;font-family:'Archivo',sans-serif;font-weight:380;font-size:clamp(30px,4.6vw,84px);line-height:1.12;letter-spacing:-.02em;color:#121316;text-wrap:balance}
+.me-yrs-w{position:relative;isolation:isolate;display:inline-block;white-space:nowrap;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:1.06em;letter-spacing:0;color:#121316;background:linear-gradient(#121316,#121316) 0 100%/100% 2px no-repeat;padding-bottom:.04em;transition:color .12s}
+.me-yrs-w::before{content:"";position:absolute;left:-.08em;right:-.08em;top:.02em;bottom:-.02em;background:#121316;z-index:-1;transform:scaleX(0);transform-origin:0 50%;transition:transform .22s cubic-bezier(.6,0,.2,1)}
+.me-yrs-w.in{color:#8e6bff}
+.me-yrs-w.in::before{transform:scaleX(1)}
+.me-yrs-w.out::before{transform-origin:100% 50%}
+@media (max-width:639px){.me-yrs-t{font-size:clamp(26px,8vw,40px)}}
+@media (prefers-reduced-motion:reduce){.me-yrs-s{transform:none}}
+
+.me-yrs-t .yw{display:inline-block;white-space:nowrap}
+.me-yrs-t .yc{opacity:0;transition:opacity 0s linear}
+.me-yrs-t.on .yc{opacity:1}
+.me-yrs-t:not(.on) .yc{transition-delay:0s !important}
+.me-yrs-t .me-yrs-w{opacity:0;transition:opacity .01s linear 0s}
+.me-yrs-t.on .me-yrs-w{opacity:1;transition-delay:.6s}
+@media (prefers-reduced-motion:reduce){.me-yrs-t .yc,.me-yrs-t .me-yrs-w{opacity:1}}
+.cc-h.me-hid .cc-l{visibility:hidden}
+.cc-h.me-hrun{transform:translateX(.3em)}
+.cc-h.me-hrun::before{transform:translateX(-.3em) scale(1)}
+/* (Nov 25) the UI/UX card itself rises over the violet panel; no separate grey wipe in front of it */
+.cc{z-index:7 !important}
+.me-dot{display:none !important}
+/* (Nov 25) the About bridge, centred like the statement */
+.me-br .pf-hd{text-align:center;justify-content:center}
+.br-g{display:flex !important;flex-direction:column;align-items:center;text-align:center}
+.br-g > *{padding-left:0 !important}
+.br-t{max-width:min(100%,24em);text-align:center;text-wrap:balance}
+.br-f{width:min(100%,760px);text-align:left}
+.br-f li{align-items:center;text-align:center}
+.br-a{align-self:center !important;justify-self:auto !important;margin-top:clamp(8px,1.5vw,24px)}
+/* (Nov 25) the Index band at half height */
+.pf-band{height:clamp(110px,13.5vw,250px) !important}
+@media (max-width:759px){.pf-band{height:clamp(80px,21vw,120px) !important}}
+/* (Nov 25) the Index dot band as the About / CV link */
+.br-pf{display:block;width:100%;margin-top:clamp(16px,2.5vw,40px);color:inherit;text-decoration:none;cursor:pointer}
+.br-pf:focus-visible{outline:1px solid #f4f3ef;outline-offset:8px}
+.br-pf .pf-band{width:100%}
+/* (Nov 25) the index, sliding under ABOUT / CV; pauses under the cursor so items can be picked */
+.br-mq{width:calc(100% + 2 * clamp(16px,4vw,56px));margin:clamp(12px,2vw,28px) calc(-1 * clamp(16px,4vw,56px)) 0;overflow:hidden;border-top:1px solid #2c2e33;border-bottom:1px solid #2c2e33;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.br-mq-t{display:flex;width:max-content;animation:brmq 48s linear infinite}
+.br-mq:hover .br-mq-t,.br-mq:focus-within .br-mq-t{animation-play-state:paused}
+.br-mq-g{display:flex;align-items:center;flex:none}
+.mq-c{flex:none;display:flex;align-items:center}
+.mq-h{padding:0 18px 0 40px;font:300 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#9a9ea6;white-space:nowrap}
+.br-mq .pf-i{display:flex;width:auto;gap:10px;padding:14px 18px;border:0;white-space:nowrap}
+.br-mq .pf-i:hover,.br-mq .pf-i.on,.br-mq .pf-i:focus-visible{padding-left:18px}
+@keyframes brmq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.br-mq-t{animation:none}.br-mq{overflow-x:auto}}
+/* (Nov 26) the violet layer is drawn as square cells; it sits over the cards until it lifts */
+.me-yrs-s{z-index:6 !important;transform:none !important}
+.me-yrs-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1}
+.me-yrs-t{position:relative}
+#c-uiux{margin-bottom:95vh}
+/* (Nov 26) About as its own chapter: a pinned full screen, entered through the same halftone layer as the violet */
+.me-br{padding-top:0 !important}
+.br-scene{position:relative;height:200svh}
+.br-stick{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,4.5vh,56px);padding:0 clamp(16px,4vw,56px)}
+.br-stick .pf-hd{margin:0}
+.br-stick .br-t{font-size:clamp(28px,3.6vw,64px);line-height:1.12;max-width:min(100%,21em)}
+.br-stick .br-f{width:min(100%,820px);grid-row:auto}
+.br-stick .br-f li{font-size:14px;padding-top:16px}
+.br-stick .br-f li > span{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.br-stick .br-f li{opacity:0;transform:translateY(12px);transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.br-stick.facts .br-f li,.br-stick.facts .br-f li > span{opacity:1;transform:none}
+.br-stick.facts .br-f li:nth-child(2){transition-delay:.08s}.br-stick.facts .br-f li:nth-child(3){transition-delay:.16s}
+.br-ht{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;visibility:hidden}
+@media (max-width:639px){.br-stick .br-f{grid-template-columns:1fr 1fr}.br-stick .br-f li:last-child{grid-column:1 / -1}}
+@media (prefers-reduced-motion:reduce){.br-stick .br-f li,.br-stick .br-f li > span{opacity:1;transform:none}}
+
+/* About 1 (Dec 3): "Both, differently" (about1.js). A dot print on its own pinned screen, then the statement on a cream page */
+.ab1{position:relative;height:740svh;margin:0 calc(-1 * clamp(16px,4vw,56px))}
+.ab1-st{position:sticky;top:0;height:100svh;overflow:hidden}
+.ab1-st > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ab1-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + 3vh) clamp(16px,4vw,56px) clamp(16px,4vw,56px)}
+.ab1-ui .hd,.ab1-ui .hd2,.ab1-ui .ct{font:300 11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:#9a9ea6}
+.ab1-ui .hd{flex:none;text-align:center}
+.ab1-ui .ct{position:absolute;right:clamp(16px,4vw,56px);top:calc(56px + 3vh)}
+.ab1-ui .rise{opacity:0;transform:translate3d(0,10px,0);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.ab1-ui .rise.on{opacity:1;transform:none}
+.ab1-ui .fig{flex:0 1 62svh;width:100%;min-height:140px;margin:auto 0}
+.ab1-ui .pg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + 3vh) clamp(16px,4vw,56px);color:#121316;visibility:hidden}
+.ab1-ui .pg.on{visibility:visible}
+.ab1-ui .hd2{position:absolute;left:0;right:0;top:calc(56px + 3vh);text-align:center;color:#6d7078}
+.ab1-ui .main{max-width:25ch;margin:0 auto;text-align:center;font:440 clamp(26px,3.5vw,60px)/1.12 'Archivo',sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.ab1-ui .nw{white-space:nowrap}
+.ab1-ui .abm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.ab1-ui .abw{display:inline-block;color:#cfcec9;transform:translate3d(0,108%,0);transition:transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 95ms)}
+.ab1-ui .on .abw{transform:none}
+.ab1-ui .k{transition:background .5s cubic-bezier(.2,.7,.2,1);padding:0 .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ab1-ui .k.hl{background:#121316}
+.ab1-ui .k.hl .abw{color:#f4f3ef!important}
+.ab1-ui .k.hl.v{background:#8e6bff}
+.ab1-ui .k.hl.v .abw{color:#121316!important}
+.ab1-ui .sub{margin:clamp(20px,4vh,44px) auto 0;max-width:46ch;text-align:center;font:420 clamp(16px,1.45vw,23px)/1.4 'Archivo',sans-serif;text-wrap:balance}
+@media (max-width:760px){.ab1-ui .main{font-size:clamp(19px,5.6vw,26px);max-width:100%}.ab1-ui .sub{font-size:15px;max-width:30ch}.ab1-ui .ct{display:none}}
+@media (min-height:1500px){.ab1{height:1600px}}
+@media (prefers-reduced-motion:reduce){.ab1-ui .abw,.ab1-ui .rise{transition:none!important;transform:none!important;opacity:1!important}}
+
+/* About 2 (Dec 3): "A first draft" (about2.js). Pinned under the last two cards as they are dealt off (--lead) */
+.ab2{--lead:120;position:relative;height:calc(100svh + 120vh + 560svh);margin:-220vh calc(-1 * clamp(16px,4vw,56px)) 0}
+.ab2-st{position:sticky;top:0;height:100svh;overflow:hidden}
+.ab2-st > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ab2-ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + 2vh) clamp(16px,4vw,56px) clamp(16px,4vw,56px)}
+.ab2-ui .hd{flex:none;font:300 11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:#9a9ea6;opacity:0;transition:opacity .6s}
+.ab2-ui .hd.on{opacity:1}
+.ab2-ui .fig{flex:0 1 56svh;width:100%;min-height:160px;margin:auto 0 0}
+.ab2-ui .caps{position:relative;flex:none;width:100%;height:clamp(70px,13vh,130px);margin:clamp(10px,2vh,24px) 0 auto}
+.ab2-ui .cp{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;font:600 clamp(34px,5vw,88px)/1 'Archivo',sans-serif;font-stretch:66%;letter-spacing:-.02em;color:#f4f3ef}
+.ab2-ui .fin{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);top:50%;transform:translateY(-50%);margin:0 auto;max-width:30ch;text-align:center;font:440 clamp(22px,2.5vw,42px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance;visibility:hidden}
+.ab2-ui .fin.on{visibility:visible}
+.ab2-ui .abm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.ab2-ui .abw{display:inline-block;transform:translate3d(0,108%,0);transition:transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 95ms)}
+.ab2-ui .on .abw{transform:none}
+.ab2-ui .fin .abw{color:#4d5058}
+.ab2-ui .fin .k{background:#8e6bff;padding:0 .1em;margin:0 -.1em;transition:background .5s}
+.ab2-ui .fin .k .abw{color:#121316!important}
+.ab2-ui .fin .k.off{background:transparent}
+.ab2-ui .fin .k.off .abw{color:inherit!important}
+@media (max-width:760px){.ab2-ui .cp{font-size:clamp(30px,9vw,44px)}.ab2-ui .fin{font-size:clamp(19px,5.4vw,24px)}}
+@media (prefers-reduced-motion:reduce){.ab2{margin-top:0;height:calc(100svh + 560svh)}.ab2-ui .abw{transition:none!important;transform:none!important}}
+/* (Dec 3) the cards are a deck: the tail holds the last two being dealt off */
+@media (prefers-reduced-motion:no-preference){.cc-tail{height:120vh !important}.cc-in{transform-origin:50% 50% !important}}

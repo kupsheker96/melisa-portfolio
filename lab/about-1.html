@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>About 1 · Final options · Melisa Ergani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* About lab 3 (Nov 27): three directions for the first About, after studying romainavalle.dev.
+   What carries over from the reference, translated into this site's own material:
+   - one restrained visual layer that runs through every section (there: an ASCII field; here: the square dots);
+   - text that resolves out of that same material (there: scramble through ".,:;i1tL0@▒▓█"; here: through dot glyphs);
+   - line-by-line masked reveals, scroll-triggered but time-based (power2.out, ~.1s stagger);
+   - a strict grid with lots of empty columns, text placed in specific columns, one large type size per section;
+   - small rewards for curiosity (letters that fall when you touch them, a band that slides in from the side you entered).
+   Palette, fonts, grid and dots stay this site's: #121316 / #f4f3ef / #dfdfdb / #8e6bff, Archivo, JetBrains Mono, Mondwest. */
+@font-face{font-family:'Mondwest';src:url(../fonts/ppmondwest-regular.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#121316;--ink:#f4f3ef;--dim:#45484f;--mut:#9a9ea6;--line:#2c2e33;--vio:#8e6bff;--grey:#dfdfdb;--pad:clamp(16px,4vw,56px);--rule:calc(var(--pad) + (100vw - 2 * var(--pad)) * .16);--col:calc((100vw - 2 * var(--pad)) * .84 / 6);--ease:cubic-bezier(.2,.7,.2,1);--ease2:cubic-bezier(.65,0,.25,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:300 13px/1.55 'JetBrains Mono',ui-monospace,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px var(--pad);padding-top:calc(8px + env(safe-area-inset-top,0px));pointer-events:none}
+.bar > *{pointer-events:auto}
+.grp{display:flex}
+.grp > *{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(244,243,239,.5);background:rgba(18,19,22,.9);color:var(--ink);text-decoration:none;font:400 11px/1 'JetBrains Mono',monospace;cursor:pointer;white-space:nowrap}
+.grp > * + *{margin-left:-1px}
+.grp [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grp b{font:400 14px/1 'Mondwest',serif}
+.grp .lb{color:var(--mut);cursor:default}
+.sp{flex:1}
+.tag{color:var(--mut);font-size:10px;background:rgba(18,19,22,.9);padding:4px 8px;border:1px solid var(--line)}
+@media (max-width:760px){.grp > *{padding:0 9px;height:32px}.grp .t{display:none}.tag{display:none}}
+/* context: the end of the pressed hero, closing into the dark as dots (a static dither, nothing runs) */
+.ctx{height:60svh;background:var(--grey);display:flex;align-items:flex-end;padding:var(--pad);font-size:11px;color:rgba(18,19,22,.55)}
+.dith{display:block;width:100%;height:34svh}
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.stage > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ui{position:absolute;inset:0}
+.next{height:46svh;background:var(--vio);color:#121316;display:flex;align-items:flex-start;padding:var(--pad);font-size:11px}
+/* notes */
+.notes{background:var(--bg);border-top:1px solid var(--line);padding:clamp(56px,7vw,110px) var(--pad);display:grid;grid-template-columns:16% repeat(6,minmax(0,1fr))}
+.notes > *{padding-left:clamp(14px,1.6vw,24px)}
+.notes .k{grid-column:1;padding-left:0;color:var(--mut);font-size:11px}
+.notes h3{grid-column:2 / -1;margin:0 0 10px;font:800 clamp(38px,5vw,86px)/.86 'Archivo',sans-serif;font-stretch:62%;text-transform:uppercase;letter-spacing:-.015em}
+.notes .lead{grid-column:2 / span 4;margin:0 0 34px;font:380 clamp(18px,1.6vw,24px)/1.32 'Archivo',sans-serif;color:#e6e5e0;max-width:34em}
+.notes dl{grid-column:2 / -1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(16px,2vw,32px)}
+.notes dl div{padding:12px 0 16px;border-top:1px solid var(--line)}
+.notes dl div.wide{grid-column:1 / -1}
+.notes dt{color:var(--mut);font-size:11px;margin-bottom:6px}
+.notes dd{margin:0;font:380 15px/1.55 'Archivo',sans-serif;color:#c9ccd1}
+.notes .ref{grid-column:2 / -1;margin-top:40px;padding-top:14px;border-top:1px solid var(--line)}
+.notes .ref h4{margin:0 0 10px;font:400 11px/1.4 'JetBrains Mono',monospace;color:var(--mut)}
+.notes .ref ul{margin:0;padding:0 0 0 1.1em;columns:2;column-gap:clamp(16px,2vw,32px);font:380 15px/1.5 'Archivo',sans-serif;color:#c9ccd1}
+.notes .ref li{break-inside:avoid;margin-bottom:8px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}.notes > *,.notes h3,.notes .lead,.notes dl,.notes .ref{grid-column:1;padding-left:0}.notes dl{grid-template-columns:1fr}.notes .ref ul{columns:1}}
+/* shared type */
+.lab{font:300 11px/1.4 'JetBrains Mono',monospace;color:var(--mut)}
+.mw{font-family:'Mondwest',serif;font-weight:400;letter-spacing:0}
+/* line-mask reveal (the reference's split-line: each line rises out of its own mask, staggered) */
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.wi{display:inline-block;transform:translate3d(0,108%,0);transition:transform .75s var(--ease);transition-delay:calc(var(--i,0) * 95ms + var(--d,0ms))}
+.on .wi{transform:none}
+.done .wm{overflow:visible}
+.fc{display:inline-block;will-change:transform}
+/* the ink tag: the site's square highlight, used like the reference's black labels */
+.tg{background:var(--ink);color:var(--bg);padding:0 .14em;margin:0 -.04em}
+.rise{opacity:0;transform:translate3d(0,14px,0);transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.rise.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.wi,.rise{transition:none!important;transform:none!important;opacity:1!important}}
+
+/* ===== 1 · Fields (round 2, 1.A.3), centred ===== */
+.f3 .hd{position:absolute;left:0;right:0;top:calc(66px + 3vh);text-align:center}
+.f3 .intro{position:absolute;left:var(--pad);right:var(--pad);top:calc(92px + 4vh);text-align:center;margin:0}
+.f3 .intro p{max-width:24ch;margin:0 auto;font:380 clamp(24px,2.8vw,48px)/1.1 'Archivo',sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.f3 .lbls{position:absolute;left:var(--pad);right:var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px);max-width:1000px;margin:0 auto}
+.f3 .lbl{text-align:center}
+.f3 .lbl .kw{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(22px,2vw,34px);line-height:1;margin-bottom:8px}
+.f3 .lbl .kw i{width:10px;height:10px;background:var(--ink);flex:none}
+.f3 .lbl.vio .kw{color:var(--vio)}
+.f3 .lbl.vio .kw i{background:var(--vio)}
+.f3 .lbl .cl{display:block;font:380 clamp(15px,1.15vw,19px)/1.3 'Archivo',sans-serif;color:#c9ccd1;max-width:20em;margin:0 auto}
+@media (max-width:760px){.f3 .lbls{grid-template-columns:1fr;gap:12px}.f3 .lbl .kw{font-size:20px;margin-bottom:2px}.f3 .lbl .cl{font-size:14px}.f3 .intro p{font-size:clamp(21px,6vw,28px)}}
+
+/* ===== 2 · Both, differently, centred (one flex column, so the dot type never runs into the text) ===== */
+.c2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + 2vh) var(--pad) calc(var(--pad) * .9)}
+.c2 .hd{flex:none;text-align:center}
+.c2 .st{position:absolute;right:var(--pad);top:calc(56px + 2vh);text-align:right}
+.c2 .fig{flex:0 1 62svh;width:100%;min-height:140px;margin:auto 0}
+/* the second page: a cream sheet that swells up out of dots (like the violet roles screen), black type */
+.c2 .pg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + 2vh) var(--pad);color:var(--bg);visibility:hidden}
+.c2 .pg.on{visibility:visible}
+.c2 .pg .lab{position:absolute;left:0;right:0;top:calc(56px + 2vh);text-align:center;color:#6d7078}
+.c2 .txt{flex:none;width:100%;text-align:center}
+.c2 .main{max-width:25ch;margin:0 auto;font:440 clamp(26px,3.5vw,60px)/1.12 'Archivo',sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.c2 .main .nw{white-space:nowrap}
+.c2 .main .k{transition:background .5s var(--ease),color .5s var(--ease);padding:0 .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.c2 .main .k.hl{background:var(--bg)}
+.c2 .main .k.hl .wi{color:var(--ink)!important}
+.c2 .main .k.hl.v{background:var(--vio)}
+.c2 .main .k.hl.v .wi{color:var(--bg)!important}
+.c2 .wi{color:#cfcec9}
+.c2 .sub{flex:none;margin:clamp(20px,4vh,44px) auto 0;max-width:46ch;text-align:center;font:420 clamp(16px,1.45vw,23px)/1.4 'Archivo',sans-serif;text-wrap:balance}
+@media (max-width:760px){.c2 .main{font-size:clamp(19px,5.6vw,26px);max-width:100%}.c2 .sub{font-size:15px;max-width:30ch}.c2 .st{display:none}}
+
+/* ===== 3 · Three questions, centred ===== */
+.c3 .intro{position:absolute;left:0;right:0;top:calc(68px + 4vh);text-align:center;margin:0;font:380 clamp(18px,1.6vw,26px)/1.2 'Archivo',sans-serif;letter-spacing:-.01em}
+.c3 .list{position:absolute;left:0;right:0;top:calc(68px + 4vh + 52px);margin:0;padding:0 var(--pad);list-style:none}
+.c3 .rw{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 16px;cursor:default;outline:none}
+.c3 .rw::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background-image:linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 6px);background-size:6px 2px;transform:scaleX(0);transform-origin:50% 50%;transition:transform 1s var(--ease2)}
+.c3 .rw.on::before{transform:scaleX(1)}
+.c3 .rw .n{font-size:clamp(17px,1.5vw,24px);line-height:1;color:var(--mut);margin-bottom:6px}
+.c3 .rw .cl{max-width:18em;font:600 clamp(30px,4.2vw,78px)/.98 'Archivo',sans-serif;font-stretch:66%;letter-spacing:-.02em;visibility:hidden;text-wrap:balance}
+.c3 .rw.on .cl{visibility:visible}
+.c3 .rw .ar{display:none}
+.c3 .band{position:absolute;left:calc(var(--pad) * -1);right:calc(var(--pad) * -1);top:2px;bottom:0;pointer-events:none;overflow:visible;clip-path:inset(-6px 0 -6px 0)}
+.c3 .bi{position:absolute;inset:0;background:var(--ink);color:var(--bg);transform:translate3d(0,calc(-100% - 10px),0);display:flex;align-items:center}
+.c3 .bi::before,.c3 .bi::after{content:"";position:absolute;left:0;right:0;height:6px;background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0) 0 0/6px 6px}
+.c3 .bi::before{top:-6px}.c3 .bi::after{bottom:-6px}
+.c3 .mq{display:flex;white-space:nowrap;font:600 clamp(30px,4.2vw,78px)/1 'Archivo',sans-serif;font-stretch:66%;letter-spacing:-.02em;will-change:transform}
+.c3 .mq > *{flex:none}
+.c3 .mq span{padding-right:.8em}
+.c3 .mq i{font-style:normal;color:var(--vio);padding-right:.8em}
+.c3 .rw.act .mq{animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translate3d(-50%,0,0)}}
+.c3 .sub{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin:0 auto;max-width:1100px;text-align:center}
+.c3 .sub span{font:380 clamp(14px,1.05vw,17px)/1.32 'Archivo',sans-serif;color:#c9ccd1;border-top:1px solid var(--line);padding-top:8px}
+.c3 .sub b{display:block;font:400 15px/1 'Mondwest',serif;color:var(--mut);margin-bottom:6px}
+@media (max-width:760px){.c3 .rw .cl,.c3 .mq{font-size:clamp(26px,8vw,40px)}.c3 .sub{grid-template-columns:1fr;gap:6px}.c3 .sub span{font-size:13px;padding-top:5px}}
+@media (prefers-reduced-motion:reduce){.c3 .rw.act .mq{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp" id="gcon"><span class="lb">About 1</span><button type="button" data-c="1"><b>1</b><span class="t">Fields</span></button><button type="button" data-c="2"><b>2</b><span class="t">Both, differently</span></button><button type="button" data-c="3"><b>3</b><span class="t">Three questions</span></button></div>
+  <span class="sp"></span><span class="tag">About 1 · 3 options · not linked from the site</span>
+</div>
+<section class="ctx"><span>End of the pressed hero, for context · scroll ↓</span></section>
+<canvas class="dith" id="dith" aria-hidden="true"></canvas>
+<section class="scene" id="scene"><div class="stage" id="stage"><canvas id="cv" aria-hidden="true"></canvas><div class="ui" id="ui"></div></div></section>
+<section class="next"><span>Next: the violet roles screen (“Here is what I have been doing…”), for context</span></section>
+<section class="notes" id="notes" aria-live="polite"></section>
+
+<script>
+(function () {
+var D = document, W = window, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, FINE = matchMedia('(pointer: fine)').matches;
+var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, sm = function (t) { return t * t * (3 - 2 * t); }, eo = function (t) { return 1 - Math.pow(1 - t, 3); };
+var hash = function (x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+var MAIN = 'I’m interested in how things work, why people interact with them, and what happens when you look at both differently.';
+var SUB = 'I explore through research, experiment through design, and keep questioning until the pieces make sense together.';
+var SUBC = ['I explore through research,', 'experiment through design,', 'and keep questioning until the pieces make sense together.'];
+
+/* ---------- shared: the dot scramble (the reference resolves text out of its ASCII glyphs; here out of dots) ---------- */
+var DOTS = '··::∙•▪▪■■';
+function scramble(el, txt, ms, delay) {
+  if (RM) { el.textContent = txt; return; }
+  cancelAnimationFrame(el._sr); clearTimeout(el._st);
+  el._st = setTimeout(function () {
+    var t0 = performance.now(), n = txt.length;
+    (function f() {
+      var p = Math.min(1, (performance.now() - t0) / (ms || 700)), e = p * p, k = e * (n + 6), o = '';   // power2.in, like the reference
+      for (var i = 0; i < n; i++) { var c = txt[i]; o += (c === ' ' ? ' ' : k > i + 6 ? c : k > i ? DOTS[Math.min(DOTS.length - 1, ((k - i) / 6 * DOTS.length) | 0)] : ' '); }
+      el.textContent = p >= 1 ? txt : o; if (p < 1) el._sr = requestAnimationFrame(f);
+    })();
+  }, delay || 0);
+}
+/* ---------- shared: split a paragraph into masked lines (measured after the fonts are in) ---------- */
+function splitLines(el, html, chars) {
+  // each word gets its own mask; words on the same line share a delay, so it reads as lines rising (and keeps all spacing)
+  el.innerHTML = html; var wis = [];
+  (function walk(node) {
+    [].slice.call(node.childNodes).forEach(function (nd) {
+      if (nd.nodeType !== 3) { walk(nd); return; }
+      var f = D.createDocumentFragment();
+      nd.textContent.split(/(\s+)/).forEach(function (w) {
+        if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(D.createTextNode(' ')); return; }
+        var m = D.createElement('span'); m.className = 'wm'; var i = D.createElement('span'); i.className = 'wi';
+        if (chars) w.split('').forEach(function (ch) { var c = D.createElement('span'); c.className = 'fc'; c.textContent = ch; i.appendChild(c); }); else i.textContent = w;
+        m.appendChild(i); f.appendChild(m); wis.push(i);
+      });
+      node.replaceChild(f, nd);
+    });
+  })(el);
+  var line = -1, top = null;
+  wis.forEach(function (w) { var t = w.parentNode.offsetTop; if (top === null || Math.abs(t - top) > 4) { line++; top = t; } w.style.setProperty('--i', line); });
+  return line + 1;
+}
+function rects(x, a, col) { if (!a.length) return; x.fillStyle = col; x.beginPath(); for (var i = 0; i < a.length; i += 3) x.rect(a[i], a[i + 1], a[i + 2], a[i + 2]); x.fill(); }
+function rects4(x, a, col) { if (!a.length) return; x.fillStyle = col; x.beginPath(); for (var i = 0; i < a.length; i += 4) x.rect(a[i], a[i + 1], a[i + 2], a[i + 3]); x.fill(); }
+var setOn = function (el, v) { if (el) el.classList.toggle('on', !!v); };
+
+/* ---------- context: the hero's grey closing into the dark as dots, drawn once ---------- */
+(function () {
+  var c = D.getElementById('dith'), dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; c.width = w * dpr; c.height = h * dpr;
+  var x = c.getContext('2d'); x.scale(dpr, dpr); x.fillStyle = '#dfdfdb'; x.fillRect(0, 0, w, h); x.fillStyle = '#121316';
+  var P = w < 640 ? 8 : 11; x.beginPath();
+  for (var r = 0; r * P < h + P; r++) for (var cc = 0; cc * P < w + P; cc++) { var t = cl((r * P / h) * 1.15 - 0.08 + (hash(cc, r) - 0.5) * 0.12), s = t >= 0.98 ? P + 1 : Math.max(0, P * (0.36 + 0.7 * t)); if (s > 0.6) x.rect(cc * P + (P - s) / 2, r * P + (P - s) / 2, s, s); }
+  x.fill();
+})();
+
+/* ---------- stage ---------- */
+var cv = D.getElementById('cv'), x = cv.getContext('2d'), ui = D.getElementById('ui'), stage = D.getElementById('stage'), scene = D.getElementById('scene');
+var off = D.createElement('canvas'), oc = off.getContext('2d', { willReadFrequently: true });
+var Wd = 0, Ht = 0, small = false, dpr = 1, R = null, con = 1, cur = null;
+function font(fs) { oc.font = '800 ' + fs + 'px Archivo, sans-serif'; try { oc.fontStretch = 'extra-condensed'; } catch (e) { } }
+function textMask(lines, box, P, cols, rows, center, only) {
+  off.width = Wd; off.height = Ht; oc.clearRect(0, 0, Wd, Ht); oc.fillStyle = '#fff'; oc.textBaseline = 'alphabetic';
+  var lh = box.lh || 1.02, fs = box.h / (lines.length * 0.72 * lh - (lh - 1) * 0.72); font(fs);
+  var wmax = Math.max.apply(null, lines.map(function (l) { return oc.measureText(l).width; })); if (wmax > box.w) { fs *= box.w / wmax; font(fs); }
+  var cap = fs * 0.72, L = cap * lh, total = lines.length * L - (L - cap), top = box.y + (box.h - total) / 2;
+  lines.forEach(function (l, i) { if (only && only.indexOf(i) < 0) return; var w = oc.measureText(l).width; oc.fillText(l, center ? box.x + (box.w - w) / 2 : box.x, top + cap + i * L); });
+  var d = oc.getImageData(0, 0, Wd, Ht).data, M = new Float32Array(cols * rows);
+  for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) { var px = Math.round(P / 2 + c * P), py = Math.round(P / 2 + r * P); if (px < Wd && py < Ht) M[r * cols + c] = d[(py * Wd + px) * 4 + 3] / 255; }
+  return M;
+}
+var C = {};
+
+/* =========================== 1 · Fields (round 2, 1.A.3, text A) =========================== */
+var TA = { intro: 'Somewhere between how things are made and how people experience them, I find my way into design.',
+  items: [['Industrial design', 'gives me an understanding of objects and systems.', 0], ['Research', 'is where I begin connecting the two.', 2], ['Psychology', 'adds a human perspective.', 1]] };
+C[1] = { name: 'Fields', h: 420,
+  lead: 'Your favourite from round 2 (1.A.3), with text A and a centred, symmetric layout. Two halftone fields of the Index’s square dots, one for making and one for people, drift together as you scroll; their overlap turns violet, and that overlap is research.',
+  pts: [['What changed', 'Everything now sits on the centre line: the [ About ] label, the intro, the two fields, and the three labels in one centred row of equal columns, each centred under its part of the picture (industrial design under the left field, research under the violet overlap, psychology under the right field). Before, the labels hung off the sides at different heights.'],
+        ['Order', 'The labels follow the picture left to right, so research sits in the middle where the fields meet, in violet; the reading order is still industrial design, psychology, research, revealed in that sequence.'],
+        ['Motion', 'Intro rises in, the fields grow and drift together with eased scroll, the overlap blooms violet, then the labels rise one by one.'],
+        ['Mobile', 'The fields meet vertically; the labels stack centred under them.']],
+  build: function () {
+    var P = small ? 8 : 11;
+    var lbl = TA.items.map(function (it) { return '<div class="lbl rise' + (it[2] === 2 ? ' vio' : '') + '"><span class="kw mw"><i></i>' + esc(it[0]) + '</span><span class="cl">' + esc(it[1]) + '</span></div>'; }).join('');
+    ui.innerHTML = '<div class="f3"><span class="hd lab rise">[ About ]</span><div class="intro rise"><p>' + esc(TA.intro) + '</p></div><div class="lbls">' + lbl + '</div></div>';
+    var Rr = small ? Math.min(Wd * 0.3, Ht * 0.1) : Math.min(Wd * 0.17, Ht * 0.21), cy = small ? Ht * 0.44 : Ht * 0.56;
+    var lbls = ui.querySelector('.lbls'); if (!small) lbls.style.maxWidth = Math.max(720, 2 * (Rr * 0.62 + Rr) + 60) + 'px'; lbls.style.top = (small ? cy + Rr * 2.1 + 16 : cy + Rr + 30) + 'px';
+    var el = [].slice.call(ui.querySelectorAll('.lbl'));
+    return { P: P, Rr: Rr, cy: cy, lb: [el[0], el[2], el[1]], hd: ui.querySelector('.hd'), intro: ui.querySelector('.intro'), cols: Math.ceil(Wd / P) + 1, rows: Math.ceil(Ht / P) + 1 };
+  },
+  draw: function (q) {
+    var P = R.P, Rr = R.Rr, e = sm(cl((q - 0.08) / 0.45)), grow = sm(cl((q - 0.04) / 0.3));
+    setOn(R.intro, q > 0.03); setOn(R.hd, q > 0.03);
+    var sep = small ? Rr * (1.4 - 0.78 * e) : Rr * (2.3 - 1.68 * e), A, B;
+    if (small) { A = [Wd / 2, R.cy - sep]; B = [Wd / 2, R.cy + sep]; } else { A = [Wd / 2 - sep, R.cy]; B = [Wd / 2 + sep, R.cy]; }
+    x.clearRect(0, 0, Wd, Ht);
+    var a1 = [], a2 = [], ov = e >= 0.98 ? sm(cl((q - 0.55) / 0.1)) : 0;
+    var r0 = Math.floor((R.cy - Rr * 3) / P), r1 = Math.ceil((R.cy + Rr * 3) / P), ox = (Wd / 2) % P;
+    for (var r = Math.max(0, r0); r < Math.min(R.rows, r1); r++) for (var c = -1; c < R.cols; c++) {
+      var px = ox + c * P, py = r * P + P / 2;   // the grid is centred on the page, so the picture is symmetric
+      var da = Math.hypot(px - A[0], py - A[1]) / Rr, db = Math.hypot(px - B[0], py - B[1]) / Rr;
+      if (da >= 1 && db >= 1) continue;
+      var va = da < 1 ? sm(1 - da) : 0, vb = db < 1 ? sm(1 - db) : 0, both = da < 1 && db < 1;
+      var v = Math.min(1, (va + vb) * grow), s = P * 0.92 * Math.sqrt(v);
+      if (both && ov > 0) { a2.push(px - s / 2, py - s / 2, Math.max(1, s * (0.25 + 0.75 * ov))); continue; }
+      if (s < 0.9) continue; a1.push(px - s / 2, py - s / 2, s);
+    }
+    rects(x, a1, '#f4f3ef'); rects(x, a2, '#8e6bff');
+    R.lb.forEach(function (l, i) { setOn(l, i === 0 ? q > 0.3 : i === 1 ? q > 0.4 : q > 0.62); });
+  } };
+
+/* =========================== 2 · Both, differently =========================== */
+C[2] = { name: 'Both, differently', h: 760,
+  lead: 'The sentence acted out, as a lenticular print made of the Index’s dots. The dots rise into HOW THINGS WORK; scroll turns the print and every column flips like a slat, in a wave from the centre, into WHY PEOPLE INTERACT; one more turn and both phrases settle together, one in cream and one in violet. Looking at both, differently.',
+  pts: [['What changed', 'Alignment: the page is now one centred column (label, dot type, statement, subtext), so the type is sized to the space it has and can never overlap the statement again. Text: the dot letters no longer mix two phrases column by column, which is what made them unreadable; each state is one clean phrase, and the last state shows both phrases on their own lines. The subtext is balanced, so no single word hangs on the last line.'],
+        ['Motion', 'Entry: the dots rise from below into the first phrase, centre first. Flips: each column turns like a slat (it narrows to an edge, then opens on the other side), lifts slightly as it turns, and the wave front glows violet as it sweeps outward. Every step is scroll-scrubbed with eased, overlapping columns, so it flows instead of snapping. The matching words in the statement highlight as each phrase lands.'],
+        ['Dots', 'The Index’s square dots on a dim grid; violet only for the wave front and for the second phrase in the last state.'],
+        ['Small reward', 'Move the cursor over the field and the columns under it turn ahead, as if you were tilting the print; tap on a phone to do the same.'],
+        ['In / out', 'Enters from the hero’s dot dissolve; the two-colour final state leads straight into the violet roles screen.'],
+        ['Second page', 'Once both phrases have landed, a cream sheet swells up from the bottom out of square dots, with a violet leading edge, the same way the violet roles screen comes in. The statement then reads on its own page in black: each word goes from pale grey through violet to black in reading order, each part of the sentence highlights as it finishes, and the subtext reads in last.'],
+        ['Mobile', 'Same column; each phrase on three lines so the type stays large, the final state on four; finer pitch; tap to tilt.']],
+  build: function () {
+    var P = small ? 6 : 9, cols = Math.ceil(Wd / P) + 1, rows = Math.ceil(Ht / P) + 1;
+    var html = esc(MAIN).replace('how things work,', '<span class="nw"><span class="k k1">how things work</span>,</span>').replace('why people interact with them,', '<span class="nw"><span class="k k2">why people interact with them</span>,</span>').replace('look at both differently.', '<span class="nw"><span class="k k3">look at both differently</span>.</span>');
+    ui.innerHTML = '<div class="c2"><span class="hd lab rise">[ About ]</span><span class="st lab rise">01 / 03</span><div class="fig"></div><div class="pg" aria-label="About"><span class="lab">[ About ]</span><div class="txt"><p class="main"></p></div><p class="sub"></p></div></div>';
+    var main = ui.querySelector('.main'); splitLines(main, html, false); var subEl = ui.querySelector('.sub'); splitLines(subEl, esc(SUB), false);
+    // scroll reading: the statement fills in three parts, each finishing as its dot phrase lands; the subtext fills last
+    var WS = [], seg = 0, mw = [].slice.call(main.querySelectorAll('.wi')), sw = [].slice.call(subEl.querySelectorAll('.wi'));
+    var segs = [[], [], [], sw]; mw.forEach(function (w) { segs[seg].push(w); if (/,$/.test(w.textContent) && seg < 2) seg++; });
+    var WIN = [[0.6, 0.71], [0.71, 0.8], [0.8, 0.89], [0.88, 0.96]];
+    segs.forEach(function (g, si) { g.forEach(function (w, j) { var a = WIN[si][0], b = WIN[si][1], n = Math.max(1, g.length); WS.push({ el: w, t0: a + (b - a) * 0.72 * j / n, d: (b - a) * 0.34, f: -1 }); }); });
+    var fr = ui.querySelector('.fig').getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
+    if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
+    var mk = function (lines, only, lh) { box.lh = lh; return textMask(lines, box, P, cols, rows, true, only); };
+    var A = mk(small ? ['HOW', 'THINGS', 'WORK'] : ['HOW THINGS', 'WORK']), B = mk(small ? ['WHY', 'PEOPLE', 'INTERACT'] : ['WHY PEOPLE', 'INTERACT']);
+    var abL = small ? ['HOW THINGS', 'WORK', 'WHY PEOPLE', 'INTERACT'] : ['HOW\u2002THINGS\u2002WORK', 'WHY\u2002PEOPLE\u2002INTERACT'];
+    var ab1 = mk(abL, small ? [0, 1] : [0], 1.16), ab2 = mk(abL, small ? [2, 3] : [1], 1.16), ab = new Float32Array(ab1.length), abc = new Uint8Array(ab1.length);
+    for (var i = 0; i < ab.length; i++) { ab[i] = Math.max(ab1[i], ab2[i]); abc[i] = ab2[i] > ab1[i] ? 1 : 0; }
+    var MK = [{ v: new Float32Array(ab.length) }, { v: A }, { v: B }, { v: ab, c: abc }];
+    var R0 = { P: P, cols: cols, rows: rows, MK: MK, WS: WS, PW: small ? 10 : 14, pg: ui.querySelector('.pg'), main: main, hd: ui.querySelector('.hd'), sub: subEl, st: ui.querySelector('.st'), k: [1, 2, 3].map(function (i) { return [].slice.call(main.querySelectorAll('.k' + i)); }), mx: -1e4, pt: -1e4, ph: -1 };
+    var hov = function (e) { var b = stage.getBoundingClientRect(); R0.mx = e.clientX - b.left; R0.pt = performance.now(); kick(); };
+    stage.onpointermove = function (e) { if (e.pointerType === 'mouse') hov(e); }; stage.onpointerdown = function (e) { if (e.pointerType !== 'mouse') hov(e); };
+    stage.onpointerleave = function () { R0.mx = -1e4; kick(); };
+    return R0;
+  },
+  draw: function (q, t) {
+    var P = R.P, cols = R.cols, rows = R.rows, MK = R.MK, PI = Math.PI;
+    // page 1 (0 to .5): the dot print, timed as before; .5 to .6: a cream sheet swells up out of dots; .6 on: the statement reads in black
+    var qq = q; q = cl(q / 0.5) * 0.8;
+    var g = cl((qq - 0.5) / 0.1), full = g >= 1;
+    setOn(R.hd, qq > 0.01 && !full); setOn(R.st, qq > 0.01 && !full); setOn(R.pg, qq > 0.585); setOn(R.main, qq > 0.585); setOn(R.sub, qq > 0.86);
+    var ink0 = [207, 206, 201], vi = [142, 107, 255], ink1 = [18, 19, 22];
+    R.WS.forEach(function (w) {
+      var f = sm(cl((qq - w.t0) / w.d)); f = Math.round(f * 40) / 40; if (f === w.f) return; w.f = f;
+      var u = f < 0.5 ? f * 2 : (f - 0.5) * 2, A = f < 0.5 ? ink0 : vi, B = f < 0.5 ? vi : ink1;   // dim, then the violet scan, then ink
+      w.el.style.color = 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * u) + ',' + Math.round(A[1] + (B[1] - A[1]) * u) + ',' + Math.round(A[2] + (B[2] - A[2]) * u) + ')';
+    });
+    var ph = q < 0.4 ? 0 : q < 0.66 ? 1 : 2;
+    if (ph !== R.ph) { R.ph = ph; R.st.textContent = '0' + (ph + 1) + ' / 03'; }
+    var hk = qq < 0.715 ? -1 : qq < 0.805 ? 0 : qq < 0.895 ? 1 : 2;   // on the page, each part highlights as it finishes reading
+    R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === hk); e.classList.toggle('v', i === 2); }); });
+    if (full) { x.fillStyle = '#f4f3ef'; x.fillRect(0, 0, Wd, Ht); return false; }
+    var lens = 0, LR = small ? 70 : 120; if (R.mx > -1e3) lens = FINE ? 1 : cl(1 - (t - R.pt) / 1400);
+    // three turns of the print: rise in, A to B, B to both; each column starts later the further it is from the centre
+    var T = [[0.0, 0.17], [0.27, 0.15], [0.53, 0.15]], SPR = 0.09;
+    x.clearRect(0, 0, Wd, Ht);
+    var dim = [], ink = [], vio = [], ds = Math.max(1.1, P * 0.14), half = Wd / 2;
+    for (var c = 0; c < cols; c++) {
+      var px = c * P + P / 2, xx = Math.abs(px - half) / half, s = 0;
+      for (var j = 0; j < 3; j++) s += sm(cl((q - T[j][0] - xx * SPR) / T[j][1]));
+      if (lens > 0) { var dd = Math.abs(px - R.mx) / LR; if (dd < 1) { var m = sm(1 - dd) * lens; s = s > 2.5 ? s - m : Math.min(3, s + m); } }
+      var k = Math.min(2, Math.floor(s)), f = s - k; if (s >= 2.9995) { k = 3; f = 0; }
+      var M, sc, dy = 0, hot = false;
+      if (k === 3 || f === 0) { M = MK[k]; sc = 1; }
+      else if (k === 0) { M = MK[1]; sc = eo(f); dy = (1 - eo(f)) * P * 14; }   // rise in from below
+      else { var a = f * PI; if (f < 0.5) { M = MK[k]; sc = Math.cos(a); } else { M = MK[k + 1]; sc = -Math.cos(a); } dy = -Math.sin(a) * P * 1.1; hot = sc < 0.45; }
+      for (var r = 0; r < rows; r++) {
+        var i = r * cols + c, v = M.v[i], py = r * P + P / 2;
+        if (v < 0.08 || sc < 0.03) { dim.push(px - ds / 2, py - ds / 2, ds, ds); continue; }
+        var sz = P * 0.9 * Math.min(1, v), w = Math.max(1, sz * sc), oy = k === 0 ? dy * (0.35 + hash(c, r) * 0.9) : dy;
+        (hot || (M.c && M.c[i]) ? vio : ink).push(px - w / 2, py - sz / 2 + oy, w, sz);
+      }
+    }
+    rects4(x, dim, 'rgba(244,243,239,.2)'); rects4(x, ink, '#f4f3ef'); rects4(x, vio, '#8e6bff');
+    if (g > 0) {   // the sheet: cream squares grow from the bottom edge up, a ragged dithered front, violet on the leading edge
+      var PW = R.PW, cr = [], vf = [], gc = Math.ceil(Wd / PW) + 1, gr = Math.ceil(Ht / PW) + 1;
+      for (var r2 = 0; r2 < gr; r2++) for (var c2 = 0; c2 < gc; c2++) {
+        var yn = 1 - (r2 * PW + PW / 2) / Ht, tt = cl((g * 1.55 - yn * 1.1 - hash(c2, r2) * 0.3) / 0.22);
+        if (tt <= 0) continue; var z = PW * 1.08 * eo(tt), cx = c2 * PW + PW / 2, cy = r2 * PW + PW / 2;
+        (tt < 0.5 ? vf : cr).push(cx - z / 2, cy - z / 2, z, z);
+      }
+      rects4(x, vf, '#8e6bff'); rects4(x, cr, '#f4f3ef');
+    }
+    return !FINE && lens > 0;
+  } };
+
+/* =========================== 3 · Three questions =========================== */
+C[3] = { name: 'Three questions', h: 360,
+  lead: 'Interaction-led, and the most systematic: the sentence is set as an index of three rows, the way the reference lists its work. Each row draws its dotted rule and scrambles in out of dots. Hover a row and an ink band slides in from the side you came from, carrying the matching part of the subtext as a slow marquee, so the main text asks and the subtext answers.',
+  pts: [['What changed', 'Centred: “I’m interested in” and each row sit on the centre line, the number above its clause instead of in the margin, the dotted rules draw out from the centre, and the subtext sits in three centred columns at the foot.'],
+        ['Motion', 'Rows enter one by one: the dotted rule draws left to right (1 s, eased), the clause resolves from dot glyphs (power2.in, as in the reference). The band enters from above or below depending on where the pointer came in, with a dotted fringe on its leading edge, and leaves the same way.'],
+        ['Dots', 'Rules are lines of square dots; the band’s edges are a one-row dot dither; the scramble uses dot glyphs (· : • ▪ ■), so the type is born out of the site’s dots.'],
+        ['Small reward', 'The marquee only moves while you hover, and pairs each question with its answer: research, design, questioning.'],
+        ['In / out', 'Enters from the hero’s dot dissolve with the first rule drawing across; the last row’s band can open into the violet roles screen.'],
+        ['Mobile', 'No hover: the row closest to the middle of the screen opens its band as you scroll, so the questions answer themselves in turn; tapping a row opens it too.'],
+        ['Extends to the site', 'This is a list system the whole site can share: the project lists inside the discipline cards, the Index, the footer links and the About page’s experience list can all use the dotted rule, the dot scramble and the directional band. It brings the reference’s rhythm without borrowing its look.', true]],
+  build: function () {
+    var clauses = ['how things work,', 'why people interact with them,', 'and what happens when you look at both differently.'];
+    var h = '<div class="c3"><p class="intro rise">I’m interested in</p><ul class="list">';
+    clauses.forEach(function (c, i) {
+      var mq = ''; for (var k = 0; k < 6; k++) mq += '<span>' + esc(SUBC[i]) + '</span><i>■</i>';
+      h += '<li class="rw" tabindex="0"><span class="n mw">0' + (i + 1) + '</span><span class="cl">' + esc(c) + '</span><span class="ar">↓</span><span class="band" aria-hidden="true"><span class="bi"><span class="mq">' + mq + '</span></span></span></li>';
+    });
+    h += '</ul><p class="sub rise">' + SUBC.map(function (s, i) { return '<span><b>0' + (i + 1) + '</b>' + esc(s) + '</span>'; }).join('') + '</p></div>';
+    ui.innerHTML = h;
+    var rows = [].slice.call(ui.querySelectorAll('.rw'));
+    var open = function (rw, fromTop) {
+      if (rw._open) return; rw._open = true; rw.classList.add('act');
+      var bi = rw.querySelector('.bi'), mq = rw.querySelector('.mq');
+      bi.animate([{ transform: 'translateY(calc(' + (fromTop ? '-100% - 10px' : '100% + 10px') + '))' }, { transform: 'none' }], { duration: RM ? 1 : 500, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'forwards' });
+      mq.animate([{ transform: 'translateY(' + (fromTop ? 100 : -100) + '%) scaleY(0)' }, { transform: 'none' }], { duration: RM ? 1 : 500, easing: 'cubic-bezier(.25,.8,.25,1)', composite: 'add' });
+    };
+    var close = function (rw, toTop) {
+      if (!rw._open) return; rw._open = false;
+      var bi = rw.querySelector('.bi');
+      var an = bi.animate([{ transform: 'none' }, { transform: 'translateY(calc(' + (toTop ? '-100% - 10px' : '100% + 10px') + '))' }], { duration: RM ? 1 : 500, easing: 'cubic-bezier(.25,.8,.25,1)', fill: 'forwards' });
+      an.onfinish = function () { if (!rw._open) rw.classList.remove('act'); };
+    };
+    rows.forEach(function (rw) {
+      var cl0 = rw.querySelector('.cl'); cl0._t = cl0.textContent;
+      rw.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse' || !rw.classList.contains('on')) return; var r = rw.getBoundingClientRect(); open(rw, e.clientY < r.top + r.height / 2); });
+      rw.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; var r = rw.getBoundingClientRect(); close(rw, e.clientY < r.top + r.height / 2); });
+      rw.addEventListener('focus', function () { open(rw, true); }); rw.addEventListener('blur', function () { close(rw, false); });
+      rw.addEventListener('click', function () { if (FINE) return; R.tap = rw; rows.forEach(function (o) { if (o !== rw) close(o, false); }); open(rw, true); });
+    });
+    return { rows: rows, intro: ui.querySelector('.intro'), sub: ui.querySelector('.sub'), open: open, close: close, tap: null, last: -1 };
+  },
+  draw: function (q) {
+    x.clearRect(0, 0, Wd, Ht);
+    setOn(R.intro, q > 0.02);
+    R.rows.forEach(function (rw, i) {
+      var on = q > 0.08 + i * 0.12;
+      if (on && !rw.classList.contains('on')) { rw.classList.add('on'); var c = rw.querySelector('.cl'); scramble(c, c._t, 900, 180); }
+      if (!on && rw.classList.contains('on')) { rw.classList.remove('on'); R.close(rw, false); }
+    });
+    setOn(R.sub, q > 0.5);
+    if (!FINE) {   // phones: the row nearest the middle opens as you scroll
+      var k = q < 0.56 ? -1 : q < 0.7 ? 0 : q < 0.84 ? 1 : 2;
+      if (k !== R.last) { var prev = R.last; R.last = k; R.rows.forEach(function (rw, i) { if (i === k) R.open(rw, k > prev); else R.close(rw, k > prev); }); }
+    }
+  } };
+
+/* =========================== engine =========================== */
+var tq = 0, q = 0, raf = 0;
+function target() { var top = scene.getBoundingClientRect().top; return cl(-top / Math.max(1, scene.offsetHeight - innerHeight)); }
+function frame(t) {
+  raf = 0; if (!R) return;
+  tq = target(); var d = tq - q; q = RM ? tq : (Math.abs(d) < 0.0006 ? tq : q + d * 0.14);
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var busy = !!cur.draw(q, t);
+  if (busy || q !== tq) raf = requestAnimationFrame(frame);
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+addEventListener('scroll', kick, { passive: true });
+function layout() {
+  dpr = Math.min(1.5, devicePixelRatio || 1); Wd = stage.clientWidth; Ht = stage.clientHeight; small = Wd < 760;
+  cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
+  stage.onpointermove = stage.onpointerdown = stage.onpointerleave = null;
+  R = cur.build(); q = target(); kick();
+}
+var rt, lw = innerWidth; addEventListener('resize', function () { if (innerWidth === lw && small) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(layout, 160); });
+var REF = ['One visual layer runs through the whole site (there an ASCII image field that changes shape per section). Here that layer is the square dots, so every About direction is built from them.',
+  'Text is born out of the same material: his scramble resolves through ASCII glyphs; ours resolves through dot glyphs (· : • ▪ ■).',
+  'Strict grid, many empty columns, one large type size per section, small mono labels. The restraint is what makes the motion read.',
+  'Motion is scroll-triggered but time-based (lines rise from masks, 0.1 s apart, power2 easing); only the background layer is scrubbed by scroll.',
+  'Small rewards for curiosity that never block reading: letters that fall when touched, bands that slide in from the side you entered, a marquee that moves only on hover.',
+  'Black labels and bands are his one accent; ours are the cream ink tag and violet, so the art direction gains his discipline without his palette or fonts.'];
+function go() {
+  var m = /^#(\d)$/.exec(location.hash); con = m && C[+m[1]] ? +m[1] : 1; cur = C[con];
+  D.querySelectorAll('#gcon button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === con); b.onclick = function () { location.hash = '#' + b.dataset.c; }; });
+  scene.style.height = cur.h + 'svh';
+  D.getElementById('notes').innerHTML = '<div class="k">[ About 1 · ' + con + ' / 3 ]</div><h3>' + cur.name + '</h3><p class="lead">' + cur.lead + '</p><dl>' + cur.pts.map(function (p, i) { return '<div' + (p[2] ? ' class="wide"' : '') + '><dt>0' + (i + 1) + ' ' + p[0] + '</dt><dd>' + p[1] + '</dd></div>'; }).join('') + '</dl>' +
+    '';
+  scrollTo(0, 0); q = 0;
+  var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('380 40px Archivo'), D.fonts.load('600 40px Archivo'), D.fonts.load('20px Mondwest')]) : Promise.resolve();
+  fl.then(layout, layout);
+}
+addEventListener('hashchange', go);
+go();
+})();
+</script>
+</body>
+</html>

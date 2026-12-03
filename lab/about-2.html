@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>About 2 · Options · Melisa Ergani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* About 2 (Dec 3): three options for the second About, after the work cards. Texts from the writing doc: 2.1, 2.3 (reworked to read one line at a time), 2.5. */
+@font-face{font-family:'Mondwest';src:url(../fonts/ppmondwest-regular.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#121316;--ink:#f4f3ef;--dim:#45484f;--mut:#9a9ea6;--line:#2c2e33;--vio:#8e6bff;--grey:#dfdfdb;--pad:clamp(16px,4vw,56px);--rule:calc(var(--pad) + (100vw - 2 * var(--pad)) * .16);--col:calc((100vw - 2 * var(--pad)) * .84 / 6);--ease:cubic-bezier(.2,.7,.2,1);--ease2:cubic-bezier(.65,0,.25,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:300 13px/1.55 'JetBrains Mono',ui-monospace,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px var(--pad);padding-top:calc(8px + env(safe-area-inset-top,0px));pointer-events:none}
+.bar > *{pointer-events:auto}
+.grp{display:flex}
+.grp > *{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(244,243,239,.5);background:rgba(18,19,22,.9);color:var(--ink);text-decoration:none;font:400 11px/1 'JetBrains Mono',monospace;cursor:pointer;white-space:nowrap}
+.grp > * + *{margin-left:-1px}
+.grp [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grp b{font:400 14px/1 'Mondwest',serif}
+.grp .lb{color:var(--mut);cursor:default}
+.sp{flex:1}
+.tag{color:var(--mut);font-size:10px;background:rgba(18,19,22,.9);padding:4px 8px;border:1px solid var(--line)}
+@media (max-width:760px){.grp > *{padding:0 9px;height:32px}.grp .t{display:none}.tag{display:none}}
+/* context: the end of the pressed hero, closing into the dark as dots (a static dither, nothing runs) */
+.ctx{height:60svh;background:var(--grey);display:flex;align-items:flex-end;padding:var(--pad);font-size:11px;color:rgba(18,19,22,.55)}
+.dith{display:block;width:100%;height:34svh}
+.scene{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.stage > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ui{position:absolute;inset:0}
+.next{height:46svh;background:var(--vio);color:#121316;display:flex;align-items:flex-start;padding:var(--pad);font-size:11px}
+/* notes */
+.notes{background:var(--bg);border-top:1px solid var(--line);padding:clamp(56px,7vw,110px) var(--pad);display:grid;grid-template-columns:16% repeat(6,minmax(0,1fr))}
+.notes > *{padding-left:clamp(14px,1.6vw,24px)}
+.notes .k{grid-column:1;padding-left:0;color:var(--mut);font-size:11px}
+.notes h3{grid-column:2 / -1;margin:0 0 10px;font:800 clamp(38px,5vw,86px)/.86 'Archivo',sans-serif;font-stretch:62%;text-transform:uppercase;letter-spacing:-.015em}
+.notes .lead{grid-column:2 / span 4;margin:0 0 34px;font:380 clamp(18px,1.6vw,24px)/1.32 'Archivo',sans-serif;color:#e6e5e0;max-width:34em}
+.notes dl{grid-column:2 / -1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(16px,2vw,32px)}
+.notes dl div{padding:12px 0 16px;border-top:1px solid var(--line)}
+.notes dl div.wide{grid-column:1 / -1}
+.notes dt{color:var(--mut);font-size:11px;margin-bottom:6px}
+.notes dd{margin:0;font:380 15px/1.55 'Archivo',sans-serif;color:#c9ccd1}
+.notes .ref{grid-column:2 / -1;margin-top:40px;padding-top:14px;border-top:1px solid var(--line)}
+.notes .ref h4{margin:0 0 10px;font:400 11px/1.4 'JetBrains Mono',monospace;color:var(--mut)}
+.notes .ref ul{margin:0;padding:0 0 0 1.1em;columns:2;column-gap:clamp(16px,2vw,32px);font:380 15px/1.5 'Archivo',sans-serif;color:#c9ccd1}
+.notes .ref li{break-inside:avoid;margin-bottom:8px}
+@media (max-width:760px){.notes{grid-template-columns:1fr}.notes > *,.notes h3,.notes .lead,.notes dl,.notes .ref{grid-column:1;padding-left:0}.notes dl{grid-template-columns:1fr}.notes .ref ul{columns:1}}
+/* shared type */
+.lab{font:300 11px/1.4 'JetBrains Mono',monospace;color:var(--mut)}
+.mw{font-family:'Mondwest',serif;font-weight:400;letter-spacing:0}
+/* line-mask reveal (the reference's split-line: each line rises out of its own mask, staggered) */
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.wi{display:inline-block;transform:translate3d(0,108%,0);transition:transform .75s var(--ease);transition-delay:calc(var(--i,0) * 95ms + var(--d,0ms))}
+.on .wi{transform:none}
+.done .wm{overflow:visible}
+.fc{display:inline-block;will-change:transform}
+/* the ink tag: the site's square highlight, used like the reference's black labels */
+.tg{background:var(--ink);color:var(--bg);padding:0 .14em;margin:0 -.04em}
+.rise{opacity:0;transform:translate3d(0,14px,0);transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.rise.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.wi,.rise{transition:none!important;transform:none!important;opacity:1!important}}
+
+/* ===== 1 · Five years, not done (2.1) ===== */
+.o1 .hd{position:absolute;left:0;right:0;top:calc(66px + 2vh);text-align:center;z-index:2}
+.o1 .track{position:absolute;inset:0;will-change:transform}
+.o1 .stp{position:absolute;height:0;width:min(86vw,1000px);transform:translateX(-50%);text-align:center}
+.o1 .up{position:absolute;left:0;right:0;bottom:30px}
+.o1 .dn{position:absolute;left:0;right:0;top:30px}
+.o1 .n{display:block;margin-bottom:12px}
+.o1 .big{margin:0 auto;max-width:13em;font:600 clamp(34px,5vw,92px)/.98 'Archivo',sans-serif;font-stretch:66%;letter-spacing:-.02em;text-wrap:balance}
+.o1 .fin .big{max-width:17em;font:440 clamp(26px,3.1vw,54px)/1.12 'Archivo',sans-serif;font-stretch:100%;letter-spacing:-.025em}
+.o1 .dn p{margin:0 auto;max-width:34ch;font:400 clamp(16px,1.35vw,21px)/1.4 'Archivo',sans-serif;color:#c9ccd1;text-wrap:balance}
+.o1 .cap{display:inline-block;margin-top:14px;color:var(--vio)}
+@media (max-width:760px){.o1 .big{font-size:clamp(30px,9vw,44px)}.o1 .fin .big{font-size:clamp(22px,6.4vw,28px)}.o1 .dn p{font-size:15px;max-width:28ch}}
+
+/* ===== 2 · Hello, properly (2.3, one line at a time) ===== */
+.o2 .ph{position:absolute;left:var(--pad);right:var(--pad);top:50%;transform:translateY(-50%);margin:0 auto;max-width:17ch;text-align:center;font:440 clamp(30px,4.4vw,76px)/1.1 'Archivo',sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.o2 .ph{visibility:hidden;transition:visibility 0s .8s}
+.o2 .ph.on{visibility:visible;transition-delay:0s}
+.o2 .ph .tg{transition:background .4s}
+.o2 .ph:not(.on) .tg{background:transparent}
+.o2 .ph.wide{max-width:24ch}
+.o2 .ph.lst{max-width:none}
+.o2 .ph.lst span.l{display:block}
+.o2 .ph .tg{background:var(--vio);color:#121316;padding:0 .1em;margin:0 -.1em}
+.o2 .ph.cr .tg{background:#121316;color:var(--ink)}
+.o2 .ph.cr{color:#121316}
+.o2 .hd{position:absolute;left:0;right:0;top:calc(66px + 2vh);text-align:center;transition:color .3s}
+.o2 .pips{position:absolute;left:0;right:0;bottom:calc(var(--pad) + 6px);display:flex;justify-content:center;gap:10px}
+.o2 .pips i{width:8px;height:8px;border:1px solid currentColor;transition:background .3s,border-color .3s}
+.o2 .pips i.on{background:var(--vio);border-color:var(--vio)}
+.o2 .dark{color:var(--mut)}.o2 .light{color:#6d7078}
+@media (max-width:760px){.o2 .ph{font-size:clamp(26px,7.6vw,34px)}}
+
+/* ===== 3 · A first draft (2.5) ===== */
+.o3{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + 2vh) var(--pad) var(--pad)}
+.o3 .hd{flex:none}
+.o3 .fig{flex:0 1 56svh;width:100%;min-height:160px;margin:auto 0 0}
+.o3 .caps{position:relative;flex:none;width:100%;height:clamp(70px,13vh,130px);margin:clamp(10px,2vh,24px) 0 auto}
+.o3 .cp{position:absolute;left:0;right:0;top:0;margin:0;text-align:center;font:600 clamp(34px,5vw,88px)/1 'Archivo',sans-serif;font-stretch:66%;letter-spacing:-.02em}
+.o3 .fin{position:absolute;left:var(--pad);right:var(--pad);top:50%;transform:translateY(-50%);margin:0 auto;max-width:30ch;text-align:center;font:440 clamp(22px,2.5vw,42px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance;visibility:hidden}
+.o3 .fin.on{visibility:visible}
+.o3 .fin .wi{color:#4d5058}
+.o3 .fin .k{background:var(--vio);padding:0 .1em;margin:0 -.1em;transition:background .5s}
+.o3 .fin .k .wi{color:#121316!important}
+.o3 .fin .k.off{background:transparent}
+.o3 .fin .k.off .wi{color:inherit!important}
+@media (max-width:760px){.o3 .cp{font-size:clamp(30px,9vw,44px)}.o3 .fin{font-size:clamp(19px,5.4vw,24px)}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp" id="gcon"><span class="lb">About 2</span><button type="button" data-c="1"><b>1</b><span class="t">Five years</span></button><button type="button" data-c="2"><b>2</b><span class="t">Hello, properly</span></button><button type="button" data-c="3"><b>3</b><span class="t">A first draft</span></button></div>
+  <span class="sp"></span><span class="tag">About 2 · 3 options · not linked from the site</span>
+</div>
+<section class="ctx" style="background:#000;color:rgba(244,243,239,.55);height:44svh"><span>End of the Social Media card, for context · scroll ↓</span></section>
+<section class="scene" id="scene"><div class="stage" id="stage"><canvas id="cv" aria-hidden="true"></canvas><div class="ui" id="ui"></div></div></section>
+<section class="next" style="background:var(--bg);color:var(--mut);border-top:1px solid var(--line)"><span>Next: the ABOUT / CV dot playground with the sliding index, for context</span></section>
+<section class="notes" id="notes" aria-live="polite"></section>
+
+<script>
+(function () {
+var D = document, W = window, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, FINE = matchMedia('(pointer: fine)').matches;
+var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, sm = function (t) { return t * t * (3 - 2 * t); }, eo = function (t) { return 1 - Math.pow(1 - t, 3); };
+var hash = function (x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+function splitLines(el, html) {
+  el.innerHTML = html; var wis = [];
+  (function walk(node) {
+    [].slice.call(node.childNodes).forEach(function (nd) {
+      if (nd.nodeType !== 3) { walk(nd); return; }
+      var f = D.createDocumentFragment();
+      nd.textContent.split(/(\s+)/).forEach(function (w) {
+        if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(D.createTextNode(' ')); return; }
+        var m = D.createElement('span'); m.className = 'wm'; var i = D.createElement('span'); i.className = 'wi'; i.textContent = w;
+        m.appendChild(i); f.appendChild(m); wis.push(i);
+      });
+      node.replaceChild(f, nd);
+    });
+  })(el);
+  var line = -1, top = null;
+  wis.forEach(function (w) { var t = w.parentNode.offsetTop; if (top === null || Math.abs(t - top) > 4) { line++; top = t; } w.style.setProperty('--i', line); });
+  return wis;
+}
+function rects(x, a, col) { if (!a.length) return; x.fillStyle = col; x.beginPath(); for (var i = 0; i < a.length; i += 3) x.rect(a[i], a[i + 1], a[i + 2], a[i + 2]); x.fill(); }
+var setOn = function (el, v) { if (el) el.classList.toggle('on', !!v); };
+function mix(A, B, u) { return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * u) + ',' + Math.round(A[1] + (B[1] - A[1]) * u) + ',' + Math.round(A[2] + (B[2] - A[2]) * u) + ')'; }
+
+var cv = D.getElementById('cv'), x = cv.getContext('2d'), ui = D.getElementById('ui'), stage = D.getElementById('stage'), scene = D.getElementById('scene');
+var off = D.createElement('canvas'), oc = off.getContext('2d', { willReadFrequently: true });
+var Wd = 0, Ht = 0, small = false, dpr = 1, R = null, con = 1, cur = null;
+function font(fs) { oc.font = '800 ' + fs + 'px Archivo, sans-serif'; try { oc.fontStretch = 'extra-condensed'; } catch (e) { } }
+// type fitted into a box, read back as the grid cells it covers
+function cells(lines, box, P, lh) {
+  off.width = Wd; off.height = Ht; oc.clearRect(0, 0, Wd, Ht); oc.fillStyle = '#fff'; oc.textBaseline = 'alphabetic';
+  lh = lh || 1.02; var fs = box.h / (lines.length * 0.72 * lh - (lh - 1) * 0.72); font(fs);
+  var wmax = Math.max.apply(null, lines.map(function (l) { return oc.measureText(l).width; })); if (wmax > box.w) { fs *= box.w / wmax; font(fs); }
+  var cap = fs * 0.72, L = cap * lh, total = lines.length * L - (L - cap), top = box.y + (box.h - total) / 2;
+  lines.forEach(function (l, i) { var w = oc.measureText(l).width; oc.fillText(l, box.x + (box.w - w) / 2, top + cap + i * L); });
+  var d = oc.getImageData(0, 0, Wd, Ht).data, out = [], ox = (Wd / 2) % P;
+  for (var py = P / 2; py < Ht; py += P) for (var px = ox; px < Wd; px += P) { var X = Math.round(px), Y = Math.round(py); if (d[(Y * Wd + X) * 4 + 3] > 128) out.push(px, py); }
+  return out;
+}
+function grid(P, col, s, dx) {   // the Index's dim dot grid
+  x.fillStyle = col; x.beginPath(); var o = (((Wd / 2 - (dx || 0)) % P) + P) % P;
+  for (var py = P / 2; py < Ht; py += P) for (var px = o; px < Wd; px += P) x.rect(px - s / 2, py - s / 2, s, s);
+  x.fill();
+}
+var C = {};
+
+/* =========================== 1 · Five years, not done =========================== */
+var S1 = [
+  { n: '01 / 03', big: 'That was five years.', sm: 'Products, interfaces, brands, and the posts around them.', cap: 'Freelance since 2022' },
+  { n: '02 / 03', big: 'Every project made me want to try the one next to it.', sm: 'Some of it I planned. A lot of it I didn’t.' },
+  { n: '03 / 03', big: 'I’m not done.', sm: 'I’ve learned a lot. I just don’t want what I’ve learned to decide what I do next.' },
+  { fin: 'I’d like the next five years to surprise me more than these did.' }];
+C[1] = { name: 'Five years, not done', h: 640,
+  lead: 'Text 2.1, the five-year story, told along a line. It answers the violet screen directly: that screen says “here is what I have been doing for the last 5 years”, the cards show it, and this section says what it left behind. A line of square dots draws across the screen and the view travels with it, stopping three times; the fourth stop is empty and the line runs on, off the screen.',
+  pts: [['Story', 'Stop 1: that was five years (with “Freelance since 2022” as the only fact). Stop 2: every project made me want to try the one next to it. Stop 3: I’m not done. Then the line leaves the last stop, the view stops following, and the line keeps going off the edge while the closing sentence reads: the timeline is left open on purpose.'],
+        ['Motion', 'The line draws dot by dot under a violet pen square; between stops the whole view glides sideways with it (eased), and the dim dot grid behind moves at half the speed, so there is depth. At each stop the marker swells, the phrase rises line by line and the small text follows.'],
+        ['Alignment', 'Every stop is centred on the screen when the view arrives: phrase above the line, detail below.'],
+        ['Mobile', 'The same, one stop per screen width; type steps down.']],
+  build: function () {
+    var P = small ? 10 : 14, LY = Math.round(small ? Ht * 0.52 : Ht * 0.55), SP = small ? Wd : Wd * 0.92;
+    var X = [0, 1, 2, 3].map(function (i) { return Wd / 2 + i * SP; });
+    var h = '<div class="o1"><span class="hd lab rise">[ About ]</span><div class="track">';
+    S1.forEach(function (s, i) {
+      h += '<div class="stp' + (s.fin ? ' fin' : '') + '" style="left:' + X[i] + 'px;top:' + LY + 'px"><div class="up">' + (s.n ? '<span class="n lab rise">' + s.n + '</span>' : '') + '<h3 class="big"></h3></div>' +
+        (s.sm ? '<div class="dn"><p class="rise">' + esc(s.sm) + '</p>' + (s.cap ? '<span class="cap lab rise">' + s.cap + '</span>' : '') + '</div>' : '') + '</div>';
+    });
+    ui.innerHTML = h + '</div></div>';
+    var stp = [].slice.call(ui.querySelectorAll('.stp'));
+    stp.forEach(function (el, i) { splitLines(el.querySelector('.big'), esc(S1[i].big || S1[i].fin)); });
+    return { P: P, LY: LY, X: X, SP: SP, stp: stp, track: ui.querySelector('.track'), hd: ui.querySelector('.hd'), end: X[3] + Wd * 0.75 };
+  },
+  draw: function (q) {
+    var P = R.P, X = R.X, LY = R.LY;
+    // the pen: glides between stops and holds at each one; after the last stop it runs off
+    var K = [[0.02, X[0] - Wd * 0.48], [0.1, X[0]], [0.22, X[0]], [0.34, X[1]], [0.46, X[1]], [0.58, X[2]], [0.68, X[2]], [0.82, X[3]], [0.98, R.end]];
+    var pw = K[0][1];
+    for (var k = 0; k < K.length - 1; k++) { if (q >= K[k][0]) pw = K[k][1] + (K[k + 1][1] - K[k][1]) * sm(cl((q - K[k][0]) / (K[k + 1][0] - K[k][0]))); }
+    var cam = Math.max(X[0], Math.min(X[3], pw)) - Wd / 2;
+    R.track.style.transform = 'translate3d(' + (-cam).toFixed(1) + 'px,0,0)';
+    setOn(R.hd, q > 0.01);
+    R.stp.forEach(function (el, i) { var on = pw > X[i] - P * 2; if (on !== el._on) { el._on = on; [].slice.call(el.querySelectorAll('.rise,.big')).forEach(function (e, j) { e.style.transitionDelay = on ? (j * 0.12) + 's' : '0s'; setOn(e, on); }); } });
+    x.clearRect(0, 0, Wd, Ht);
+    grid(P, 'rgba(244,243,239,.13)', Math.max(1.1, P * 0.12), cam * 0.5);
+    var lit = [], dim = [], vio = [], s0 = P * 0.5, start = X[0] - Wd * 0.5;
+    for (var wx = start + ((((X[0] - start) % P) + P) % P); wx < cam + Wd + P; wx += P) {
+      var sx = wx - cam; if (sx < -P) continue;
+      var dd = (pw - wx) / P;
+      if (dd >= 0) { var tr = dd < 8 ? 1 + (8 - dd) / 8 * 0.5 : 1; (dd < 3 ? vio : lit).push(sx - s0 * tr / 2, LY - s0 * tr / 2, s0 * tr); }
+      else dim.push(sx - 1.2, LY - 1.2, 2.4);
+    }
+    var mk = [];
+    for (var i = 0; i < 3; i++) { var a = sm(cl((pw - X[i] + P * 2) / (P * 6))), sx2 = X[i] - cam, z = P * (0.5 + 1.1 * a); if (a > 0) mk.push(sx2 - z / 2, LY - z / 2, z); else dim.push(sx2 - 3, LY - 3, 6); }
+    rects(x, dim, 'rgba(244,243,239,.35)'); rects(x, lit, '#f4f3ef'); rects(x, mk, '#f4f3ef'); rects(x, vio, '#8e6bff');
+    var hs = P * 1.15, hx = pw - cam; if (hx > -hs && hx < Wd + hs) rects(x, [hx - hs / 2, LY - hs / 2, hs], '#8e6bff');
+  } };
+
+/* =========================== 2 · Hello, properly =========================== */
+var S2 = [
+  { t: 'If we met, I’d probably ask you more <span class="tg">questions</span> than you asked me.' },
+  { t: '<span class="l">How you use things.</span><span class="l">Why you do it that way.</span><span class="l">What you’d change.</span>', lst: true },
+  { t: 'I don’t call myself <span class="tg">one kind</span> of designer.' },
+  { t: 'The work keeps moving between disciplines, and I haven’t finished finding out what kind I am.', wide: true },
+  { t: 'Honestly, that’s the <span class="tg">part I enjoy.</span>' }];
+var BG = [[18, 19, 22], [244, 243, 239], [18, 19, 22], [244, 243, 239], [18, 19, 22]];
+C[2] = { name: 'Hello, properly', h: 700,
+  lead: 'Text 2.3, rebuilt so it reads: one short line per screen, large and centred, like someone talking to you with a pause between each. The screens alternate dark and cream; each new one swells up from the bottom out of square dots, with a violet leading edge, the same move as the cream page in About 1 and the violet roles screen, so the whole site shares one transition.',
+  pts: [['Why it reads now', 'The paragraph was too long to take in at once. Here it is five lines, one per screen: the question, the three things you would ask, one kind of designer, still finding out, and the part you enjoy. One idea at a time, and the key words carry the site’s ink tag.'],
+        ['Text', 'If we met, I’d probably ask you more questions than you asked me. / How you use things. Why you do it that way. What you’d change. / I don’t call myself one kind of designer. / The work keeps moving between disciplines, and I haven’t finished finding out what kind I am. / Honestly, that’s the part I enjoy.'],
+        ['Motion', 'Scroll-scrubbed: the next colour rises from the bottom as a dither of growing squares; the line on screen drops out of its masks as the dots arrive, and the next line rises once the new colour has closed. Five small squares at the foot show where you are.'],
+        ['Mobile', 'Identical; the type steps down so each line fits in three or four lines.']],
+  build: function () {
+    var h = '<div class="o2"><span class="hd lab">[ About ]</span>';
+    S2.forEach(function (s, i) { h += '<p class="ph' + (s.lst ? ' lst' : '') + (s.wide ? ' wide' : '') + (BG[i][0] > 100 ? ' cr' : '') + '"></p>'; });
+    h += '<div class="pips">' + S2.map(function () { return '<i></i>'; }).join('') + '</div></div>';
+    ui.innerHTML = h;
+    var ph = [].slice.call(ui.querySelectorAll('.ph'));
+    ph.forEach(function (el, i) { splitLines(el, S2[i].t); });
+    return { ph: ph, pips: [].slice.call(ui.querySelectorAll('.pips i')), hd: ui.querySelector('.hd'), pw: ui.querySelector('.pips'), PW: small ? 10 : 14, P: small ? 10 : 14, cur: -1 };
+  },
+  draw: function (q) {
+    var n = S2.length, s = cl(q / 0.94) * n, i = Math.min(n - 1, Math.floor(s)), f = s - i;
+    var g = i === 0 ? 1 : sm(cl(f / 0.34));                    // the new colour swelling up
+    var show = g >= 1 ? i : g > 0.18 ? -1 : i - 1;               // the line on screen
+    if (i === 0 && q < 0.005) show = -1;
+    R.ph.forEach(function (el, k) { setOn(el, k === show); });
+    var base = g >= 1 ? BG[i] : BG[Math.max(0, i - 1)], light = base[0] > 100;
+    R.hd.className = 'hd lab ' + (light ? 'light' : 'dark'); R.pw.className = 'pips ' + (light ? 'light' : 'dark');
+    R.pips.forEach(function (p, k) { p.classList.toggle('on', k === (show < 0 ? i : show)); });
+    x.clearRect(0, 0, Wd, Ht);
+    x.fillStyle = mix(base, base, 0); x.fillRect(0, 0, Wd, Ht);
+    grid(R.P, light ? 'rgba(18,19,22,.1)' : 'rgba(244,243,239,.13)', Math.max(1.1, R.P * 0.12));
+    if (g > 0 && g < 1) {
+      var PW = R.PW, cr = [], vf = [], gc = Math.ceil(Wd / PW) + 1, gr = Math.ceil(Ht / PW) + 1;
+      for (var r = 0; r < gr; r++) for (var c = 0; c < gc; c++) {
+        var yn = 1 - (r * PW + PW / 2) / Ht, tt = cl((g * 1.55 - yn * 1.1 - hash(c + i * 7, r) * 0.3) / 0.22);
+        if (tt <= 0) continue; var z = PW * 1.08 * eo(tt);
+        (tt < 0.5 ? vf : cr).push(c * PW + PW / 2 - z / 2, r * PW + PW / 2 - z / 2, z);
+      }
+      rects(x, vf, '#8e6bff'); rects(x, cr, mix(BG[i], BG[i], 0));
+    }
+  } };
+
+/* =========================== 3 · A first draft =========================== */
+var FIN3 = 'Looking back, the last five years aren’t a straight line. They went through more disciplines than I planned, and each one changed how I saw the others. I’ve learned a lot, mostly about how much is left. It feels less like a career so far and more like a <span class="k">first draft</span>.';
+C[3] = { name: 'A first draft', h: 620,
+  lead: 'Text 2.5, acted out by the dots themselves. The dim grid gathers into a huge 5 (five years), the same dots pull apart into a line that wanders across the screen (not a straight line), then regroup into FIRST DRAFT. Finally they let go and scatter back into the grid, and the full text reads on its own, word by word, ending on the violet “first draft”.',
+  pts: [['Story', 'Five years. / Not a straight line. / A first draft. Then the full paragraph. Each short line sits under its shape, so picture and words say the same thing once.'],
+        ['Motion', 'Every dot is one particle: about 1,700 of them travel between the four shapes on curved paths, each leaving a little later than its neighbour, so the shapes pour into each other instead of switching. Scroll-scrubbed and eased; it rests at each shape.'],
+        ['Dots', 'The Index’s square dots and grid; a few violet dots run through every shape, and the final words light up from dim through violet to cream.'],
+        ['Mobile', 'Same sequence; finer pitch and fewer dots; the 5 and the words are sized to the screen.']],
+  build: function () {
+    ui.innerHTML = '<div class="o3"><span class="hd lab rise">[ About ]</span><div class="fig"></div><div class="caps"><p class="cp"></p><p class="cp"></p><p class="cp"></p></div><p class="fin"></p></div>';
+    var cps = [].slice.call(ui.querySelectorAll('.cp')); ['Five years.', 'Not a straight line.', 'A first draft.'].forEach(function (t, i) { splitLines(cps[i], esc(t)); });
+    var fin = ui.querySelector('.fin'), fw = splitLines(fin, FIN3);
+    var P = small ? 7 : 10, fr = ui.querySelector('.fig').getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height }; if (!small) { var bw = Math.min(box.w, 1100); box.x += (box.w - bw) / 2; box.w = bw; }
+    var A = cells(['5'], box, P), Cc = cells(small ? ['FIRST', 'DRAFT'] : ['FIRST DRAFT'], small ? box : { x: box.x, y: box.y + box.h * 0.12, w: box.w, h: box.h * 0.76 }, P, 1.08);
+    var N = Math.min(small ? 900 : 1700, Math.max(A.length, Cc.length) / 2 | 0);
+    var pick = function (src) { var o = new Float32Array(N * 2), m = src.length / 2, idx = []; for (var k = 0; k < N; k++) idx.push(Math.floor(k * m / N)); idx.sort(function (a, b) { return src[a * 2] - src[b * 2] || src[a * 2 + 1] - src[b * 2 + 1]; }); idx.forEach(function (j, k) { o[k * 2] = src[j * 2]; o[k * 2 + 1] = src[j * 2 + 1]; }); return o; };
+    var snap = function (v, o) { return Math.round((v - o) / P) * P + o; }, ox = (Wd / 2) % P;
+    var L = new Float32Array(N * 2), cy = box.y + box.h * 0.5;   // a line that wanders across the screen, a few dots thick
+    for (var k = 0; k < N; k++) { var t = k / N, lx = box.x - box.w * 0.02 + t * box.w * 1.04, ly = cy + Math.sin(t * Math.PI * 2.3 + 0.4) * box.h * 0.2 + Math.sin(t * Math.PI * 7.1) * box.h * 0.07 + (hash(k, 3) - 0.5) * P * 4;
+      L[k * 2] = snap(lx, ox); L[k * 2 + 1] = snap(ly, P / 2); }
+    var G = new Float32Array(N * 2);   // home: a scatter over the whole grid
+    for (var k2 = 0; k2 < N; k2++) { G[k2 * 2] = snap(hash(k2, 11) * Wd, ox); G[k2 * 2 + 1] = snap(hash(k2, 17) * Ht, P / 2); }
+    var dl = new Float32Array(N), ar = new Float32Array(N), vi = new Uint8Array(N);
+    for (var k3 = 0; k3 < N; k3++) { dl[k3] = hash(k3, 5) * 0.32; ar[k3] = (hash(k3, 9) - 0.5) * 2; vi[k3] = hash(k3, 21) < 0.05 ? 1 : 0; }
+    var WS = fw.map(function (w, j) { return { el: w, t0: 0.8 + 0.15 * j / fw.length, f: -1 }; });
+    return { P: P, N: N, SH: [G, pick(A), L, pick(Cc), G], dl: dl, ar: ar, vi: vi, cps: cps, fin: fin, WS: WS, k: fin.querySelector('.k'), hd: ui.querySelector('.hd') };
+  },
+  draw: function (q) {
+    var P = R.P, N = R.N, SH = R.SH;
+    // stages: grid, 5, line, FIRST DRAFT, grid; each morph overlaps its neighbours' particles in time
+    var K = [[0.02, 0.15], [0.26, 0.38], [0.48, 0.6], [0.7, 0.8]], s = 0;
+    for (var j = 0; j < 4; j++) s += cl((q - K[j][0]) / (K[j][1] - K[j][0]));
+    var st = Math.min(3, Math.floor(s)), f = s - st; if (s >= 4) { st = 3; f = 1; }
+    setOn(R.hd, q > 0.01);
+    R.cps.forEach(function (c, i) { setOn(c, Math.abs(s - (i + 1)) < 0.32 && s < 3.6); });
+    setOn(R.fin, q > 0.79);
+    R.WS.forEach(function (w) { var u = sm(cl((q - w.t0) / 0.05)); u = Math.round(u * 30) / 30; if (u === w.f) return; w.f = u; w.el.style.color = u < 0.5 ? mix([77, 80, 88], [142, 107, 255], u * 2) : mix([142, 107, 255], [244, 243, 239], (u - 0.5) * 2); });
+    if (R.k) R.k.classList.toggle('off', q < 0.95);
+    x.clearRect(0, 0, Wd, Ht);
+    grid(P, 'rgba(244,243,239,.1)', Math.max(1, P * 0.12));
+    var A = SH[st], B = SH[st + 1], hi = [], lo = [], vv = [], big = P * 0.84, tiny = P * 0.22;
+    var sizeA = st === 0 ? tiny : big, sizeB = st === 3 ? tiny : big;
+    for (var k = 0; k < N; k++) {
+      var u = sm(cl((f - R.dl[k]) / 0.68)), ax = A[k * 2], ay = A[k * 2 + 1], bx = B[k * 2], by = B[k * 2 + 1];
+      var dx = bx - ax, dy = by - ay, bow = Math.sin(u * Math.PI) * R.ar[k] * 0.22;   // a curved path, each dot its own bend
+      var px = ax + dx * u - dy * bow, py = ay + dy * u + dx * bow, z = sizeA + (sizeB - sizeA) * u;
+      (R.vi[k] && z > P * 0.4 ? vv : z > P * 0.4 ? hi : lo).push(px - z / 2, py - z / 2, z);
+    }
+    rects(x, lo, 'rgba(244,243,239,.4)'); rects(x, hi, '#f4f3ef'); rects(x, vv, '#8e6bff');
+  } };
+
+/* =========================== engine =========================== */
+var tq = 0, q = 0, raf = 0;
+function target() { var top = scene.getBoundingClientRect().top; return cl(-top / Math.max(1, scene.offsetHeight - innerHeight)); }
+function frame(t) {
+  raf = 0; if (!R) return;
+  tq = target(); var d = tq - q; q = RM ? tq : (Math.abs(d) < 0.0006 ? tq : q + d * 0.14);
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var busy = !!cur.draw(q, t);
+  if (busy || q !== tq) raf = requestAnimationFrame(frame);
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+addEventListener('scroll', kick, { passive: true });
+function layout() {
+  dpr = Math.min(1.5, devicePixelRatio || 1); Wd = stage.clientWidth; Ht = stage.clientHeight; small = Wd < 760;
+  cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
+  stage.onpointermove = stage.onpointerdown = stage.onpointerleave = null;
+  R = cur.build(); q = target(); kick();
+}
+var rt, lw = innerWidth; addEventListener('resize', function () { if (innerWidth === lw && small) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(layout, 160); });
+var REF = ['One visual layer runs through the whole site (there an ASCII image field that changes shape per section). Here that layer is the square dots, so every About direction is built from them.',
+  'Text is born out of the same material: his scramble resolves through ASCII glyphs; ours resolves through dot glyphs (· : • ▪ ■).',
+  'Strict grid, many empty columns, one large type size per section, small mono labels. The restraint is what makes the motion read.',
+  'Motion is scroll-triggered but time-based (lines rise from masks, 0.1 s apart, power2 easing); only the background layer is scrubbed by scroll.',
+  'Small rewards for curiosity that never block reading: letters that fall when touched, bands that slide in from the side you entered, a marquee that moves only on hover.',
+  'Black labels and bands are his one accent; ours are the cream ink tag and violet, so the art direction gains his discipline without his palette or fonts.'];
+function go() {
+  var m = /^#(\d)$/.exec(location.hash); con = m && C[+m[1]] ? +m[1] : 1; cur = C[con];
+  D.querySelectorAll('#gcon button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === con); b.onclick = function () { location.hash = '#' + b.dataset.c; }; });
+  scene.style.height = cur.h + 'svh';
+  D.getElementById('notes').innerHTML = '<div class="k">[ About 1 · ' + con + ' / 3 ]</div><h3>' + cur.name + '</h3><p class="lead">' + cur.lead + '</p><dl>' + cur.pts.map(function (p, i) { return '<div' + (p[2] ? ' class="wide"' : '') + '><dt>0' + (i + 1) + ' ' + p[0] + '</dt><dd>' + p[1] + '</dd></div>'; }).join('') + '</dl>' +
+    '';
+  scrollTo(0, 0); q = 0;
+  var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo'), D.fonts.load('600 40px Archivo'), D.fonts.load('20px Mondwest')]) : Promise.resolve();
+  fl.then(layout, layout);
+}
+addEventListener('hashchange', go);
+go();
+})();
+</script>
+</body>
+</html>
