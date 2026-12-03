@@ -401,7 +401,7 @@
       // blotches: a coarse noise field redrawn twice a second, stretched over the screen
       var tb = Math.floor(ts * 2); if (tb !== blT) { blT = tb; var bw = Math.ceil(w / 24), bh = Math.ceil(h / 24); BL.width = bw; BL.height = bh;
         var b = BL.getContext('2d'), id = b.createImageData(bw, bh);
-        for (var yy = 0; yy < bh; yy++) for (var xx = 0; xx < bw; xx++) { var n = fbm(xx * 0.18 + ts * 0.05, yy * 0.18 - ts * 0.03), k = (yy * bw + xx) * 4; id.data[k] = id.data[k + 1] = id.data[k + 2] = 18; id.data[k + 3] = Math.max(0, n - 0.5) * 2 * 50; }
+        for (var yy = 0; yy < bh; yy++) for (var xx = 0; xx < bw; xx++) { var n = fbm(xx * 0.18 + ts * 0.05, yy * 0.18 - ts * 0.03), k = (yy * bw + xx) * 4; id.data[k] = id.data[k + 1] = id.data[k + 2] = 18; id.data[k + 3] = Math.max(0, n - 0.5) * 2 * 20; }
         b.putImageData(id, 0, 0); }
       x.imageSmoothingEnabled = true; x.drawImage(BL, 0, 0, w, h);
       // scratches
