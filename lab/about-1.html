@@ -85,17 +85,19 @@ button{font:inherit;color:inherit}
 .f3 .lbl .cl{display:block;font:380 clamp(15px,1.15vw,19px)/1.3 'Archivo',sans-serif;color:#c9ccd1;max-width:20em;margin:0 auto}
 @media (max-width:760px){.f3 .lbls{grid-template-columns:1fr;gap:12px}.f3 .lbl .kw{font-size:20px;margin-bottom:2px}.f3 .lbl .cl{font-size:14px}.f3 .intro p{font-size:clamp(21px,6vw,28px)}}
 
-/* ===== 2 · Both, differently, centred ===== */
-.c2 .hd{position:absolute;left:0;right:0;top:calc(66px + 2vh);text-align:center}
-.c2 .st{position:absolute;right:var(--pad);top:calc(66px + 2vh);text-align:right}
-.c2 .txt{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 104px);text-align:center}
-.c2 .main{max-width:30ch;margin:0 auto;font:380 clamp(20px,1.95vw,34px)/1.16 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance}
+/* ===== 2 · Both, differently, centred (one flex column, so the dot type never runs into the text) ===== */
+.c2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(56px + 2vh) var(--pad) calc(var(--pad) * .9)}
+.c2 .hd{flex:none;text-align:center}
+.c2 .st{position:absolute;right:var(--pad);top:calc(56px + 2vh);text-align:right}
+.c2 .fig{flex:1 1 auto;width:100%;min-height:140px;margin:clamp(12px,2.4vh,28px) 0}
+.c2 .txt{flex:none;width:100%;text-align:center}
+.c2 .main{max-width:27ch;margin:0 auto;font:380 clamp(20px,2vw,34px)/1.18 'Archivo',sans-serif;letter-spacing:-.02em;text-wrap:balance}
 .c2 .main .nw{white-space:nowrap}
-.c2 .main .k{transition:background .45s,color .45s;padding:0 .08em;margin:0 -.08em}
+.c2 .main .k{transition:background .5s var(--ease),color .5s var(--ease);padding:0 .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .c2 .main .k.hl{background:var(--ink);color:var(--bg)}
 .c2 .main .k.hl.v{background:var(--vio);color:#121316}
-.c2 .sub{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);margin:0 auto;max-width:44ch;text-align:center;font:380 clamp(15px,1.15vw,19px)/1.36 'Archivo',sans-serif;color:#c9ccd1}
-@media (max-width:760px){.c2 .main{font-size:19px}.c2 .sub{font-size:14px}.c2 .txt{bottom:calc(var(--pad) + 84px)}}
+.c2 .sub{flex:none;margin:clamp(14px,2.6vh,30px) auto 0;max-width:50ch;text-align:center;font:380 clamp(15px,1.15vw,19px)/1.4 'Archivo',sans-serif;color:#c9ccd1;text-wrap:balance}
+@media (max-width:760px){.c2 .main{font-size:19px;max-width:22ch}.c2 .sub{font-size:14px;max-width:34ch}.c2 .st{display:none}}
 
 /* ===== 3 · Three questions, centred ===== */
 .c3 .intro{position:absolute;left:0;right:0;top:calc(68px + 4vh);text-align:center;margin:0;font:380 clamp(18px,1.6vw,26px)/1.2 'Archivo',sans-serif;letter-spacing:-.01em}
@@ -181,6 +183,7 @@ function splitLines(el, html, chars) {
   return line + 1;
 }
 function rects(x, a, col) { if (!a.length) return; x.fillStyle = col; x.beginPath(); for (var i = 0; i < a.length; i += 3) x.rect(a[i], a[i + 1], a[i + 2], a[i + 2]); x.fill(); }
+function rects4(x, a, col) { if (!a.length) return; x.fillStyle = col; x.beginPath(); for (var i = 0; i < a.length; i += 4) x.rect(a[i], a[i + 1], a[i + 2], a[i + 3]); x.fill(); }
 var setOn = function (el, v) { if (el) el.classList.toggle('on', !!v); };
 
 /* ---------- context: the hero's grey closing into the dark as dots, drawn once ---------- */
@@ -197,12 +200,12 @@ var cv = D.getElementById('cv'), x = cv.getContext('2d'), ui = D.getElementById(
 var off = D.createElement('canvas'), oc = off.getContext('2d', { willReadFrequently: true });
 var Wd = 0, Ht = 0, small = false, dpr = 1, R = null, con = 1, cur = null;
 function font(fs) { oc.font = '800 ' + fs + 'px Archivo, sans-serif'; try { oc.fontStretch = 'extra-condensed'; } catch (e) { } }
-function textMask(lines, box, P, cols, rows, center) {
+function textMask(lines, box, P, cols, rows, center, only) {
   off.width = Wd; off.height = Ht; oc.clearRect(0, 0, Wd, Ht); oc.fillStyle = '#fff'; oc.textBaseline = 'alphabetic';
-  var lh = 1.02, fs = box.h / (lines.length * 0.72 * lh - (lh - 1) * 0.72); font(fs);
+  var lh = box.lh || 1.02, fs = box.h / (lines.length * 0.72 * lh - (lh - 1) * 0.72); font(fs);
   var wmax = Math.max.apply(null, lines.map(function (l) { return oc.measureText(l).width; })); if (wmax > box.w) { fs *= box.w / wmax; font(fs); }
   var cap = fs * 0.72, L = cap * lh, total = lines.length * L - (L - cap), top = box.y + (box.h - total) / 2;
-  lines.forEach(function (l, i) { var w = oc.measureText(l).width; oc.fillText(l, center ? box.x + (box.w - w) / 2 : box.x, top + cap + i * L); });
+  lines.forEach(function (l, i) { if (only && only.indexOf(i) < 0) return; var w = oc.measureText(l).width; oc.fillText(l, center ? box.x + (box.w - w) / 2 : box.x, top + cap + i * L); });
   var d = oc.getImageData(0, 0, Wd, Ht).data, M = new Float32Array(cols * rows);
   for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) { var px = Math.round(P / 2 + c * P), py = Math.round(P / 2 + r * P); if (px < Wd && py < Ht) M[r * cols + c] = d[(py * Wd + px) * 4 + 3] / 255; }
   return M;
@@ -249,49 +252,62 @@ C[1] = { name: 'Fields', h: 420,
   } };
 
 /* =========================== 2 · Both, differently =========================== */
-C[2] = { name: 'Both, differently', h: 460,
-  lead: 'The sentence acted out. A field of dots works like a lenticular print: its columns alternate between two phrases. Scroll turns the view: first HOW THINGS WORK, then the columns flip to WHY PEOPLE INTERACT, then every other column flips back, so both phrases show at once, interleaved: one in cream, the other in violet. Looking at both, differently.',
-  pts: [['What changed', 'Centred: the dot phrases are set centred across the upper screen, the statement and the subtext sit centred under them, one above the other, and the column flips now run from the centre outward.'],
-        ['Motion', 'Each flip runs as a wave from left to right, column by column, scroll-scrubbed and eased. Nothing runs between flips.'],
-        ['Dots', 'The Index’s square dots and dim grid; violet appears only in the last state, for the second phrase, so the two readings stay distinguishable.'],
-        ['Small reward', 'Move the cursor over the field and the columns under it flip ahead of time, as if you were tilting the print; tap on a phone to do the same.'],
-        ['In / out', 'Enters from the hero’s dot dissolve; the interleaved field leads straight into the violet roles screen.'],
-        ['Mobile', 'Phrases on two lines each, finer pitch; statement and subtext centred at the foot; tap to tilt.'],
-        ['Extends to the site', 'The column flip becomes the site’s transition between sections and cards (one image flipping into the next through the dots). The Index playground can use the same lenticular trick on hover, and project images could flip between two states (sketch ↔ final).', true]],
+C[2] = { name: 'Both, differently', h: 520,
+  lead: 'The sentence acted out, as a lenticular print made of the Index’s dots. The dots rise into HOW THINGS WORK; scroll turns the print and every column flips like a slat, in a wave from the centre, into WHY PEOPLE INTERACT; one more turn and both phrases settle together, one in cream and one in violet. Looking at both, differently.',
+  pts: [['What changed', 'Alignment: the page is now one centred column (label, dot type, statement, subtext), so the type is sized to the space it has and can never overlap the statement again. Text: the dot letters no longer mix two phrases column by column, which is what made them unreadable; each state is one clean phrase, and the last state shows both phrases on their own lines. The subtext is balanced, so no single word hangs on the last line.'],
+        ['Motion', 'Entry: the dots rise from below into the first phrase, centre first. Flips: each column turns like a slat (it narrows to an edge, then opens on the other side), lifts slightly as it turns, and the wave front glows violet as it sweeps outward. Every step is scroll-scrubbed with eased, overlapping columns, so it flows instead of snapping. The matching words in the statement highlight as each phrase lands.'],
+        ['Dots', 'The Index’s square dots on a dim grid; violet only for the wave front and for the second phrase in the last state.'],
+        ['Small reward', 'Move the cursor over the field and the columns under it turn ahead, as if you were tilting the print; tap on a phone to do the same.'],
+        ['In / out', 'Enters from the hero’s dot dissolve; the two-colour final state leads straight into the violet roles screen.'],
+        ['Mobile', 'Same column; each phrase on three lines so the type stays large, the final state on four; finer pitch; tap to tilt.']],
   build: function () {
     var P = small ? 6 : 9, cols = Math.ceil(Wd / P) + 1, rows = Math.ceil(Ht / P) + 1;
-    var box = small ? { x: 16, y: 92 + Ht * 0.02, w: Wd - 32, h: Ht * 0.3 } : { x: Wd * 0.06, y: 92 + Ht * 0.03, w: Wd * 0.88, h: Ht * 0.44 };
-    var A = textMask(['HOW THINGS', 'WORK'], box, P, cols, rows, true), B = textMask(['WHY PEOPLE', 'INTERACT'], box, P, cols, rows, true);
     var html = esc(MAIN).replace('how things work,', '<span class="nw"><span class="k k1">how things work</span>,</span>').replace('why people interact with them,', '<span class="nw"><span class="k k2">why people interact with them</span>,</span>').replace('look at both differently.', '<span class="nw"><span class="k k3">look at both differently</span>.</span>');
-    ui.innerHTML = '<div class="c2"><span class="hd lab">[ About ]</span><span class="st lab">01 / 03</span><div class="txt"><p class="main"></p></div><p class="sub rise">' + esc(SUB) + '</p></div>';
+    ui.innerHTML = '<div class="c2"><span class="hd lab rise">[ About ]</span><span class="st lab rise">01 / 03</span><div class="fig"></div><div class="txt"><p class="main"></p></div><p class="sub rise">' + esc(SUB) + '</p></div>';
     var main = ui.querySelector('.main'); splitLines(main, html, false);
-    var R0 = { P: P, cols: cols, rows: rows, A: A, B: B, main: main, sub: ui.querySelector('.sub'), st: ui.querySelector('.st'), k: [1, 2, 3].map(function (i) { return [].slice.call(main.querySelectorAll('.k' + i)); }), mx: -1e4, pt: -1e4 };
+    var fr = ui.querySelector('.fig').getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
+    if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
+    var mk = function (lines, only, lh) { box.lh = lh; return textMask(lines, box, P, cols, rows, true, only); };
+    var A = mk(small ? ['HOW', 'THINGS', 'WORK'] : ['HOW THINGS', 'WORK']), B = mk(small ? ['WHY', 'PEOPLE', 'INTERACT'] : ['WHY PEOPLE', 'INTERACT']);
+    var abL = small ? ['HOW THINGS', 'WORK', 'WHY PEOPLE', 'INTERACT'] : ['HOW\u2002THINGS\u2002WORK', 'WHY\u2002PEOPLE\u2002INTERACT'];
+    var ab1 = mk(abL, small ? [0, 1] : [0], 1.16), ab2 = mk(abL, small ? [2, 3] : [1], 1.16), ab = new Float32Array(ab1.length), abc = new Uint8Array(ab1.length);
+    for (var i = 0; i < ab.length; i++) { ab[i] = Math.max(ab1[i], ab2[i]); abc[i] = ab2[i] > ab1[i] ? 1 : 0; }
+    var MK = [{ v: new Float32Array(ab.length) }, { v: A }, { v: B }, { v: ab, c: abc }];
+    var R0 = { P: P, cols: cols, rows: rows, MK: MK, main: main, hd: ui.querySelector('.hd'), sub: ui.querySelector('.sub'), st: ui.querySelector('.st'), k: [1, 2, 3].map(function (i) { return [].slice.call(main.querySelectorAll('.k' + i)); }), mx: -1e4, pt: -1e4, ph: -1 };
     var hov = function (e) { var b = stage.getBoundingClientRect(); R0.mx = e.clientX - b.left; R0.pt = performance.now(); kick(); };
     stage.onpointermove = function (e) { if (e.pointerType === 'mouse') hov(e); }; stage.onpointerdown = function (e) { if (e.pointerType !== 'mouse') hov(e); };
     stage.onpointerleave = function () { R0.mx = -1e4; kick(); };
     return R0;
   },
   draw: function (q, t) {
-    var P = R.P, cols = R.cols; setOn(R.main, q > 0.02); setOn(R.sub, q > 0.8);
-    var ph = q < 0.36 ? 0 : q < 0.66 ? 1 : 2;
-    R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === ph && q > 0.06); e.classList.toggle('v', i === 2); }); });
-    R.st.textContent = '0' + (ph + 1) + ' / 03';
-    var lens = 0, LR = small ? 60 : 90; if (R.mx > -1e3) lens = FINE ? 1 : cl(1 - (t - R.pt) / 1400);
+    var P = R.P, cols = R.cols, rows = R.rows, MK = R.MK, PI = Math.PI;
+    setOn(R.hd, q > 0.01); setOn(R.st, q > 0.01); setOn(R.main, q > 0.05); setOn(R.sub, q > 0.74);
+    var ph = q < 0.4 ? 0 : q < 0.66 ? 1 : 2;
+    if (ph !== R.ph) { R.ph = ph; R.st.textContent = '0' + (ph + 1) + ' / 03'; }
+    R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === ph && q > (i ? 0 : 0.17)); e.classList.toggle('v', i === 2); }); });
+    var lens = 0, LR = small ? 70 : 120; if (R.mx > -1e3) lens = FINE ? 1 : cl(1 - (t - R.pt) / 1400);
+    // three turns of the print: rise in, A to B, B to both; each column starts later the further it is from the centre
+    var T = [[0.0, 0.17], [0.27, 0.15], [0.53, 0.15]], SPR = 0.09;
     x.clearRect(0, 0, Wd, Ht);
-    var dim = [], ink = [], vio = [], ds = Math.max(1.1, P * 0.14);
+    var dim = [], ink = [], vio = [], ds = Math.max(1.1, P * 0.14), half = Wd / 2;
     for (var c = 0; c < cols; c++) {
-      var xx = Math.abs(c / cols - 0.5) * 2, f1 = sm(cl((q - 0.26 - xx * 0.12) / 0.07)), f2 = sm(cl((q - 0.56 - xx * 0.12) / 0.07)), even = c % 2 === 0;
-      var sA = even ? Math.max(1 - f1, f2) : 1 - f1, sB = even ? f1 * (1 - f2) : f1;
-      if (lens > 0) { var dd = Math.abs(c * P + P / 2 - R.mx) / LR; if (dd < 1) { var m = (1 - dd) * lens; var tA = sA; sA = sA + (sB - sA) * m; sB = sB + (tA - sB) * m; } }
-      var both = f2 > 0.02;
-      for (var r = 0; r < R.rows; r++) {
-        var i = r * cols + c, a = R.A[i], b = R.B[i], v = a * sA + b * sB, px = c * P + P / 2, py = r * P + P / 2;
-        if (v < 0.08) { dim.push(px - ds / 2, py - ds / 2, ds); continue; }
-        var s = P * 0.9 * Math.min(1, v);
-        (both && !even && b * sB > a * sA ? vio : ink).push(px - s / 2, py - s / 2, s);
+      var px = c * P + P / 2, xx = Math.abs(px - half) / half, s = 0;
+      for (var j = 0; j < 3; j++) s += sm(cl((q - T[j][0] - xx * SPR) / T[j][1]));
+      if (lens > 0) { var dd = Math.abs(px - R.mx) / LR; if (dd < 1) { var m = sm(1 - dd) * lens; s = s > 2.5 ? s - m : Math.min(3, s + m); } }
+      var k = Math.min(2, Math.floor(s)), f = s - k; if (s >= 2.9995) { k = 3; f = 0; }
+      var M, sc, dy = 0, hot = false;
+      if (k === 3 || f === 0) { M = MK[k]; sc = 1; }
+      else if (k === 0) { M = MK[1]; sc = eo(f); dy = (1 - eo(f)) * P * 14; }   // rise in from below
+      else { var a = f * PI; if (f < 0.5) { M = MK[k]; sc = Math.cos(a); } else { M = MK[k + 1]; sc = -Math.cos(a); } dy = -Math.sin(a) * P * 1.1; hot = sc < 0.45; }
+      for (var r = 0; r < rows; r++) {
+        var i = r * cols + c, v = M.v[i], py = r * P + P / 2;
+        if (v < 0.08 || sc < 0.03) { dim.push(px - ds / 2, py - ds / 2, ds, ds); continue; }
+        var sz = P * 0.9 * Math.min(1, v), w = Math.max(1, sz * sc), oy = k === 0 ? dy * (0.35 + hash(c, r) * 0.9) : dy;
+        (hot || (M.c && M.c[i]) ? vio : ink).push(px - w / 2, py - sz / 2 + oy, w, sz);
       }
     }
-    rects(x, dim, 'rgba(244,243,239,.22)'); rects(x, ink, '#f4f3ef'); rects(x, vio, '#8e6bff');
+    rects4(x, dim, 'rgba(244,243,239,.2)'); rects4(x, ink, '#f4f3ef'); rects4(x, vio, '#8e6bff');
     return !FINE && lens > 0;
   } };
 
