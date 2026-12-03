@@ -1,4 +1,5 @@
-/* About 2 (Dec 3): "A first draft". The dots act out text 2.5: the dim grid gathers into a 5 (five years), pulls into a
+/* About 2 (Dec 3; cursor added the same day: the dots part around the pointer like the ABOUT / CV band below, on
+   springs, and settle back when it leaves; a tap does the same on touch): "A first draft". The dots act out text 2.5: the dim grid gathers into a 5 (five years), pulls into a
    line that wanders across the screen (not a straight line), regroups into FIRST DRAFT, then lets go back into the grid
    while the full text reads, word by word, ending on a violet "first draft". The scene is already pinned under the
    last two cards as they are dealt off the deck, so the dots are what they reveal. Scroll-scrubbed and eased. */
@@ -47,11 +48,28 @@
       for (var py = P / 2; py < Ht; py += P) for (var px = ox; px < Wd; px += P) { var X = Math.round(px), Y = Math.round(py); if (d[(Y * Wd + X) * 4 + 3] > 128) out.push(px, py); }
       return out;
     }
-    function grid(P, col, s) {
-      x.fillStyle = col; x.beginPath(); var o = (Wd / 2) % P;
-      for (var py = P / 2; py < Ht; py += P) for (var px = o; px < Wd; px += P) x.rect(px - s / 2, py - s / 2, s, s);
+    var mx = -1e4, my = -1e4, mt = 0, RR = 100;
+    function grid(P, col, s) {   // the dim grid parts around the cursor, like the band below
+      x.fillStyle = col; x.beginPath(); var o = (Wd / 2) % P, act = mx > -1e3;
+      for (var py = P / 2; py < Ht; py += P) for (var px = o; px < Wd; px += P) {
+        var gx = px, gy = py;
+        if (act) { var dx = px - mx, dy = py - my; if (dx < RR && dx > -RR && dy < RR && dy > -RR) { var d = Math.sqrt(dx * dx + dy * dy); if (d < RR) { var f = 1 - d / RR; f *= f * P * 1.3 / (d || 1); gx += dx * f; gy += dy * f; } } }
+        x.rect(gx - s / 2, gy - s / 2, s, s);
+      }
       x.fill();
     }
+    // the particles: pushed away from the cursor, pulled back to where the shape wants them
+    function physics() {
+      var N = R.N, moving = false, R2 = RR * R2f;
+      for (var k = 0; k < N; k++) {
+        var ax = -R.ox[k] * 0.055, ay = -R.oy[k] * 0.055;
+        if (mx > -1e3) { var dx = R.px[k] + R.ox[k] - mx, dy = R.py[k] + R.oy[k] - my, d2 = dx * dx + dy * dy; if (d2 < R2) { var d = Math.sqrt(d2) || 1, f = (1 - d / RR) * 3.2; ax += dx / d * f; ay += dy / d * f; } }
+        R.vx[k] = (R.vx[k] + ax) * 0.8; R.vy[k] = (R.vy[k] + ay) * 0.8; R.ox[k] += R.vx[k]; R.oy[k] += R.vy[k];
+        if (!moving && (R.vx[k] > 0.05 || R.vx[k] < -0.05 || R.vy[k] > 0.05 || R.vy[k] < -0.05)) moving = true;
+      }
+      return moving;
+    }
+    var R2f = 100;
     function build() {
       ui.innerHTML = '<span class="hd">[ About ]</span><div class="fig"></div><div class="caps"><p class="cp"></p><p class="cp"></p><p class="cp"></p></div><p class="fin"></p>';
       var cps = [].slice.call(ui.querySelectorAll('.cp')); ['Five years.', 'Not a straight line.', 'A first draft.'].forEach(function (t, i) { words(cps[i], esc(t)); });
@@ -68,7 +86,7 @@
       for (var k2 = 0; k2 < N; k2++) { G[k2 * 2] = snap(hash(k2, 11) * Wd, ox); G[k2 * 2 + 1] = snap(hash(k2, 17) * Ht, P / 2); }
       var dl = new Float32Array(N), ar = new Float32Array(N), vi = new Uint8Array(N);
       for (var k3 = 0; k3 < N; k3++) { dl[k3] = hash(k3, 5) * 0.32; ar[k3] = (hash(k3, 9) - 0.5) * 2; vi[k3] = hash(k3, 21) < 0.05 ? 1 : 0; }
-      return { P: P, N: N, SH: [G, pick(A), L, pick(Cc), G], dl: dl, ar: ar, vi: vi, cps: cps, fin: fin, k: fin.querySelector('.k'), hd: ui.querySelector('.hd'),
+      return { px: new Float32Array(N), py: new Float32Array(N), ox: new Float32Array(N), oy: new Float32Array(N), vx: new Float32Array(N), vy: new Float32Array(N), P: P, N: N, SH: [G, pick(A), L, pick(Cc), G], dl: dl, ar: ar, vi: vi, cps: cps, fin: fin, k: fin.querySelector('.k'), hd: ui.querySelector('.hd'),
         WS: fw.map(function (w, j) { return { el: w, t0: 0.8 + 0.15 * j / fw.length, f: -1 }; }) };
     }
     function draw(q) {
@@ -86,6 +104,7 @@
       for (var k = 0; k < N; k++) {
         var u = sm(cl((f - R.dl[k]) / 0.68)), ax = A[k * 2], ay = A[k * 2 + 1], dx = B[k * 2] - ax, dy = B[k * 2 + 1] - ay, bow = Math.sin(u * Math.PI) * R.ar[k] * 0.22;
         var px = ax + dx * u - dy * bow, py = ay + dy * u + dx * bow, z = sA + (sB - sA) * u;
+        R.px[k] = px; R.py[k] = py; px += R.ox[k]; py += R.oy[k];
         (R.vi[k] && z > P * 0.4 ? vv : z > P * 0.4 ? hi : lo).push(px - z / 2, py - z / 2, z);
       }
       rects(x, lo, 'rgba(244,243,239,.4)'); rects(x, hi, '#f4f3ef'); rects(x, vv, '#8e6bff');
@@ -100,17 +119,22 @@
     function frame() {
       raf = 0; if (!R || !near()) return;
       var tq = target(), d = tq - q; q = RM || q < 0 ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * 0.14);
-      draw(q);
-      if (q !== tq) raf = requestAnimationFrame(frame);
+      var mv = physics(); draw(q);
+      if (q !== tq || mv || (mx > -1e3 && performance.now() - mt < 1600)) raf = requestAnimationFrame(frame);
     }
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
     function layout() {
       dpr = Math.min(1.5, W.devicePixelRatio || 1); Wd = st.clientWidth; Ht = st.clientHeight; small = Wd < 760;
       if (!Wd || !Ht) return;
       cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
-      R = build(); q = -1; kick();
+      R = build(); RR = Math.max(60, Math.min(110, Wd * 0.07)); R2f = RR; q = -1; kick();
     }
     W.addEventListener('scroll', kick, { passive: true });
+    var aim = function (e) { var b = st.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; mt = performance.now(); kick(); };
+    st.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') aim(e); }, { passive: true });
+    st.addEventListener('pointerdown', aim, { passive: true });
+    st.addEventListener('pointerleave', function () { mx = my = -1e4; kick(); });
+    st.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') setTimeout(function () { mx = my = -1e4; kick(); }, 500); });
     var rt, lw = W.innerWidth; W.addEventListener('resize', function () { if (W.innerWidth === lw && small) return; lw = W.innerWidth; clearTimeout(rt); rt = setTimeout(layout, 160); });
     var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo'), D.fonts.load('600 40px Archivo')]) : Promise.resolve();
     fl.then(layout, layout);
