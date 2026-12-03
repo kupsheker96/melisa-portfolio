@@ -408,7 +408,7 @@ class Component extends DCLogic {
   arm() {
     // motion is opt-in: nothing is hidden unless the observers are running and the visitor allows motion
     const els = document.querySelectorAll('[data-r]');
-    if (!els.length || !document.querySelector('.dpwrap') || !document.querySelector('.foot')) { if (this.tries++ < 40) this.armT = setTimeout(() => this.arm(), 50); return; }
+    if (!document.querySelector('.dpwrap') || !document.querySelector('.foot')) { if (this.tries++ < 40) this.armT = setTimeout(() => this.arm(), 50); return; }
     this.onCopy = (ev) => {
       const b = ev.target.closest && ev.target.closest('[data-copy]'); if (!b) return;
       const done = () => { b.setAttribute('data-done', ''); b.setAttribute('aria-label', 'Email address copied'); clearTimeout(this.cpT); this.cpT = setTimeout(() => { b.removeAttribute('data-done'); b.setAttribute('aria-label', 'Copy email address'); }, 1800); };
