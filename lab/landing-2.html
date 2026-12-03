@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Landing · Round 2 · Melisa Ergani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* Landing round 2 (Dec 3): five layouts grown from round 1's option 3 (Signal), the one she liked because the name
+   stretches sideways when the cursor drags across it. Legibility is no longer the point. Round 1 kept five takes on the MELISA ERGANI screen, all on the same square-dot grid the rest of the site
+   uses (the About dot type, the cards' dither, the footer name, the ABOUT / CV band), with more distortion and texture.
+   Palette and fonts are the site's only: #121316 / #f4f3ef / #dfdfdb / #8e6bff, Archivo, JetBrains Mono, Mondwest. */
+@font-face{font-family:'Mondwest';src:url(../fonts/ppmondwest-regular.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#121316;--ink:#f4f3ef;--mut:#9a9ea6;--line:#2c2e33;--vio:#8e6bff;--grey:#dfdfdb;--pad:clamp(16px,4vw,56px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:300 13px/1.55 'JetBrains Mono',ui-monospace,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px var(--pad);padding-top:calc(8px + env(safe-area-inset-top,0px));pointer-events:none}
+.bar > *{pointer-events:auto}
+.grp{display:flex}
+.grp > *{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid rgba(244,243,239,.5);background:rgba(18,19,22,.9);color:var(--ink);font:400 11px/1 'JetBrains Mono',monospace;cursor:pointer;white-space:nowrap}
+.grp > * + *{margin-left:-1px}
+.grp [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grp b{font:400 14px/1 'Mondwest',serif}
+.grp .lb{color:var(--mut);cursor:default}
+.sp{flex:1}
+.tag{color:var(--mut);font-size:10px;background:rgba(18,19,22,.9);padding:4px 8px;border:1px solid var(--line)}
+@media (max-width:760px){.grp > *{padding:0 9px;height:32px}.grp .t{display:none}.tag{display:none}}
+.scene{position:relative;height:210svh}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--grey)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.meta{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(14px,2vw,24px);display:grid;grid-template-columns:1fr auto 1fr;gap:12px;font-size:11px;transition:color .3s,opacity .3s}
+.meta span:nth-child(2){text-align:center}.meta span:last-child{text-align:right}
+@media (max-width:760px){.meta{grid-template-columns:1fr 1fr}.meta span:last-child{display:none}}
+.next{height:60svh;background:var(--bg);color:var(--mut);display:flex;align-items:flex-start;justify-content:center;padding:var(--pad);font-size:11px}
+.notes{background:var(--bg);border-top:1px solid var(--line);padding:clamp(56px,7vw,110px) var(--pad);display:grid;grid-template-columns:16% repeat(6,minmax(0,1fr))}
+.notes > *{padding-left:clamp(14px,1.6vw,24px)}
+.notes .k{grid-column:1;padding-left:0;color:var(--mut);font-size:11px}
+.notes h3{grid-column:2 / -1;margin:0 0 10px;font:800 clamp(38px,5vw,86px)/.86 'Archivo',sans-serif;font-stretch:62%;text-transform:uppercase;letter-spacing:-.015em}
+.notes .lead{grid-column:2 / span 4;margin:0 0 34px;font:380 clamp(18px,1.6vw,24px)/1.32 'Archivo',sans-serif;color:#e6e5e0;max-width:34em}
+.notes dl{grid-column:2 / -1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(16px,2vw,32px)}
+.notes dl div{padding:12px 0 16px;border-top:1px solid var(--line)}
+.notes dt{color:var(--mut);font-size:11px;margin-bottom:6px}
+.notes dd{margin:0;font:380 15px/1.55 'Archivo',sans-serif;color:#c9ccd1}
+@media (max-width:760px){.notes{grid-template-columns:1fr}.notes > *,.notes h3,.notes .lead,.notes dl{grid-column:1;padding-left:0}.notes dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp" id="gcon"><span class="lb">Landing 2</span><button type="button" data-c="1"><b>1</b><span class="t">Overflow</span></button><button type="button" data-c="2"><b>2</b><span class="t">Bands</span></button><button type="button" data-c="3"><b>3</b><span class="t">Trails</span></button><button type="button" data-c="4"><b>4</b><span class="t">Staircase</span></button><button type="button" data-c="5"><b>5</b><span class="t">Echo</span></button></div>
+  <span class="sp"></span><span class="tag">Landing · round 2 · from option 3 · drag the cursor across, then scroll</span>
+</div>
+<section class="scene" id="scene"><div class="stage" id="stage" style="background:#121316"><canvas id="cv" aria-label="Melisa Ergani" role="img"></canvas>
+  <div class="meta" id="meta" style="color:#9a9ea6"><span>//2026</span><span>Scroll ↓</span><span>UI/UX &amp; Visual Designer — Based in Ankara</span></div></div></section>
+<section class="next"><span>Next: About 1 (INDUSTRIAL DESIGN + PSYCHOLOGY = ?), for context</span></section>
+<section class="notes" id="notes"></section>
+
+<script>
+(function () {
+var D = document, W = window, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, sm = function (t) { return t * t * (3 - 2 * t); };
+var hash = function (x, y) { var h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+function vn(x, y) { var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  var a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function fbm(x, y) { return vn(x, y) * 0.65 + vn(x * 2.03 + 17.1, y * 2.03 + 9.2) * 0.35; }
+
+var cv = D.getElementById('cv'), x = cv.getContext('2d'), stage = D.getElementById('stage'), scene = D.getElementById('scene');
+var off = D.createElement('canvas'), oc = off.getContext('2d', { willReadFrequently: true });
+var Wd = 0, Ht = 0, dpr = 1, small = false, P = 10, cols = 0, rows = 0, M = null, MW = 0, ox = 0, oy = 0;
+var mx = -1e4, my = -1e4, sx = -1e4, sy = -1e4, vx = 0, act = 0, t0 = performance.now(), con = 1, cur = null, st = {};
+function font(fs) { oc.font = '800 ' + fs + 'px Archivo, sans-serif'; try { oc.fontStretch = 'extra-condensed'; } catch (e) { } }
+function cx(c) { return ox + c * P; } function cy(r) { return oy + r * P; }
+// each layout paints its own mask (it may be wider than the screen, for the ones that travel); read back one value per cell
+function build() {
+  dpr = Math.min(1.5, W.devicePixelRatio || 1); Wd = stage.clientWidth; Ht = stage.clientHeight; small = Wd < 760;
+  cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
+  P = small ? 6 : 9; cols = Math.ceil(Wd / P) + 1; rows = Math.ceil(Ht / P) + 1; ox = (Wd % P) / 2; oy = (Ht % P) / 2;
+  var mw = cur.maskW ? Math.ceil(cur.maskW()) : Wd; MW = Math.ceil(mw / P) + 1;
+  off.width = mw; off.height = Ht; oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, mw, Ht); oc.fillStyle = '#fff'; oc.textBaseline = 'alphabetic';
+  st = {}; cur.paint(mw);
+  var d = oc.getImageData(0, 0, mw, Ht).data; M = new Float32Array(MW * rows);
+  for (var r = 0; r < rows; r++) for (var c = 0; c < MW; c++) { var px = Math.floor(ox + c * P), py = Math.floor(oy + r * P); if (px < mw && py < Ht) M[r * MW + c] = d[(py * mw + px) * 4 + 3] / 255; }
+  if (cur.init) cur.init();
+}
+// the mask, read with wrap-around for the travelling layouts
+function m(c, r) { r = Math.round(r); if (r < 0 || r >= rows) return 0; c = Math.round(c); if (cur.wrap) c = ((c % MW) + MW) % MW; else if (c < 0 || c >= MW) return 0; return M[r * MW + c]; }
+function fit(word, h, maxw) { var fs = h / 0.72; font(fs); var w = oc.measureText(word).width; if (maxw && w > maxw) { fs *= maxw / w; font(fs); w = oc.measureText(word).width; } return { fs: fs, w: w, cap: fs * 0.72 }; }
+function fill(a, col) { if (!a.length) return; x.fillStyle = col; x.beginPath(); for (var k = 0; k < a.length; k += 4) x.rect(a[k], a[k + 1], a[k + 2], a[k + 3]); x.fill(); }
+/* the shared stroke: rows slip on a slow noise, now and then a band tears; around the cursor the rows are pulled toward it
+   and their dots stretch sideways, more the faster the cursor moves (this is the part of option 3 she liked) */
+function signal(t, q, o) {
+  o = o || {}; var dim = [], ink = [], vio = [], ds = Math.max(1.1, P * 0.13), ts = t * 0.001, band = o.band || 110, k = o.k || 1;
+  var speed = Math.min(1, Math.abs(vx) / 30), fade = sm(cl(q * 1.3));
+  for (var r = 0; r < rows; r++) {
+    var Y = cy(r), off0 = (fbm(r * 0.08, ts * 0.35) - 0.5) * 6 * k + (o.rowShift ? o.rowShift(r, ts) : 0);
+    var tear = fbm(r * 0.03, ts * 0.22), torn = tear > 0.74 ? (tear - 0.74) / 0.26 : 0;
+    var pull = 0; if (act > 0.01) { var dyr = Math.abs(Y - sy); if (dyr < band) pull = sm(1 - dyr / band) * act; }
+    var dissolve = fade * (0.4 + 0.6 * hash(r, 9));
+    for (var c = 0; c < cols; c++) {
+      var X = cx(c), stretch = pull ? (sx - X) / P * (0.3 + 0.35 * speed) * pull : 0;
+      var shift = off0 + torn * 14 * (fbm(c * 0.02, r * 0.3 + ts) - 0.3) + stretch;
+      var h = o.sample ? o.sample(c - shift, r, ts) : m(c - shift, r);
+      if (h < 0.3) { if (o.trail && o.trail(c, r, ts, pull)) { ink.push(X - P * 0.45, Y - 1, P * 0.9, 2); continue; } dim.push(X - ds / 2, Y - ds / 2, ds, ds); continue; }
+      if (hash(c, r + 3) < dissolve) { dim.push(X - ds / 2, Y - ds / 2, ds, ds); continue; }
+      var s = P * (0.6 + 0.3 * fbm(c * 0.15, r * 0.15 + ts * 0.3)) * Math.min(1, h * 1.3), w = s * (1 + torn * 2.4 + pull * (1.6 + 3.4 * speed));
+      ((torn > 0.25 || pull * (0.4 + speed) > 0.55 || (o.violet && o.violet(c, r, h))) ? vio : ink).push(X - w / 2, Y - s / 2, w, s);
+    }
+  }
+  fill(dim, 'rgba(244,243,239,.15)'); fill(ink, '#f4f3ef'); fill(vio, '#8e6bff');
+}
+var C = {};
+
+/* ===== 1 · Overflow: one enormous line that does not fit ===== */
+C[1] = { name: 'Overflow', wrap: true,
+  lead: 'MELISA ERGANI on one line, so large that it never fits: the screen is a window onto a band of type that drifts slowly sideways and wraps around. You see pieces of letters, never the whole name. The rows slip as in option 3; drag the cursor and the rows around it stretch out sideways after it.',
+  pts: [['Layout', 'A single line of type about two thirds of the screen tall, wider than three screens, cropped at both edges and centred vertically.'], ['Motion', 'The band drifts left on its own (a slow marquee), rows slip on noise, a torn band now and then.'], ['Cursor', 'Rows within reach of the pointer are pulled toward it and their dots stretch into bars; the faster you move, the longer they stretch and the more violet they turn.'], ['On scroll', 'Rows dissolve into the dim grid as the page moves on.']],
+  maskW: function () { font(10); var w = oc.measureText('MELISA ERGANI  ').width; return w * (Ht * (small ? 0.42 : 0.66) / 0.72) / 10; },
+  paint: function (mw) { var h = Ht * (small ? 0.42 : 0.66), f = fit('MELISA ERGANI  ', h); oc.fillText('MELISA ERGANI  ', 0, (Ht + f.cap) / 2); },
+  draw: function (t, q) { var ts = t * 0.001; signal(t, q, { rowShift: function () { return ts * 4.5; } }); } };
+
+/* ===== 2 · Bands: the name as a stack of tickers ===== */
+C[2] = { name: 'Bands', wrap: true,
+  lead: 'The screen cut into horizontal bands, each a ticker of MELISA ERGANI at a different size, running left or right at its own speed. Fragments line up for a moment and drift apart again. The cursor grabs the band it is over: that band stops, stretches toward the pointer and turns violet at full speed.',
+  pts: [['Layout', 'Seven bands of different heights, separated by one empty row of the grid; each band holds the name repeated end to end.'], ['Motion', 'Alternate bands run in opposite directions at different speeds; rows inside each band still slip a little.'], ['Cursor', 'The whole band under the pointer is pulled and stretched (not just a radius), so you drag a strip of the name like a ribbon.'], ['On scroll', 'Bands dissolve row by row into the grid.']],
+  maskW: function () { return Wd * 2.4; },
+  paint: function (mw) {
+    var hs = small ? [0.1, 0.16, 0.08, 0.2, 0.12, 0.09, 0.14] : [0.09, 0.17, 0.07, 0.22, 0.12, 0.08, 0.15], tot = hs.reduce(function (a, b) { return a + b; }, 0), y = 0, gap = P;
+    st.bands = [];
+    hs.forEach(function (h0, i) {
+      var h = (Ht - gap * hs.length) * h0 / tot, f = fit('M', h), word = 'MELISA ERGANI · ', w; font(f.fs); w = oc.measureText(word).width;
+      for (var xx = -(i * 97 % Math.max(1, w)); xx < mw; xx += w) oc.fillText(word, xx, y + f.cap + (h - f.cap) / 2);
+      st.bands.push([Math.floor(y / P), Math.ceil((y + h) / P), (i % 2 ? 1 : -1) * (1.2 + (i * 0.7) % 2.2)]);
+      y += h + gap;
+    });
+  },
+  init: function () { this._b = st.bands; },
+  draw: function (t, q) {
+    var ts = t * 0.001, B = this._b || [], under = -1; for (var i = 0; i < B.length; i++) if (act > 0.01 && sy >= cy(B[i][0]) && sy <= cy(B[i][1])) under = i;
+    var bandOf = function (r) { for (var i = 0; i < B.length; i++) if (r >= B[i][0] && r < B[i][1]) return i; return -1; };
+    signal(t, q, { k: 0.4, band: Ht, rowShift: function (r) { var b = bandOf(r); return b < 0 ? 0 : (b === under ? 0 : -ts * B[b][2] * 3); },
+      sample: function (c, r) { var b = bandOf(r); if (b < 0) return 0; if (under >= 0 && b !== under) return m(c, r); return m(c, r); } });
+  } };
+
+/* ===== 3 · Trails: the name standing on its side, streaming light ===== */
+C[3] = { name: 'Trails', wrap: false,
+  lead: 'The name turned on its side and set down the left edge, top to bottom, very tall. Every row of dots that leaves a letter keeps going to the right as a fading trail, so the whole screen is streaked with the name’s light. Drag the cursor across a row and its trail stretches out after it.',
+  pts: [['Layout', 'MELISA ERGANI rotated 90°, filling the height of the screen along the left third; the rest of the screen is its trails.'], ['Motion', 'Trails breathe in length on a slow noise; rows slip a little; torn rows send violet streaks.'], ['Cursor', 'The rows near the pointer stretch toward it and their trails run all the way to the pointer.'], ['On scroll', 'The trails retract into the letters, then the letters dissolve into the grid.']],
+  paint: function () {
+    oc.save(); var h = small ? Wd * 0.34 : Wd * 0.24, f = fit('MELISA ERGANI', h, Ht * 0.96);
+    oc.translate((small ? 16 : Wd * 0.04) + f.cap, (Ht + f.w) / 2); oc.rotate(-Math.PI / 2); oc.fillText('MELISA ERGANI', 0, 0); oc.restore();
+    st.lastLit = null;
+  },
+  init: function () {
+    var L = new Int16Array(rows); for (var r = 0; r < rows; r++) { L[r] = -1; for (var c = MW - 1; c >= 0; c--) if (M[r * MW + c] > 0.3) { L[r] = c; break; } } st.L = L;
+  },
+  draw: function (t, q) {
+    var ts = t * 0.001, L = st.L, back = sm(cl(q * 1.6));
+    signal(t, q * 0.6, { k: 0.5, trail: function (c, r, ts2, pull) {
+      var l = L[r]; if (l < 0 || c <= l) return false;
+      var len = (0.25 + 0.75 * fbm(r * 0.06, ts * 0.25)) * cols * (1 - back) + pull * Math.max(0, sx / P - l);
+      var d = (c - l) / Math.max(1, len); return d < 1 && hash(c, r) > d * d * 1.05;
+    } });
+  } };
+
+/* ===== 4 · Staircase: one letter per step ===== */
+C[4] = { name: 'Staircase', wrap: false,
+  lead: 'The letters taken apart and set down a staircase from the top left to the bottom right, one letter per step, each a slightly different size. The name reads as a rhythm more than a word. Each step slips on its own; dragging across a step stretches its letter out sideways, so you can smear the staircase into a ramp.',
+  pts: [['Layout', 'Twelve letters (MELISA, then ERGANI) stepping diagonally across the whole screen; sizes vary a little so the steps feel hand-set.'], ['Motion', 'Each step drifts on its own noise, so the staircase never quite lines up.'], ['Cursor', 'The steps near the pointer stretch toward it; fast drags turn them violet.'], ['On scroll', 'The steps dissolve from the top down into the grid.']],
+  paint: function () {
+    var L = 'MELISAERGANI'.split(''), n = L.length, sx0 = small ? 14 : Wd * 0.05, ex = Wd - (small ? 14 : Wd * 0.05), sy0 = Ht * 0.08, ey = Ht * 0.92;
+    L.forEach(function (ch, i) {
+      var k = i / (n - 1), h = Ht * (small ? 0.12 : 0.17) * (0.85 + 0.3 * hash(i, 4)), f = fit(ch, h), X = sx0 + (ex - sx0 - f.w) * k, Y = sy0 + (ey - sy0 - f.cap) * k + f.cap;
+      oc.fillText(ch, X, Y);
+    });
+  },
+  draw: function (t, q) { var ts = t * 0.001; signal(t, q, { k: 0.8, rowShift: function (r) { return (fbm(Math.floor(r / 9) * 0.7, ts * 0.4) - 0.5) * 8; } }); } };
+
+/* ===== 5 · Echo: the name and its afterimages ===== */
+C[5] = { name: 'Echo', wrap: false,
+  lead: 'The name centred, half the width of the screen, with afterimages to either side: copies that repeat outward, each one thinner and more broken than the last, the outermost ones in violet. They sway in and out like a held breath. The cursor pulls the echoes toward its side and stretches them out after it.',
+  pts: [['Layout', 'MELISA ERGANI in two lines in the middle, with four echoes left and right that fill the width.'], ['Motion', 'The echoes breathe outward and back; their dots thin out with distance; rows slip as in option 3.'], ['Cursor', 'The echo spread leans toward the pointer and the rows near it stretch; fast drags turn them violet.'], ['On scroll', 'The echoes fold into the centre, then the name dissolves into the grid.']],
+  paint: function () {
+    var h = Ht * (small ? 0.14 : 0.2), l1 = fit('MELISA', h, Wd * (small ? 0.5 : 0.34)), fs = l1.fs; font(fs);
+    var w1 = oc.measureText('MELISA').width, w2 = oc.measureText('ERGANI').width, cap = fs * 0.72, gap = cap * 0.12, top = (Ht - (cap * 2 + gap)) / 2;
+    oc.fillText('MELISA', (Wd - w1) / 2, top + cap); oc.fillText('ERGANI', (Wd - w2) / 2, top + cap * 2 + gap);
+    st.w = Math.max(w1, w2) / P;
+  },
+  init: function () { this._w = st.w; },
+  draw: function (t, q) {
+    var ts = t * 0.001, w = this._w || 40, fold = sm(cl(q * 1.8)), lean = act > 0.01 ? (sx / Wd - 0.5) * 2 * act : 0, breathe = 1 + 0.12 * Math.sin(ts * 0.9);
+    var echo = function (c, r) {
+      var v = m(c, r); if (v > 0.3) return v;
+      for (var e = 1; e <= 4; e++) {
+        var dist = w * 1.05 * e * breathe * (1 - fold) * (1 + lean * (c > cols / 2 ? 0.35 : -0.35));
+        var a = m(c - dist, r), b = m(c + dist, r), hv = Math.max(a, b);
+        if (hv > 0.3 && hash(c + e * 31, r) > e * 0.17) return hv * (1 - e * 0.12) + e * 10;   // tag the echo level in the value
+      }
+      return 0;
+    };
+    signal(t, q * 0.7, { k: 0.6, sample: function (c, r) { var v = echo(c, r); return v > 10 ? v - Math.floor(v / 10) * 10 + 0.3 : v; },
+      violet: function (c, r) { var v = echo(Math.round(c), r); return v > 30; } });
+  } };
+
+/* ===== engine ===== */
+var raf = 0, vis = true, lx = -1e4;
+function q() { var r = scene.getBoundingClientRect(); return cl(-r.top / Math.max(1, scene.offsetHeight - W.innerHeight)); }
+function frame(now) {
+  raf = 0; if (!M) return;
+  var px = sx; sx += (mx - sx) * 0.2; sy += (my - sy) * 0.2; if (mx < -1e3) { sx = mx; sy = my; }
+  vx = vx * 0.85 + (mx > -1e3 && px > -1e3 ? (sx - px) : 0) * 0.15 * 4;
+  act += ((mx > -1e3 ? 1 : 0) - act) * 0.08;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = '#121316'; x.fillRect(0, 0, Wd, Ht);
+  cur.draw(RM ? 0 : now - t0, q());
+  if (vis && !RM) raf = requestAnimationFrame(frame);
+}
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) kick(); }).observe(stage);
+stage.addEventListener('pointermove', function (e) { var b = stage.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; if (sx < -1e3) { sx = mx; sy = my; } }, { passive: true });
+stage.addEventListener('pointerleave', function () { mx = my = -1e4; });
+stage.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') { var b = stage.getBoundingClientRect(); mx = sx = e.clientX - b.left; my = sy = e.clientY - b.top; } }, { passive: true });
+stage.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') setTimeout(function () { mx = my = -1e4; }, 600); });
+addEventListener('scroll', kick, { passive: true });
+var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 160); });
+function go() {
+  var mm = /^#(\d)$/.exec(location.hash); con = mm && C[+mm[1]] ? +mm[1] : 1; cur = C[con];
+  D.querySelectorAll('#gcon button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === con); b.onclick = function () { location.hash = '#' + b.dataset.c; }; });
+  D.getElementById('notes').innerHTML = '<div class="k">[ Landing 2 · ' + con + ' / 5 ]</div><h3>' + cur.name + '</h3><p class="lead">' + cur.lead + '</p><dl>' + cur.pts.map(function (p, i) { return '<div><dt>0' + (i + 1) + ' ' + p[0] + '</dt><dd>' + p[1] + '</dd></div>'; }).join('') + '</dl>';
+  scrollTo(0, 0);
+  var fl = D.fonts && D.fonts.load ? D.fonts.load('800 80px Archivo') : Promise.resolve();
+  fl.then(function () { build(); kick(); }, function () { build(); kick(); });
+}
+addEventListener('hashchange', go);
+go();
+})();
+</script>
+</body>
+</html>
