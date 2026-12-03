@@ -51,7 +51,7 @@ button{font:inherit;color:inherit}
 <body>
 <div class="bar">
   <div class="grp" id="gcon"><span class="lb">Landing 2</span><button type="button" data-c="1"><b>1</b><span class="t">Overflow</span></button><button type="button" data-c="2"><b>2</b><span class="t">Bands</span></button><button type="button" data-c="3"><b>3</b><span class="t">Trails</span></button><button type="button" data-c="4"><b>4</b><span class="t">Staircase</span></button><button type="button" data-c="5"><b>5</b><span class="t">Echo</span></button></div>
-  <span class="sp"></span><span class="tag">Landing · round 2 · from option 3 · drag the cursor across, then scroll</span>
+  <span class="sp"></span><span class="tag">Landing · round 2 · grunge pass · drag the cursor across, then scroll</span>
 </div>
 <section class="scene" id="scene"><div class="stage" id="stage" style="background:#121316"><canvas id="cv" aria-label="Melisa Ergani" role="img"></canvas>
   <div class="meta" id="meta" style="color:#9a9ea6"><span>//2026</span><span>Scroll ↓</span><span>UI/UX &amp; Visual Designer — Based in Ankara</span></div></div></section>
@@ -89,10 +89,34 @@ function build() {
 function m(c, r) { r = Math.round(r); if (r < 0 || r >= rows) return 0; c = Math.round(c); if (cur.wrap) c = ((c % MW) + MW) % MW; else if (c < 0 || c >= MW) return 0; return M[r * MW + c]; }
 function fit(word, h, maxw) { var fs = h / 0.72; font(fs); var w = oc.measureText(word).width; if (maxw && w > maxw) { fs *= maxw / w; font(fs); w = oc.measureText(word).width; } return { fs: fs, w: w, cap: fs * 0.72 }; }
 function fill(a, col) { if (!a.length) return; x.fillStyle = col; x.beginPath(); for (var k = 0; k < a.length; k += 4) x.rect(a[k], a[k + 1], a[k + 2], a[k + 3]); x.fill(); }
+/* (Dec 3, round 2b) grunge, after romainavalle.dev: dots become shaded blocks (the ░ ▒ ▓ █ family, drawn on a 3×3
+   sub-grid inside each cell), the background is a ░ field breathing on noise, edges are eroded, ink blotches drift
+   over everything, a strong animated grain sits on top and the odd scratch runs through. */
+var SUB = { 4: null, 3: [0, 1, 2, 3, 5, 6, 7], 2: [0, 2, 4, 6, 8], 1: [1, 5, 6], 0: [4] };
+function blk(a, X, Y, w, s, lv, seed) {
+  if (lv >= 4) { a.push(X - w / 2, Y - s / 2, w, s); return; }
+  var pat = SUB[lv], sw = w / 3, sh = s / 3, rot = (seed * 9) | 0;
+  for (var j = 0; j < pat.length; j++) { var k = (pat[j] + rot) % 9, i = k % 3, jj = (k / 3) | 0; a.push(X - w / 2 + i * sw, Y - s / 2 + jj * sh, sw + 0.35, sh + 0.35); }
+}
+var GR = null, GRp = null, BL = null, BLt = -1;
+function grain(ts) {
+  if (!GR) { GR = D.createElement('canvas'); GR.width = GR.height = 256; var g = GR.getContext('2d'), im = g.createImageData(256, 256);
+    for (var i = 0; i < im.data.length; i += 4) { var v = Math.random(), w = v > 0.5; im.data[i] = im.data[i + 1] = im.data[i + 2] = w ? 244 : 0; im.data[i + 3] = Math.pow(Math.abs(v - 0.5) * 2, 3) * (w ? 70 : 150); }
+    g.putImageData(im, 0, 0); GRp = x.createPattern(GR, 'repeat'); }
+  // ink blotches: a coarse noise field, stretched over the screen and redrawn twice a second, darkening in patches
+  var tb = Math.floor(ts * 2); if (!BL || tb !== BLt) { BLt = tb; var bw = Math.ceil(Wd / 24), bh = Math.ceil(Ht / 24); BL = BL || D.createElement('canvas'); BL.width = bw; BL.height = bh;
+    var b = BL.getContext('2d'), id = b.createImageData(bw, bh); for (var yy = 0; yy < bh; yy++) for (var xx = 0; xx < bw; xx++) { var n = fbm(xx * 0.18 + ts * 0.05, yy * 0.18 - ts * 0.03), k = (yy * bw + xx) * 4; id.data[k] = id.data[k + 1] = id.data[k + 2] = 18; id.data[k + 3] = Math.max(0, n - 0.45) * 2 * 200; } b.putImageData(id, 0, 0); }
+  x.imageSmoothingEnabled = true; x.drawImage(BL, 0, 0, Wd, Ht);
+  // scratches: a few thin vertical hairlines that live for a moment
+  if (!st.scr) st.scr = []; if (!RM && Math.random() < 0.06) st.scr.push({ x: Math.random() * Wd, y: Math.random() * Ht * 0.6, h: Ht * (0.15 + Math.random() * 0.6), life: 1 });
+  x.fillStyle = 'rgba(244,243,239,.28)'; st.scr = st.scr.filter(function (z) { z.life -= 0.06; if (z.life <= 0) return false; x.globalAlpha = z.life; x.fillRect(z.x, z.y, 1, z.h); return true; }); x.globalAlpha = 1;
+  // grain on top, jumping every frame
+  x.save(); x.translate(-(Math.random() * 256) | 0, -(Math.random() * 256) | 0); x.fillStyle = GRp; x.fillRect(0, 0, Wd + 256, Ht + 256); x.restore();
+}
 /* the shared stroke: rows slip on a slow noise, now and then a band tears; around the cursor the rows are pulled toward it
    and their dots stretch sideways, more the faster the cursor moves (this is the part of option 3 she liked) */
 function signal(t, q, o) {
-  o = o || {}; var dim = [], ink = [], vio = [], ds = Math.max(1.1, P * 0.13), ts = t * 0.001, band = o.band || 110, k = o.k || 1;
+  o = o || {}; var dim = [], fld = [], ink = [], vio = [], ds = Math.max(1.1, P * 0.13), ts = t * 0.001, band = o.band || 110, k = o.k || 1;
   var speed = Math.min(1, Math.abs(vx) / 30), fade = sm(cl(q * 1.3));
   for (var r = 0; r < rows; r++) {
     var Y = cy(r), off0 = (fbm(r * 0.08, ts * 0.35) - 0.5) * 6 * k + (o.rowShift ? o.rowShift(r, ts) : 0);
@@ -103,13 +127,20 @@ function signal(t, q, o) {
       var X = cx(c), stretch = pull ? (sx - X) / P * (0.3 + 0.35 * speed) * pull : 0;
       var shift = off0 + torn * 14 * (fbm(c * 0.02, r * 0.3 + ts) - 0.3) + stretch;
       var h = o.sample ? o.sample(c - shift, r, ts) : m(c - shift, r);
-      if (h < 0.3) { if (o.trail && o.trail(c, r, ts, pull)) { ink.push(X - P * 0.45, Y - 1, P * 0.9, 2); continue; } dim.push(X - ds / 2, Y - ds / 2, ds, ds); continue; }
+      var tex = fbm(c * 0.13 + ts * 0.08, r * 0.13 - ts * 0.05), ero = h * (0.55 + 0.7 * tex) - (hash(c, r + 7) - 0.5) * 0.35;   // eroded, uneven ink
+      if (h < 0.3 || ero < 0.32) {
+        if (o.trail && o.trail(c, r, ts, pull)) { blk(ink, X, Y, P * 0.95, P * 0.5, tex > 0.55 ? 2 : 1, hash(c, r)); continue; }
+        var bn = fbm(c * 0.045 + ts * 0.04, r * 0.045 - ts * 0.02);   // the ░ field
+        if (bn > 0.6) blk(fld, X, Y, P * 0.9, P * 0.9, bn > 0.72 ? 1 : 0, hash(c, r + 1)); else dim.push(X - ds / 2, Y - ds / 2, ds, ds);
+        continue;
+      }
       if (hash(c, r + 3) < dissolve) { dim.push(X - ds / 2, Y - ds / 2, ds, ds); continue; }
-      var s = P * (0.6 + 0.3 * fbm(c * 0.15, r * 0.15 + ts * 0.3)) * Math.min(1, h * 1.3), w = s * (1 + torn * 2.4 + pull * (1.6 + 3.4 * speed));
-      ((torn > 0.25 || pull * (0.4 + speed) > 0.55 || (o.violet && o.violet(c, r, h))) ? vio : ink).push(X - w / 2, Y - s / 2, w, s);
+      var s = P * 0.94, w = s * (1 + torn * 2.4 + pull * (1.6 + 3.4 * speed)), lv = ero > 0.9 ? 4 : ero > 0.72 ? 3 : ero > 0.55 ? 2 : ero > 0.42 ? 1 : 0;
+      blk((torn > 0.25 || pull * (0.4 + speed) > 0.55 || (o.violet && o.violet(c, r, h))) ? vio : ink, X, Y, w, s, lv, hash(c + 5, r));
     }
   }
-  fill(dim, 'rgba(244,243,239,.15)'); fill(ink, '#f4f3ef'); fill(vio, '#8e6bff');
+  fill(dim, 'rgba(244,243,239,.13)'); fill(fld, 'rgba(244,243,239,.2)'); fill(ink, '#f4f3ef'); fill(vio, '#8e6bff');
+  grain(ts);
 }
 var C = {};
 
