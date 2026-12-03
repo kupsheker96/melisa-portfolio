@@ -62,14 +62,8 @@
       var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
       if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
       var mk = function (lines, only, lh) { box.lh = lh; return textMask(lines, box, P, cols, rows, only); };
-      // (Dec 3) the three screens' words: options to choose from (?a1=1..5 picks one; the last screen is always violet)
-      var SETS = {
-        1: [['INDUSTRIAL', 'DESIGN'], ['+ PSYCHOLOGY'], ['= ?']],
-        2: [['WHY DID', 'YOU SCROLL?'], ['WHAT MADE', 'YOU STAY?'], ['THAT’S WHAT', 'I DESIGN.']],
-        3: [['OBJECTS'], ['MINDS'], ['BOTH']],
-        4: [['HOW?'], ['WHY?'], ['WHAT IF?']],
-        5: [['THINGS'], ['PEOPLE'], ['DIFFERENTLY']] };
-      var si = 1; try { si = +(new URLSearchParams(W.location.search).get('a1')) || 1; } catch (e) { } if (!SETS[si]) si = 1;
+      // (Dec 3) the three screens: her two fields, then the question the statement answers (the last one in violet)
+      var SETS = { 1: [['INDUSTRIAL', 'DESIGN'], ['+ PSYCHOLOGY'], ['= ?']] }, si = 1;
       var T3 = SETS[si], spl = function (l) { return small && l.length === 1 && l[0].indexOf(' ') > 0 && l[0].length > 9 ? l[0].split(' ') : l; };
       var A = mk(spl(T3[0])), B = mk(spl(T3[1]));
       var ab = mk(spl(T3[2])), abc = new Uint8Array(ab.length);
