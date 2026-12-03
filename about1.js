@@ -62,10 +62,18 @@
       var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
       if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
       var mk = function (lines, only, lh) { box.lh = lh; return textMask(lines, box, P, cols, rows, only); };
-      var A = mk(small ? ['HOW', 'THINGS', 'WORK'] : ['HOW THINGS', 'WORK']), B = mk(small ? ['WHY', 'PEOPLE', 'INTERACT'] : ['WHY PEOPLE', 'INTERACT']);
-      var abL = small ? ['HOW THINGS', 'WORK', 'WHY PEOPLE', 'INTERACT'] : ['HOW THINGS WORK', 'WHY PEOPLE INTERACT'];
-      var ab1 = mk(abL, small ? [0, 1] : [0], 1.16), ab2 = mk(abL, small ? [2, 3] : [1], 1.16), ab = new Float32Array(ab1.length), abc = new Uint8Array(ab1.length);
-      for (var i = 0; i < ab.length; i++) { ab[i] = Math.max(ab1[i], ab2[i]); abc[i] = ab2[i] > ab1[i] ? 1 : 0; }
+      // (Dec 3) the three screens' words: options to choose from (?a1=1..5 picks one; the last screen is always violet)
+      var SETS = {
+        1: [['INDUSTRIAL', 'DESIGN'], ['+ PSYCHOLOGY'], ['= ?']],
+        2: [['WHY DID', 'YOU SCROLL?'], ['WHAT MADE', 'YOU STAY?'], ['THAT’S WHAT', 'I DESIGN.']],
+        3: [['OBJECTS'], ['MINDS'], ['BOTH']],
+        4: [['HOW?'], ['WHY?'], ['WHAT IF?']],
+        5: [['THINGS'], ['PEOPLE'], ['DIFFERENTLY']] };
+      var si = 1; try { si = +(new URLSearchParams(W.location.search).get('a1')) || 1; } catch (e) { } if (!SETS[si]) si = 1;
+      var T3 = SETS[si], spl = function (l) { return small && l.length === 1 && l[0].indexOf(' ') > 0 && l[0].length > 9 ? l[0].split(' ') : l; };
+      var A = mk(spl(T3[0])), B = mk(spl(T3[1]));
+      var ab = mk(spl(T3[2])), abc = new Uint8Array(ab.length);
+      for (var i = 0; i < ab.length; i++) abc[i] = ab[i] > 0.08 ? 1 : 0;
       return { P: P, cols: cols, rows: rows, MK: [{ v: new Float32Array(ab.length) }, { v: A }, { v: B }, { v: ab, c: abc }], WS: WS, PW: small ? 10 : 14,
         pg: ui.querySelector('.pg'), main: main, sub: sub, hd: ui.querySelector('.hd'), ct: ui.querySelector('.ct'),
         k: [1, 2, 3].map(function (n) { return [].slice.call(main.querySelectorAll('.k' + n)); }), mx: -1e4, pt: -1e4, ph: -1 };
