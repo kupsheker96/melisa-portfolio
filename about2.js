@@ -68,14 +68,16 @@
     }
     // the particles: pushed away from the cursor, pulled back to where the shape wants them
     function physics() {
-      var N = R.N, moving = false, R2 = RR * R2f;
+      // (Dec 3) a displacement field, not a push: each dot is moved aside only while it is within the cursor's reach and
+      // eases back as soon as the cursor goes, so a fast sweep can no longer plough dots into a line
+      var N = R.N, moving = false;
       for (var k = 0; k < N; k++) {
-        var ax = -R.ox[k] * 0.055, ay = -R.oy[k] * 0.055;
-        if (mx > -1e3) { var dx = R.px[k] + R.ox[k] - mx, dy = R.py[k] + R.oy[k] - my, d2 = dx * dx + dy * dy; if (d2 < R2) { var d = Math.sqrt(d2) || 1, f = (1 - d / RR) * 3.2; ax += dx / d * f; ay += dy / d * f; } }
-        R.vx[k] = (R.vx[k] + ax) * 0.8; R.vy[k] = (R.vy[k] + ay) * 0.8; R.ox[k] += R.vx[k]; R.oy[k] += R.vy[k];
-        var hx = R.px[k] + R.ox[k] - mx, hy = R.py[k] + R.oy[k] - my, near = mx > -1e3 ? 1 - Math.sqrt(hx * hx + hy * hy) / (RR * 1.5) : 0;
-        R.ht[k] = Math.max(R.ht[k] * 0.94, near > 0 ? near * 1.6 : 0); if (R.ht[k] < 0.01) R.ht[k] = 0; else moving = true;   // violet follows the cursor and fades behind it
-        if (!moving && (R.vx[k] > 0.05 || R.vx[k] < -0.05 || R.vy[k] > 0.05 || R.vy[k] < -0.05)) moving = true;
+        var tx = 0, ty = 0, hx = R.px[k] - mx, hy = R.py[k] - my, d = mx > -1e3 ? Math.sqrt(hx * hx + hy * hy) : 1e9;
+        if (d < RR) { var f = 1 - d / RR; f = f * f * R.P * 2.4 / (d || 1); tx = hx * f; ty = hy * f; }
+        R.ox[k] += (tx - R.ox[k]) * 0.2; R.oy[k] += (ty - R.oy[k]) * 0.2;
+        var near = d < RR * 1.3 ? 1 - d / (RR * 1.3) : 0;
+        R.ht[k] = Math.max(R.ht[k] * 0.9, near * 1.6); if (R.ht[k] < 0.01) R.ht[k] = 0; else moving = true;
+        if (!moving && (Math.abs(tx - R.ox[k]) > 0.05 || Math.abs(ty - R.oy[k]) > 0.05)) moving = true;
       }
       return moving;
     }
