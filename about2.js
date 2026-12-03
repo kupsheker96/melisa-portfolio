@@ -57,6 +57,14 @@
         x.rect(gx - s / 2, gy - s / 2, s, s);
       }
       x.fill();
+      if (act) {   // the grid under the cursor turns violet too
+        x.fillStyle = 'rgba(142,107,255,.75)'; x.beginPath();
+        for (var py2 = P / 2; py2 < Ht; py2 += P) { if (py2 < my - RR * 1.3 || py2 > my + RR * 1.3) continue; for (var px2 = o; px2 < Wd; px2 += P) {
+          var ex = px2 - mx, ey = py2 - my, de = Math.sqrt(ex * ex + ey * ey); if (de > RR * 1.3) continue;
+          var ff = 1 - de / RR; ff = ff > 0 ? ff * ff * P * 1.3 / (de || 1) : 0, s2 = s * (1.4 + 1.6 * Math.max(0, 1 - de / (RR * 1.3)));
+          x.rect(px2 + ex * ff - s2 / 2, py2 + ey * ff - s2 / 2, s2, s2); } }
+        x.fill();
+      }
     }
     // the particles: pushed away from the cursor, pulled back to where the shape wants them
     function physics() {
@@ -65,6 +73,8 @@
         var ax = -R.ox[k] * 0.055, ay = -R.oy[k] * 0.055;
         if (mx > -1e3) { var dx = R.px[k] + R.ox[k] - mx, dy = R.py[k] + R.oy[k] - my, d2 = dx * dx + dy * dy; if (d2 < R2) { var d = Math.sqrt(d2) || 1, f = (1 - d / RR) * 3.2; ax += dx / d * f; ay += dy / d * f; } }
         R.vx[k] = (R.vx[k] + ax) * 0.8; R.vy[k] = (R.vy[k] + ay) * 0.8; R.ox[k] += R.vx[k]; R.oy[k] += R.vy[k];
+        var hx = R.px[k] + R.ox[k] - mx, hy = R.py[k] + R.oy[k] - my, near = mx > -1e3 ? 1 - Math.sqrt(hx * hx + hy * hy) / (RR * 1.5) : 0;
+        R.ht[k] = Math.max(R.ht[k] * 0.94, near > 0 ? near * 1.6 : 0); if (R.ht[k] < 0.01) R.ht[k] = 0; else moving = true;   // violet follows the cursor and fades behind it
         if (!moving && (R.vx[k] > 0.05 || R.vx[k] < -0.05 || R.vy[k] > 0.05 || R.vy[k] < -0.05)) moving = true;
       }
       return moving;
@@ -86,7 +96,7 @@
       for (var k2 = 0; k2 < N; k2++) { G[k2 * 2] = snap(hash(k2, 11) * Wd, ox); G[k2 * 2 + 1] = snap(hash(k2, 17) * Ht, P / 2); }
       var dl = new Float32Array(N), ar = new Float32Array(N), vi = new Uint8Array(N);
       for (var k3 = 0; k3 < N; k3++) { dl[k3] = hash(k3, 5) * 0.32; ar[k3] = (hash(k3, 9) - 0.5) * 2; vi[k3] = hash(k3, 21) < 0.05 ? 1 : 0; }
-      return { px: new Float32Array(N), py: new Float32Array(N), ox: new Float32Array(N), oy: new Float32Array(N), vx: new Float32Array(N), vy: new Float32Array(N), P: P, N: N, SH: [G, pick(A), L, pick(Cc), G], dl: dl, ar: ar, vi: vi, cps: cps, fin: fin, k: fin.querySelector('.k'), hd: ui.querySelector('.hd'),
+      return { ht: new Float32Array(N), px: new Float32Array(N), py: new Float32Array(N), ox: new Float32Array(N), oy: new Float32Array(N), vx: new Float32Array(N), vy: new Float32Array(N), P: P, N: N, SH: [G, pick(A), L, pick(Cc), G], dl: dl, ar: ar, vi: vi, cps: cps, fin: fin, k: fin.querySelector('.k'), hd: ui.querySelector('.hd'),
         WS: fw.map(function (w, j) { return { el: w, t0: 0.8 + 0.15 * j / fw.length, f: -1 }; }) };
     }
     function draw(q) {
@@ -100,14 +110,14 @@
       if (R.k) R.k.classList.toggle('off', q < 0.95);
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, Wd, Ht);
       grid(P, 'rgba(244,243,239,.1)', Math.max(1, P * 0.12));
-      var A = SH[stg], B = SH[stg + 1], hi = [], lo = [], vv = [], big = P * 0.84, tiny = P * 0.22, sA = stg === 0 ? tiny : big, sB = stg === 3 ? tiny : big;
+      var A = SH[stg], B = SH[stg + 1], hi = [], lo = [], vv = [], vl = [], big = P * 0.84, tiny = P * 0.22, sA = stg === 0 ? tiny : big, sB = stg === 3 ? tiny : big;
       for (var k = 0; k < N; k++) {
         var u = sm(cl((f - R.dl[k]) / 0.68)), ax = A[k * 2], ay = A[k * 2 + 1], dx = B[k * 2] - ax, dy = B[k * 2 + 1] - ay, bow = Math.sin(u * Math.PI) * R.ar[k] * 0.22;
         var px = ax + dx * u - dy * bow, py = ay + dy * u + dx * bow, z = sA + (sB - sA) * u;
         R.px[k] = px; R.py[k] = py; px += R.ox[k]; py += R.oy[k];
-        (R.vi[k] && z > P * 0.4 ? vv : z > P * 0.4 ? hi : lo).push(px - z / 2, py - z / 2, z);
+        ((R.vi[k] || R.ht[k] > 0.4) && z > P * 0.4 ? vv : R.ht[k] > 0.4 ? vl : z > P * 0.4 ? hi : lo).push(px - z / 2, py - z / 2, z);
       }
-      rects(x, lo, 'rgba(244,243,239,.4)'); rects(x, hi, '#f4f3ef'); rects(x, vv, '#8e6bff');
+      rects(x, lo, 'rgba(244,243,239,.4)'); rects(x, vl, 'rgba(142,107,255,.85)'); rects(x, hi, '#f4f3ef'); rects(x, vv, '#8e6bff');
     }
     var q = -1, raf = 0;
     // the first part of the scene sits under the cards being dealt off: it starts once they are gone
