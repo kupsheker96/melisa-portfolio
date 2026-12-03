@@ -462,11 +462,11 @@ class Component extends DCLogic {
       wm.forEach((el) => { el.style.opacity = over ? '0' : ''; });
       /* (Dec 3) the cards are a deck. Each one rises from the bottom as a card: smaller, turned a little, with round
          corners and a shadow, and it settles flat and square as it fills the screen. The card it covers sinks back into
-         the deck. At the end the top two are dealt off: Social Media flies up and away, then Branding, the other way,
-         and under them the About's dots are already waiting. Everything is tied to the scroll, so it runs backwards. */
+         the deck. At the end only Social Media is dealt off: it flies up and away, and under it the About's dots are
+         already waiting (the cards under it stay out of sight, so nothing that has left comes back). Everything is tied to the scroll, so it runs backwards. */
       const ease = (t) => t * t * (3 - 2 * t), n = cards.length;
       const tr = tail.getBoundingClientRect(), tl = cl((vh - tr.top) / (tail.offsetHeight || 1));
-      const deal = [ease(cl((tl - .04) / .46)), ease(cl((tl - .36) / .46))];   // Social, then Branding
+      const deal = ease(cl((tl - .05) / .85));   // Social Media, the top card
       for (let i = 0; i < n; i++) {
         const el = ins[i], ct = cards[i].getBoundingClientRect().top, nx = cards[i + 1];
         const E = ease(cl(1 - ct / vh));                                           // this card arriving
@@ -476,13 +476,8 @@ class Component extends DCLogic {
         if (E < 1) { sc = .88 + .12 * E; rot = side * 3.2 * (1 - E); rad = 26 * (1 - E); sh = 1 - E; }
         else if (k > 0) { sc = 1 - .1 * k; ty = -vh * .025 * k; rad = 26 * k; dim = .6 * k; }
         if (tl > 0) {
-          const d = i === n - 1 ? deal[0] : i === n - 2 ? deal[1] : -1;
-          if (d < 0) op = '0';                                                       // the rest of the deck stays out of sight
-          else {
-            if (i === n - 2) { const lift = deal[0]; sc = .9 + .04 * lift; dim = .6 * (1 - lift); ty = -vh * .025 * (1 - lift); }
-            const sgn = i === n - 1 ? -1 : 1;
-            tx += sgn * window.innerWidth * .08 * d; ty += -vh * 1.18 * d; rot += sgn * 9 * d; rad = Math.max(rad, 26 * Math.min(1, d * 4)); sh = Math.max(sh, Math.min(1, d * 3));
-          }
+          if (i < n - 1) op = '0';                                                   // the rest of the deck stays out of sight
+          else { const d = deal; tx -= window.innerWidth * .08 * d; ty += -vh * 1.18 * d; rot -= 9 * d; rad = Math.max(rad, 26 * Math.min(1, d * 4)); sh = Math.max(sh, Math.min(1, d * 3)); }
         }
         el.style.transform = (tx || ty || rot || sc !== 1) ? `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})` : '';
         el.style.borderRadius = rad > .2 ? rad.toFixed(1) + 'px' : '';
