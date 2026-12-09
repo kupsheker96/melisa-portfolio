@@ -1372,6 +1372,7 @@
     if (hb) {
       var hg = strips(), hx = W.innerWidth < 640 ? hg.pad : hg.rule + Math.max(14, Math.min(24, W.innerWidth * 0.016));
       if (/[?&]hero=lines/.test(location.search)) lineHero(hb, hx, hg.pad);
+      else if (W.__meSys && W.__meSys.hero) W.__meSys.hero(hb);   // (Dec 9) Home: the round-halftone landing from me-home.js
       else if (!/[?&]hero=dots/.test(location.search)) pressedHero(hb);
       else pixelField(hb, [], { fg: FG, dim: 'rgba(244,243,239,.24)', grid: true, idle: { w: 'MELISA ERGANI', lines: ['MELISA', 'ERGANI'], px: hx, pr: hg.pad, lh: 1.12, bottom: true, c: FG }, relief: true, music: true, origin: [hx, hb.offsetHeight * 0.55], hit: D.getElementById('top'), big: 1.5 });
     }
@@ -1650,7 +1651,7 @@
       // the violet roles panel: ink on violet, like the footer
       var yp = D.querySelector('.me-yrs-s'); if (yp && yp.style.visibility === 'visible' && yp.getBoundingClientRect().top <= 28) { c = '#121316'; bg = '#8e6bff'; }
       // the pressed landing is grey: ink on it until the black has risen over it
-      if (H.classList.contains('me-pz')) { var tp = D.getElementById('top'); if (tp) { var trr = tp.getBoundingClientRect(); if (trr.bottom > 28 && -trr.top / (trr.height * 0.85) < 0.6) { c = '#121316'; bg = '#dfdfdb'; } } }
+      if (H.classList.contains('me-pz')) { var tp = D.getElementById('top'); if (tp) { var trr = tp.getBoundingClientRect(); if (trr.bottom > 28 && -trr.top / (trr.height * 0.85) < 0.6) { c = '#121316'; bg = W.__meSys ? '#F0EEE9' : '#dfdfdb'; } } }
       if (c + bg !== lastC) { lastC = c + bg; H.style.setProperty('--navc', c); H.style.setProperty('--navb', bg); }
     };
     W.addEventListener('scroll', function () { if (!craf) craf = requestAnimationFrame(tone); }, { passive: true }); tone();
