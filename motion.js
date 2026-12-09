@@ -382,7 +382,7 @@
      grain that jumps like film, soft ink blotches drifting slowly, and the odd thin scratch. One fixed canvas, never
      catches the pointer, runs at film speed (~24 fps) and sleeps when the tab is hidden; still with reduced motion. */
   function grunge() {
-    if (EMB || D.querySelector('.me-grunge')) return;
+    if (EMB || D.querySelector('.me-grunge') || W.__meSys) return;   // (Dec 9) Home and About / CV use me-sys's ambient texture instead
     var cv = D.createElement('canvas'); cv.className = 'me-grunge'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv);
     var x = cv.getContext('2d'); if (!x) return; H.classList.add('me-grunge-on');
     var still = false, dpr = 1, w = 0, h = 0, GR = D.createElement('canvas'), pat = null, BL = D.createElement('canvas'), blT = -1, scr = [], last = 0, raf = 0;
@@ -831,7 +831,7 @@
       var pt = parseFloat(getComputedStyle(band).paddingTop) || 0; W0 = band.offsetWidth; H0 = band.offsetHeight - pt; dpr = Math.min(2, W.devicePixelRatio || 1);
       cv.style.top = pt + 'px';
       cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px';
-      S = Math.max(4.5, Math.min(7, W0 / (o.pitch || 250))); sz = Math.max(1.3, S * (o.dot || 0.3));
+      S = o.cell ? o.cell() : Math.max(4.5, Math.min(7, W0 / (o.pitch || 250))); sz = Math.max(1.3, S * (o.dot || 0.3));   // (Dec 9) o.cell: the shared grid (Home / About only)
       var cols = Math.floor(W0 / S), rows = Math.floor(H0 / S), ox = (W0 - (cols - 1) * S) / 2, oy = (H0 - (rows - 1) * S) / 2;
       P = []; for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) { var hx = ox + x * S, hy = oy + y * S; P.push({ x: hx, y: hy, vx: 0, vy: 0, hx: hx, hy: hy, tx: hx, ty: hy, a: o.grid ? 0.42 : 0, ta: o.grid ? 0.42 : 0 }); }
       N = P.length; shape(spec || idle, true);
@@ -913,6 +913,12 @@
         }
         ctx.fillStyle = cur;
         for (var b = 0; b < hi.length; b++) { var jx = jit ? (Math.random() - 0.5) * jit : 0, jy = jit ? (Math.random() - 0.5) * jit : 0; ctx.fillRect(hi[b].x - s2 / 2 + jx, hi[b].y - s2 / 2 + jy, s2, s2); }
+        return;
+      }
+      if (o.round) {   // (Dec 9) Home / About: the shared round-dot family (typographic halftone), not squares
+        ctx.fillStyle = o.dim; ctx.beginPath(); for (var a3 = 0; a3 < lo.length; a3++) { ctx.moveTo(lo[a3].x + sz / 2, lo[a3].y); ctx.arc(lo[a3].x, lo[a3].y, sz / 2, 0, 6.2832); } ctx.fill();
+        var rr = S * o.round / 2, bb = W.__meSys ? W.__meSys.A.bass : 0; rr *= 1 + bb * 0.06;
+        ctx.fillStyle = cur; ctx.beginPath(); for (var b3 = 0; b3 < hi.length; b3++) { ctx.moveTo(hi[b3].x + rr, hi[b3].y); ctx.arc(hi[b3].x, hi[b3].y, rr, 0, 6.2832); } ctx.fill();
         return;
       }
       ctx.fillStyle = o.dim; for (var a2 = 0; a2 < lo.length; a2++) ctx.fillRect(lo[a2].x - sz / 2, lo[a2].y - sz / 2, sz, sz);
@@ -1349,7 +1355,7 @@
       // cursor and spells it again when the cursor leaves; the index lists still reshape it
       var bd = D.querySelector('.br-pf .pf-band') || sec.querySelector('.pf-band'), ls = sec.querySelector('.pf-ls');
       var IDL = { w: 'ABOUT / CV', arrow: true, c: FG };
-      var api = pixelField(bd, sec.querySelectorAll('.pf-i'), { fg: FG, dim: 'rgba(244,243,239,.4)', grid: true, center: true, idle: IDL });
+      var api = pixelField(bd, sec.querySelectorAll('.pf-i'), W.__meSys ? { fg: '#F0EEE9', dim: 'rgba(240,238,233,.3)', grid: false, center: true, idle: IDL, round: 0.92, cell: W.__meSys.T.pitch, dot: 0.16 } : { fg: FG, dim: 'rgba(244,243,239,.4)', grid: true, center: true, idle: IDL });
       if (api && FINE) { bd.addEventListener('pointerenter', function () { api.setIdle(null); }); bd.addEventListener('pointerleave', function () { api.setIdle(IDL); }); }
       // the band zooms in as it arrives (from far away, out of the dark) and pushes past you as you leave for the footer
       if (LIVE && !RM) {
@@ -1372,6 +1378,7 @@
     if (hb) {
       var hg = strips(), hx = W.innerWidth < 640 ? hg.pad : hg.rule + Math.max(14, Math.min(24, W.innerWidth * 0.016));
       if (/[?&]hero=lines/.test(location.search)) lineHero(hb, hx, hg.pad);
+      else if (W.__meSys && W.__meSys.hero) W.__meSys.hero(hb);   // (Dec 9) Home: the round-halftone landing from me-home.js
       else if (!/[?&]hero=dots/.test(location.search)) pressedHero(hb);
       else pixelField(hb, [], { fg: FG, dim: 'rgba(244,243,239,.24)', grid: true, idle: { w: 'MELISA ERGANI', lines: ['MELISA', 'ERGANI'], px: hx, pr: hg.pad, lh: 1.12, bottom: true, c: FG }, relief: true, music: true, origin: [hx, hb.offsetHeight * 0.55], hit: D.getElementById('top'), big: 1.5 });
     }
@@ -1384,7 +1391,9 @@
       Array.prototype.forEach.call(ft.querySelectorAll('a.crow'), function (a) { var t = /linkedin/i.test(a.href) ? 'LINKEDIN' : /behance/i.test(a.href) ? 'BEHANCE' : ''; if (t) { a.setAttribute('data-w', t); its.push(a); } });
       Array.prototype.forEach.call(ft.querySelectorAll('a'), function (a) { if (/back to top/i.test(a.textContent)) { a.setAttribute('data-w', 'BACK TO TOP'); a.setAttribute('data-arrow', 'up'); its.push(a); } });
       wm.classList.add('pf-on');
-      pixelField(wm, its, { fg: '#121316', dim: 'rgba(18,19,22,.22)', grid: false, idle: 'MELISA ERGANI', split: true, capFill: true, fit: 1, hit: ft, pitch: 260, dot: 0.34, big: 1.55 });
+      if (W.__meSys && W.__meSys.footName) W.__meSys.footName(wm, its, ft);   // (Dec 9, round 2) Home: the landing's own type renderer
+      else pixelField(wm, its, W.__meSys ? { fg: '#121214', dim: 'rgba(18,18,20,.16)', grid: false, idle: 'MELISA ERGANI', split: true, capFill: true, fit: 1, hit: ft, round: 0.7, cell: W.__meSys.T.pitch, dot: 0.2 }   // (Dec 9) Home: a quieter echo of the landing, same dots, smaller
+        : { fg: '#121316', dim: 'rgba(18,19,22,.22)', grid: false, idle: 'MELISA ERGANI', split: true, capFill: true, fit: 1, hit: ft, pitch: 260, dot: 0.34, big: 1.55 });
     }
   }
 
@@ -1543,11 +1552,29 @@
         thOut[r0 * gc + c0] = yy * 0.62 + h0 * 0.12;                                           // lifts off from the top
       }
     };
+    // (Dec 9, round 2) Home: the violet arrives as round halftone on the shared grid, along an organic front (noise, no
+    // square cells, no checkerboard), each dot growing smoothly until the dots close into violet; once it is violet the
+    // page's living field carries on over it. It draws on the shared loop, so it keeps time with the music.
+    var MS = W.__meSys, pst = { gin: 0, gout: 0, on: false };
+    var rdraw = function (gin, gout, a) {
+      if (!thIn || cw !== W.innerWidth || chh !== W.innerHeight) pbuild();
+      var Gp = MS.T.pitch(), Tk = MS.T, ph = a ? a.phase : 0;
+      px.setTransform(pdpr, 0, 0, pdpr, 0, 0); px.clearRect(0, 0, cw, chh);
+      if (gin >= 1 && gout <= 0) { px.fillStyle = '#8050ED'; px.fillRect(0, 0, cw, chh); return; }
+      var gc2 = Math.ceil(cw / Gp) + 1, gr3 = Math.ceil(chh / Gp) + 1, arr = [];
+      for (var r0 = 0; r0 < gr3; r0++) for (var c0 = 0; c0 < gc2; c0++) {
+        var yy = (r0 + 0.5) / gr3, dx = ((c0 + 0.5) / gc2 - 0.5) * (cw / chh), dy = 1 - yy, nz = Tk.fbm(c0 * 0.055 + ph * 0.2, r0 * 0.055) - 0.5;
+        var th = Math.min(1, Math.sqrt(dx * dx * 0.5 + dy * dy) * 0.62) + nz * 0.22, a0 = cl((gin * 1.45 - th) / 0.5);
+        var k0 = a0 * a0 * (3 - 2 * a0); if (k0 <= 0.02) continue;
+        arr.push(c0 * Gp + Gp / 2, r0 * Gp + Gp / 2, Gp * 0.75 * k0);
+      }
+      MS.dots(px, arr, '#8050ED');
+    };
     var pdraw = function (gin, gout) {
       if (!thIn || cw !== W.innerWidth || chh !== W.innerHeight) pbuild();
       px.setTransform(pdpr, 0, 0, pdpr, 0, 0); px.clearRect(0, 0, cw, chh);
-      if (gin >= 1 && gout <= 0) { px.fillStyle = '#8e6bff'; px.fillRect(0, 0, cw, chh); return; }
-      px.fillStyle = '#8e6bff'; px.beginPath();
+      if (gin >= 1 && gout <= 0) { px.fillStyle = W.__meSys ? '#8050ED' : '#8e6bff'; px.fillRect(0, 0, cw, chh); return; }
+      px.fillStyle = W.__meSys ? '#8050ED' : '#8e6bff'; px.beginPath();
       for (var r0 = 0; r0 < gr; r0++) for (var c0 = 0; c0 < gc; c0++) {
         var i0 = r0 * gc + c0, a0 = cl((gin * 1.45 - thIn[i0]) / 0.45), z0 = 1 - cl((gout * 1.45 - thOut[i0]) / 0.45);   // wide bands: the dot size reads as a gradient
         var k0 = Math.min(a0 * a0 * (3 - 2 * a0), z0 * z0 * (3 - 2 * z0)); if (k0 <= 0.02) continue;
@@ -1558,18 +1585,30 @@
     var place = function () {
       if (!pan || !stw || !sts) return;
       var vh = W.innerHeight, r = stw.getBoundingClientRect(), top = parseFloat(getComputedStyle(sts).top) || 0;
-      var span = Math.max(1, stw.offsetHeight - sts.offsetHeight), at = (top - r.top) - 0.84 * span;
+      var span = Math.max(1, stw.offsetHeight - sts.offsetHeight), at = (top - r.top) - (MS ? 0.885 : 0.84) * span;   // (round 2) after About 1's statement has left
       var p = RM ? (at > 0 ? 1 : 0) : cl(at / (vh * 0.45));
       var ct = cards ? cards.getBoundingClientRect().top : 1e9, q = ct <= 0 ? 1 : 0;   // (Dec 3) no lift-off: the UI/UX card rises over the violet as a card, which then hides
       var gone = q >= 1;
       W.__meCover = p > 0 && !gone && ct > vh * 0.6;   // the cards wait (headings, photos) until this layer has lifted
       var k = (p <= 0 || gone) ? 'h' : p.toFixed(4) + '|' + q.toFixed(4); if (k === lastK) return; lastK = k;
       pan.style.visibility = k === 'h' ? 'hidden' : 'visible';
-      if (k !== 'h') pdraw(p, q);
+      if (MS) { pst.gin = p; pst.gout = q; pst.on = k !== 'h'; pst.k = k; MS.kick(); } else if (k !== 'h') pdraw(p, q);
       reveal(p >= 0.9 && q < 0.06);
       var nv = p >= 0.999 && q <= 0; if (nv !== vis) { vis = nv; if (!vis) { clearTimeout(tmr); var ww = v.parentNode; ww.classList.remove('in', 'out'); } loop(); }
       if (W.__meHeadRun) W.__meHeadRun();
     };
+    if (MS) {
+      var rT = -1e4;
+      MS.add(function (t, dt, a) {
+        W.__meRolesFull = pst.on && pst.gin >= 1 && pst.gout <= 0;
+        if (!pst.on) return false;
+        if (W.__meRolesFull) { if (pst.lk !== 'full') { pst.lk = 'full'; rdraw(1, 0, a); } return false; }   // flat violet: the ambient layer carries the field over it
+        if (pst.k === pst.lk && t - rT < 33) return true; rT = t;   // between scroll steps the front keeps drifting at ~30 fps
+        pst.lk = pst.k; rdraw(pst.gin, pst.gout, a); return true;
+      });
+      // while it is up, the roles screen draws the field itself (down to where the cards begin)
+      MS.own(function () { if (!pst.on || W.__meRolesFull) return null; var ct = cards ? cards.getBoundingClientRect().top : W.innerHeight; return [0, 0, W.innerWidth, Math.max(0, Math.min(W.innerHeight, ct))]; });
+    }
     W.addEventListener('scroll', place, { passive: true }); W.addEventListener('resize', function () { lastK = ''; thIn = null; place(); }); place();
     D.addEventListener('visibilitychange', loop);
   }
@@ -1650,7 +1689,7 @@
       // the violet roles panel: ink on violet, like the footer
       var yp = D.querySelector('.me-yrs-s'); if (yp && yp.style.visibility === 'visible' && yp.getBoundingClientRect().top <= 28) { c = '#121316'; bg = '#8e6bff'; }
       // the pressed landing is grey: ink on it until the black has risen over it
-      if (H.classList.contains('me-pz')) { var tp = D.getElementById('top'); if (tp) { var trr = tp.getBoundingClientRect(); if (trr.bottom > 28 && -trr.top / (trr.height * 0.85) < 0.6) { c = '#121316'; bg = '#dfdfdb'; } } }
+      if (H.classList.contains('me-pz')) { var tp = D.getElementById('top'); if (tp) { var trr = tp.getBoundingClientRect(); if (trr.bottom > 28 && -trr.top / (trr.height * 0.85) < 0.6) { c = '#121316'; bg = W.__meSys ? '#F0EEE9' : '#dfdfdb'; } } }
       if (c + bg !== lastC) { lastC = c + bg; H.style.setProperty('--navc', c); H.style.setProperty('--navb', bg); }
     };
     W.addEventListener('scroll', function () { if (!craf) craf = requestAnimationFrame(tone); }, { passive: true }); tone();
@@ -1677,7 +1716,7 @@
   function cards() {
     var cs = [].slice.call(D.querySelectorAll('.cc-card')), sec = D.querySelector('.cc');
     if (!cs.length || !sec || !LIVE || RM) return;
-    dustImgs();   // (Nov 25) replaces the pixel reveal
+    if (!W.__meSys) dustImgs();   // (Nov 25) replaces the pixel reveal; (Dec 9) Home uses clean mask reveals from me-home.js
     cardLife(cs);
     headIn(cs);
   }
