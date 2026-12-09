@@ -71,3 +71,6 @@ html.me-sys .pf-i i,html.me-sys .br-mq i{border-radius:50%}
 .ab-hud .ab-bar i{display:block;height:100%;background:#8050ED;transform-origin:0 50%;transform:scaleX(0)}
 .ab-tl .mhs-track:focus-visible{outline:1px solid #BBA6F5;outline-offset:6px}
 @media (max-width:760px){.ab-hud{display:none !important}.ab-mail-a{font-size:clamp(24px,7.4vw,34px)}}
+/* reduced motion: captions don't slide, so only the current one is shown */
+@media (prefers-reduced-motion:reduce){html.me-sys .ab2-ui .cp:not(.on){visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.ab2{--lead:0}}
