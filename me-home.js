@@ -13,6 +13,8 @@
   H.classList.add('me-home');
 
   S.hero = function (hb) {
+    // (round 4) hero concepts for comparison: ?hero=a / b / c (me-hero-lab.js); without it, the Deploy 19 landing
+    if (S.heroLab && /[?&]hero=[abc]\b/.test(location.search)) return S.heroLab(hb);
     var host = hb.closest('.mainc') || D.body, top = D.getElementById('top') || hb;
     var cv = D.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.className = 'me-lf me-hero-cv'; host.insertBefore(cv, host.firstChild);
     var x = cv.getContext('2d'); if (!x) return;
@@ -86,9 +88,7 @@
           var fr = f * rMax * 1.05;
           if (e > 0) fr = Math.max(fr, fill * sm(cl(e * 1.5 - (1 - Y / Ht) * 0.5)));   // the dark rises from the bottom
           if (fr < P * 0.08) {   // (Dec 9, round 2) no uniform grid: the page's living field, stepping back from the letters
-            var fi = r * Fc + c; if (fi >= Fn) continue;
-            var g2 = Fd.rad[fi] * (1 - Math.min(1, halo * 1.6)) * (1 - near * 0.5); if (g2 >= 0.5) (Fd.vio[fi] ? avio : amb[Fd.al[fi]]).push(px + Fd.jx[fi], py + Fd.jy[fi], g2);   // (round 3) stippled like the rest of the page
-            continue;
+            continue;   // (round 4) the page's texture is the film above everything now
           }
           // (round 3) the sound field is background too: stippled with the page's stable offsets and sizes, easing back to
           // the regular grid only where the dark closes in from the bottom (so the screen still closes cleanly)
@@ -97,7 +97,7 @@
           ((a.beat > 0.15 && band > 0.3 && hash(c, r + Math.floor(t / 500)) < 0.1 * a.beat) ? vio : ink).push(px, py, fr);
         }
       }
-      S.dots(x, amb[0], S.FC3.paper[0]); S.dots(x, amb[1], S.FC3.paper[1]); S.dots(x, amb[2], S.FC3.paper[2]); S.dots(x, avio, S.FVIO.paper); S.dots(x, ink, T.ink); S.dots(x, vio, T.violet);
+      S.dots(x, ink, T.ink); S.dots(x, vio, T.violet);
       if (e > 0.985) { x.fillStyle = T.ink; x.fillRect(0, 0, Wd, Ht); }
       return true;
     };
@@ -105,6 +105,12 @@
     var hide = function () { var g = stw ? stw.getBoundingClientRect().bottom < 0 : top.getBoundingClientRect().bottom < 0; cv.style.visibility = g ? 'hidden' : ''; };
     W.addEventListener('scroll', hide, { passive: true });
     var ab1st = D.querySelector('[data-inkroot] .ab1-st') || D.querySelector('.ab1-st');
+    // (round 4) the film stays off the letters and their halo (the landing's own field already frames them)
+    S.mask(function (X, Y) {
+      if (!M || cv.style.visibility === 'hidden') return 1; var tb = top.getBoundingClientRect(); if (tb.bottom < 0) return 1;
+      var c = Math.floor(X / P), r = Math.floor(Y / P) + Math.round(-tb.top * 0.4 / P), hb2 = cov(B, c, r);
+      return 1 - Math.min(1, hb2 * 2.2);
+    });
     // the landing draws the page's field itself, from the top of the screen down to where About 1's stage begins
     S.own(function () { if (cv.style.visibility === 'hidden' || top.getBoundingClientRect().bottom < -40) return null; var b = ab1st ? ab1st.getBoundingClientRect().top : Ht; return [0, 0, W.innerWidth, Math.max(0, Math.min(W.innerHeight, b))]; });
     var go = function () { build(); hide(); S.add(draw, top, { always: false }); };
@@ -249,13 +255,20 @@
       [].slice.call(en.target.querySelectorAll('.cc-t')).forEach(function (t, i) { t.style.setProperty('--rvd', (0.1 + i * 0.09).toFixed(2) + 's'); t.classList.add('rv'); });
     }); }, { threshold: 0.15 });
     rowsV.forEach(function (v) { io.observe(v); });
-    var ims = ts.map(function (t) { return t.querySelector('img'); }).filter(Boolean), lastY = -1;
-    S.add(function () {
-      var y = W.scrollY; if (y === lastY) return false; lastY = y; var vh = W.innerHeight;
-      for (var i = 0; i < ims.length; i++) { var b = ims[i].parentNode.getBoundingClientRect(); if (b.bottom < 0 || b.top > vh) continue;
-        var k = ((b.top + b.height / 2) / vh - 0.5); ims[i].style.setProperty('--py', (k * -4).toFixed(2) + '%'); }
-      return false;
+    /* (round 4, same look, far cheaper) the drift used to restart a 1.4 s CSS transition on every image on every scroll
+       frame. Once an image has revealed, its transition is switched off and the drift is eased here instead (an
+       exponential follow with a similar feel), only for images on screen, writing only when the value really changes. */
+    var ims = ts.map(function (t) { return t.querySelector('img'); }).filter(Boolean), PY = ims.map(function () { return 0; }), PS = ims.map(function () { return ''; });
+    ims.forEach(function (im) { var tl = im.parentNode; tl.addEventListener('transitionend', function (e) { if (e.target === im) tl.classList.add('rvd'); }); });
+    S.add(function (t, dt) {
+      var vh = W.innerHeight, k0 = 1 - Math.exp(-dt / 320), busy = false;
+      for (var i = 0; i < ims.length; i++) { var tl = ims[i].parentNode, b = tl.getBoundingClientRect(); if (b.bottom < 0 || b.top > vh) continue;
+        var tgt = ((b.top + b.height / 2) / vh - 0.5) * -4;
+        if (!tl.classList.contains('rvd')) { PY[i] = tgt; } else { PY[i] += (tgt - PY[i]) * k0; if (Math.abs(tgt - PY[i]) > 0.01) busy = true; }
+        var v = PY[i].toFixed(2); if (v !== PS[i]) { PS[i] = v; ims[i].style.setProperty('--py', v + '%'); } }
+      return busy;
     }, D.querySelector('.cc'));
+    W.addEventListener('scroll', S.kick, { passive: true });
     return true;
   };
   var tries = 0; (function wait() { if (!cardsInit() && tries++ < 200) setTimeout(wait, 50); })();

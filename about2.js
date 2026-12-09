@@ -83,7 +83,6 @@
       if (R.k) R.k.classList.toggle('off', q < 0.86);
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, Wd, Ht);
       var sb = st.getBoundingClientRect();
-      S.fieldDots(x, sb.left, sb.top, Wd, Ht, 'ink');   // the page's living field instead of a uniform grid
       // the paragraph stays clear: while it reads, dots over it fade back
       var fb = null; if (finOn) { var r0 = R.fin.getBoundingClientRect(), sb0 = st.getBoundingClientRect(); fb = [r0.left - sb0.left - P * 3, r0.top - sb0.top - P * 3, r0.right - sb0.left + P * 3, r0.bottom - sb0.top + P * 3]; }
       var cur = S.cur, act = cur.act, R0 = TK ? TK.reach() : 100, R2 = R0 * R0, mx = cur.sx - sb.left, my = cur.sy - sb.top;
@@ -98,7 +97,7 @@
       }
       S.dots(x, lo, 'rgba(240,238,233,.38)'); S.dots(x, hi, TK ? TK.paper : '#F0EEE9');
     }
-    var q = -1;
+    var q = -1, covT = -1e4, covered = false, stillDrawn = false;
     // the first part of the scene sits under the cards being dealt off: it starts once they are gone
     function target() {
       var r = sec.getBoundingClientRect(), lead = (parseFloat(getComputedStyle(sec).getPropertyValue('--lead')) || 0) * W.innerHeight / 100;
@@ -114,8 +113,15 @@
     S.add(function (t, dt, a) {
       if (!R) return false;
       var tq = target(), d = tq - q; q = S.RM || q < 0 ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
+      // (round 4) while the last cards still lie over the stage, nothing of it shows: skip the drawing (checked 5x a second)
+      if (t - covT > 200) { covT = t; var sb = st.getBoundingClientRect(), hit = 0; [[0.5, 0.5], [0.15, 0.2], [0.85, 0.2], [0.15, 0.85], [0.85, 0.85]].forEach(function (pt) { var e = D.elementFromPoint(sb.left + sb.width * pt[0], Math.max(1, Math.min(W.innerHeight - 1, sb.top + sb.height * pt[1]))); if (e && st.contains(e) || e === st) hit++; }); covered = hit === 0 && sb.top < W.innerHeight && sb.bottom > 0; }
+      if (covered && q === tq) return true;
+      // before the scene starts (the cards are still being dealt off it) the scattered dots do not listen to the music:
+      // one drawing is enough until the scroll or the cursor moves
+      if (q === tq && q <= 0 && !S.cur.mv && stillDrawn) return true;
+      stillDrawn = q === tq && q <= 0;
       draw(q, t, a);
-      return true;
+      return q !== tq || a.on > 0.05 || !!S.cur.mv;   // (round 4) only while something moves
     }, st);
     S.own(function () { var b = st.getBoundingClientRect(); if (b.bottom <= 0 || b.top >= W.innerHeight) return null; return [b.left, Math.max(0, b.top), b.right, Math.min(W.innerHeight, b.bottom)]; });
     var rt, lw = W.innerWidth; W.addEventListener('resize', function () { if (W.innerWidth === lw && small) return; lw = W.innerWidth; clearTimeout(rt); rt = setTimeout(layout, 160); });

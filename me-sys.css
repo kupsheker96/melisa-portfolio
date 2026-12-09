@@ -1,6 +1,9 @@
 /* me-sys (Dec 9): tokens and the ambient layer for Home and About / CV only (project pages never load this file) */
 html.me-sys{--paper:#F0EEE9;--ink:#121214;--vio:#8050ED;--vio-soft:#BBA6F5;--neutral:#858589;--ease-me:cubic-bezier(.65,0,.35,1)}
 .me-amb{position:fixed;inset:0;width:100vw;height:100vh;z-index:955;pointer-events:none}
+/* (round 4) the film: fixed over the homepage, never takes the pointer */
+.me-film{position:fixed;inset:0;width:100vw;height:100vh;z-index:955;pointer-events:none}
+@media print{.me-film{display:none !important}}
 html.me-sys .atmos-grain,html.me-sys .mi-grain{display:none !important}
 @media print{.me-amb{display:none !important}}
 /* the landing is paper now (it was #dfdfdb): the bar, the player and the intro follow it */
@@ -99,3 +102,15 @@ html.me-cf .cc-card.cf .cc-ls a > span[aria-hidden]:last-child{display:inline-bl
 html.me-cf .cc-card.cf .cc-ls a.cf-on > span[aria-hidden]:last-child{transform:rotate(45deg)}
 }
 @media (min-width:900px) and (prefers-reduced-motion:reduce){html.me-cf .cc-card.cf .cc-vis .cc-t{transition:none}html.me-cf .cc-card.cf .cc-t.cfz img{animation:none}}
+
+/* ---------- round 4 (Dec 9) ---------- */
+/* the readable layer: name and title sit in the top bar, next to the player, separate from the hero artwork */
+html.me-home .me-id{position:absolute;top:10px;left:232px;margin:0;z-index:6;display:flex;flex-direction:column;gap:4px;color:#121214;font:600 14px/1.05 'Archivo',sans-serif;font-stretch:100%;letter-spacing:-.005em;white-space:nowrap}
+html.me-home .me-id-t{font:400 11px/1.2 'JetBrains Mono',ui-monospace,monospace;color:rgba(18,18,20,.66);letter-spacing:0}
+@media (max-width:760px){html.me-home .me-id{top:54px;left:0;font-size:13px}}
+/* hero concept B: Archivo's variable axes, letter by letter */
+.hc-b{position:absolute;inset:0;pointer-events:none;z-index:1;color:#121214;font-family:'Archivo',sans-serif;line-height:.74;font-synthesis:none}
+.hc-b .hc-r{position:absolute;display:flex;justify-content:space-between;align-items:flex-end;white-space:nowrap}
+.hc-b .hc-r span{display:inline-block;transform-origin:50% 100%;will-change:transform}
+html.me-hc .me-pfb{touch-action:pan-y}
+html.me-rv .cc-vis .cc-t.rvd img{transition:none}

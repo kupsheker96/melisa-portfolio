@@ -122,11 +122,11 @@
       for (var rq = 0; rq < F.rows; rq++) for (var cq = 0; cq < F.cols; cq++) {
         var iq = rq * F.cols + cq, wx = vn(cq * 0.13 + 7.7, rq * 0.13) - 0.5, wy = vn(cq * 0.13, rq * 0.13 + 3.3) - 0.5;   // a soft warp shared by neighbours
         F.jx[iq] = ((hash(cq + 0.31, rq + 0.77) - 0.5) * 0.62 + wx * 0.5) * P; F.jy[iq] = ((hash(cq + 0.59, rq + 0.13) - 0.5) * 0.62 + wy * 0.5) * P;
-        F.sz[iq] = 0.6 + Math.pow(hash(cq + 0.17, rq + 0.41), 1.6) * 0.8; F.al[iq] = Math.floor(hash(cq + 0.83, rq + 0.29) * 3); F.dt[iq] = hash(cq + 0.47, rq + 0.91);
+        F.sz[iq] = 0.55 + Math.pow(hash(cq + 0.17, rq + 0.41), 1.8) * 0.6; F.al[iq] = Math.floor(hash(cq + 0.83, rq + 0.29) * 3); F.dt[iq] = hash(cq + 0.47, rq + 0.91);
       }
       latC = Math.ceil(F.cols / LAT) + 2; latR = Math.ceil(F.rows / LAT) + 2; lat = new Float32Array(latC * latR);
     }
-    var a = A, ph = a.phase, sy = (W.scrollY || 0) * 0.22, k = 0.003, n = latC * latR;
+    var a = A, ph = a.phase, sy = 0, k = 0.003, n = latC * latR;   // (round 4) fixed to the screen, not the page: a film over the site
     if (!LV || LV.length !== n) { LV = new Float32Array(n); LB = new Float32Array(n); LS = new Float32Array(n); }
     for (var lr = 0; lr < latR; lr++) for (var lc = 0; lc < latC; lc++) {
       var nx = lc * LAT * P * k, ny = (lr * LAT * P + sy) * k, j = lr * latC + lc;
@@ -140,14 +140,14 @@
     var cov = 0.16 + a.energy * 0.3, q = LS[Math.min(n - 1, Math.floor((1 - cov) * n))];
     thrS = thrS < -1 ? q : thrS + (q - thrS) * 0.12;
     for (var j2 = 0; j2 < n; j2++) lat[j2] = T.sm(cl((LV[j2] + a.bass * (LB[j2] - 0.35) * 0.3 - thrS) / 0.16));
-    var rMax = P * T.dotMax / 2 * (0.45 + a.mid * 0.52), tt = now() / 1000, hi = a.high, bt = a.beat, cap = P * 0.5;
+    var rMax = P * T.dotMax / 2 * (0.45 + a.mid * 0.52), tt = now() / 1000, hi = a.high, bt = a.beat, cap = P * 0.3;
     for (var r = 0; r < F.rows; r++) {
       var gy = r / LAT, y0 = Math.floor(gy), fy = gy - y0;
       for (var c = 0; c < F.cols; c++) {
         var gx = c / LAT, x0 = Math.floor(gx), fx = gx - x0, i0 = y0 * latC + x0;
         var f = (lat[i0] * (1 - fx) + lat[i0 + 1] * fx) * (1 - fy) + (lat[i0 + latC] * (1 - fx) + lat[i0 + latC + 1] * fx) * fy, i = r * F.cols + c;
         // stippled: where the texture is thin only some dots appear (each at its own threshold), at varied sizes
-        var rd = F.dt[i] < f * 1.35 ? rMax * (0.35 + 0.65 * f) * F.sz[i] : 0;
+        var rd = F.dt[i] < f * 1.1 ? rMax * (0.3 + 0.42 * f) * F.sz[i] : 0;   // (round 4) finer: about two thirds of Deploy 19's dot and less coverage
         if (hi > 0.02 && rd > 0) rd *= 1 + (vn(c * 0.7 + tt * 3.1, r * 0.7 - tt * 2.3) - 0.5) * hi * 0.8;   // the highs: a fine, smooth shimmer (no random jumps)
         F.f[i] = f; F.rad[i] = rd > cap ? cap : rd;
         F.vio[i] = bt > 0.08 && f > 0.45 && hash(c * 1.7 + beatN, r * 0.9) < bt * 0.05 ? 1 : 0;
@@ -165,7 +165,7 @@
   // sections that draw the field themselves (on their own canvas, under their own content) own their part of the screen
   var OWN = [];
   // readable content the field steps back from (feathered), and pictures it never touches
-  var AVS = [], AVQ = 'nav[aria-label="Main"],.me-mu,.cc-hd,.cc-tx,.me-arw,.me-yrs-t,.pf-band,.br-mq,.foot .fstate > div:first-child,.fgrid,.wmark,.foot > div:last-child,.ab1-ui .pg p,.ab1-ui .hd,.ab1-ui .ct,.ab2-ui .hd,.ab2-ui .cp,.ab2-ui .fin,[data-avoid]', avT = -1e4, BX = [], bxId = -1;
+  var AVS = [], AVQ = '.me-id,nav[aria-label="Main"],.me-mu,.cc-hd,.cc-tx,.me-arw,.me-yrs-t,.pf-band,.br-mq,.foot .fstate > div:first-child,.fgrid,.wmark,.foot > div:last-child,.ab1-ui .pg p,.ab1-ui .hd,.ab1-ui .ct,.ab2-ui .hd,.ab2-ui .cp,.ab2-ui .fin,[data-avoid]', avT = -1e4, BX = [], bxId = -1;
   // the boxes are the text itself (each element holding words), so the field shows between lines, rows and columns
   var hasText = function (e) { for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return true; return false; };
   var WHOLE = /^(P|H1|H2|H3|BUTTON|SVG)$/;
@@ -200,18 +200,29 @@
       var big = /\b(pf-band|wmark)\b/.test(e.className), fe = big ? P * 4 : Math.min(P * 3.2, Math.max(P * 2, b.height * 0.5));
       BX.push(b.left, b.top, b.right, b.bottom, fe, 0);
     }
+    // (round 4) where a section draws its own dotted type on canvas, the film only thins out (it never competes with it)
+    var SO = D.querySelectorAll('.ab1-ui .fig,.ab2-ui .fig,[data-film-soft]');
+    for (var so = 0; so < SO.length; so++) { var sb = SO[so].getBoundingClientRect(); if (sb.width && sb.bottom > 0 && sb.top < vh) BX.push(sb.left, sb.top, sb.right, sb.bottom, P * 6, 2);
+    }
     for (var q = 0; q < PROT.length; q++) { var r = PROT[q].getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < vh) BX.push(r.left, r.top, r.right, r.bottom, 0, 1); }
     // index the boxes by grid row, so each dot only looks at the few boxes near its row
     var nr = Math.ceil(vh / P) + 2; RB = []; for (var z = 0; z < nr; z++) RB.push([]);
-    for (var k = 0; k < BX.length; k += 6) { var pad = BX[k + 5] ? P : BX[k + 4] * 1.5 + P, r0 = Math.max(0, Math.floor((BX[k + 1] - pad) / P)), r1 = Math.min(nr - 1, Math.floor((BX[k + 3] + pad) / P)); for (var rr = r0; rr <= r1; rr++) RB[rr].push(k); }
+    for (var k = 0; k < BX.length; k += 6) { var pad = BX[k + 5] === 1 ? P : BX[k + 4] * 1.5 + P, r0 = Math.max(0, Math.floor((BX[k + 1] - pad) / P)), r1 = Math.min(nr - 1, Math.floor((BX[k + 3] + pad) / P)); for (var rr = r0; rr <= r1; rr++) RB[rr].push(k); }
     return BX;
   }
   var RB = [];
+  // (round 4) canvas typography (the landing's letters) can hand the film a mask: 0 where the film must stay off
+  var MASKS = [];
   // 0..1: how much of a field dot may show at x, y (viewport)
   function att(x, y, rad) {
+    for (var mi = 0; mi < MASKS.length; mi++) { var mv = MASKS[mi](x, y); if (mv <= 0.05) return 0; if (mv < 1) { var kk = att0(x, y, rad); return kk * mv; } }
+    return att0(x, y, rad);
+  }
+  function att0(x, y, rad) {
     var B = boxes(), k = 1, row = RB[Math.max(0, Math.min(RB.length - 1, Math.floor(y / T.pitch())))] || [];
     for (var ri = 0; ri < row.length; ri++) { var i = row[ri];
       var dx = Math.max(B[i] - x, 0, x - B[i + 2]), dy = Math.max(B[i + 1] - y, 0, y - B[i + 3]);
+      if (B[i + 5] === 2) { var ds = Math.sqrt(dx * dx + dy * dy), us = 1 - Math.min(1, ds / B[i + 4]), soft = 1 - 0.7 * us * us * (3 - 2 * us); if (soft < k) k = soft; continue; }
       if (B[i + 5]) { if (dx * dx + dy * dy < (rad + 1.5) * (rad + 1.5)) return 0; continue; }
       if (dx > B[i + 4] * 1.5 || dy > B[i + 4] * 1.5) continue;
       if (dx === 0 && dy === 0) return 0;
@@ -251,9 +262,10 @@
   W.addEventListener('blur', function () { cur.x = cur.y = -1e4; });
   add(function (t, dt) {   // eases the shared cursor once per frame for everyone
     var k = 1 - Math.exp(-dt / 70);
-    if (cur.x < -1e3) { cur.act += (0 - cur.act) * (1 - Math.exp(-dt / 220)); if (cur.act < 0.01) { cur.sx = cur.sy = -1e4; cur.act = 0; } return cur.act > 0; }
+    if (cur.x < -1e3) { cur.act += (0 - cur.act) * (1 - Math.exp(-dt / 220)); if (cur.act < 0.01) { cur.sx = cur.sy = -1e4; cur.act = 0; } cur.mv = cur.act > 0; return cur.mv; }
     cur.sx += (cur.x - cur.sx) * k; cur.sy += (cur.y - cur.sy) * k; cur.act += (1 - cur.act) * (1 - Math.exp(-dt / 180));
-    return Math.abs(cur.x - cur.sx) + Math.abs(cur.y - cur.sy) > 0.3 || cur.act < 0.99;
+    cur.mv = Math.abs(cur.x - cur.sx) + Math.abs(cur.y - cur.sy) > 0.3 || cur.act < 0.99;   // (round 4) moving now, so renderers can rest while it is still
+    return cur.mv;
   });
 
   /* ---------- the surface under each part of the viewport: paper, ink or violet ---------- */
@@ -274,7 +286,7 @@
 
   /* ---------- the ambient layer: the field everywhere no section draws it itself, and a light paper grain ---------- */
   function ambient() {
-    if (EMB) return;
+    if (EMB || HOME) return;   // (round 4) Home: grain, accents and stipple are one canvas, the film (filmLayer)
     var cv = D.createElement('canvas'); cv.className = 'me-amb'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv);
     var x = cv.getContext('2d'); if (!x) return;
     var w = 0, h = 0, dpr = 1, G = [], still = RM, lastDraw = -1e4, lastY = -1;
@@ -292,25 +304,17 @@
       if (still && y === lastY && lastDraw > 0) return false;     // still (reduced motion, slow computer): redrawn only when the page moves
       if (!still && t - lastDraw < 33) return true;                 // ~30 fps is plenty for texture
       lastDraw = t; lastY = y;
-      if (t - toneT > (HOME ? 120 : 300) || still) { toneT = t; if (HOME) tones(); else tone = toneAt(w / 2, h / 2); }
+      if (t - toneT > 300 || still) { toneT = t; if (HOME) tones(); else tone = toneAt(w / 2, h / 2); }
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
       if (!HOME) return legacy(t, a);   // About / CV keeps the approved texture of Deploy 17 unchanged
-      // the owners' rectangles (sections that draw the field on their own canvas)
-      var own = []; for (var o = 0; o < OWN.length; o++) { var rr = OWN[o](); if (rr && rr[3] > rr[1]) own.push(rr); }
-      var Fd = field(), P = Fd.P, L = { paper: [[], [], [], []], ink: [[], [], [], []], violet: [[], [], [], []], soft: [[], [], [], []] };
-      for (var r = 0; r < Fd.rows; r++) {
-        var Y = r * P + P / 2, tn = TONES[Math.min(NB - 1, Math.max(0, Math.floor(Y / h * NB)))] || 'ink', bk = L[tn];
-        for (var c = 0; c < Fd.cols; c++) {
-          var i = r * Fd.cols + c, rd = Fd.rad[i]; if (rd < 0.5) continue;
-          var X = c * P + P / 2 + Fd.jx[i], Y2 = Y + Fd.jy[i], mine = false;
-          for (var q = 0; q < own.length; q++) { var R0 = own[q]; if (X >= R0[0] && X < R0[2] && Y2 >= R0[1] && Y2 < R0[3]) { mine = true; break; } }
-          if (mine) continue;
-          var k = att(X, Y2, rd); if (k <= 0.05) continue; rd *= k * part(X, Y2); if (rd < 0.5) continue;
-          bk[Fd.vio[i] ? 3 : Fd.al[i]].push(PT[0], PT[1], rd);
-        }
+      // (round 4) Home: this layer only carries the paper grain and the violet beat accents; the stipple itself is the
+      // film (filmLayer below), which needs no knowledge of the surface underneath
+      if (a.beat > 0.08) {
+        var Fd = field(), P = Fd.P, L = { paper: [], ink: [], violet: [], soft: [] };
+        for (var i = 0; i < Fd.rad.length; i++) { if (!Fd.vio[i] || Fd.rad[i] < 0.5) continue; var c = i % Fd.cols, r = (i / Fd.cols) | 0, X = c * P + P / 2 + Fd.jx[i], Y = r * P + P / 2 + Fd.jy[i];
+          var k = att(X, Y, Fd.rad[i]); if (k <= 0.05) continue; L[TONES[Math.min(NB - 1, Math.max(0, Math.floor(Y / h * NB)))] || 'ink'].push(X, Y, Fd.rad[i] * k * 1.15); }
+        for (var tk in L) dots(x, L[tk], FVIO[tk]);
       }
-      for (var tk in L) { dots(x, L[tk][0], FC3[tk][0]); dots(x, L[tk][1], FC3[tk][1]); dots(x, L[tk][2], FC3[tk][2]); dots(x, L[tk][3], FVIO[tk]); }
-      // a light paper grain, a little livelier with the highs; never over pictures
       var gi = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
       x.save(); x.globalAlpha = 0.11 + a.high * 0.09;
       x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gi]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
@@ -331,17 +335,113 @@
     };
     W.addEventListener('scroll', function () { if (still) api.kick(); }, { passive: true });
     // slower computers: if the page can't hold 30 fps once settled, the texture stands still
-    var lite = function () { still = true; H.classList.add('me-lite'); lastDraw = 0; lastY = -1; api.kick(); };
+    // (round 4) on Home a slow computer no longer freezes the texture (that is what made it look static on the cards):
+    // it lowers the frame rate and resolution instead; About / CV keeps Deploy 17's behaviour
+    var lite = function () { H.classList.add('me-lite'); LITE = true; if (!HOME) { still = true; lastDraw = 0; lastY = -1; } api.kick(); };
     if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) lite();
     else setTimeout(function () { if (D.hidden) return; var n = 0, t1 = now(); (function p() { n++; if (now() - t1 < 2000) requestAnimationFrame(p); else if (n / 2 < 30) lite(); })(); }, 9000);
   }
 
-  var PROT = [];
+  var PROT = [], LITE = false;
+
+  /* ---------- (round 4) the film: one fixed, transparent canvas over the whole homepage ----------
+     Like a printed film laid over the screen: the stipple is fixed to the viewport and keeps its own time while the
+     site scrolls underneath, so nothing resets or jumps between sections. It is drawn in the palette's neutral grey,
+     which reads on paper, ink and violet alike, so it needs no knowledge of the surface under it. It never takes the
+     pointer. The cursor's traces live in it too. */
+  var TR = { n: 0, max: 900, x: null, y: null, vx: null, vy: null, life: null, span: null, r: null, lx: -1, ly: -1, lt: 0 };
+  function filmLayer() {
+    if (EMB || !HOME) return;
+    var cv = D.createElement('canvas'); cv.className = 'me-film'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv);
+    var x = cv.getContext('2d'); if (!x) return;
+    var w = 0, h = 0, dpr = 1, last = -1e4, lastY = -1;
+    var GR = [], pats = null, toneT = -1e4;
+    for (var g = 0; g < 3; g++) {   // the paper grain (as before), three tiles
+      var gc = D.createElement('canvas'); gc.width = gc.height = 192; var gx = gc.getContext('2d'), im = gx.createImageData(192, 192);
+      for (var gi = 0; gi < im.data.length; gi += 4) { var gv = Math.random(), lt = gv > 0.5; im.data[gi] = im.data[gi + 1] = im.data[gi + 2] = lt ? 255 : 0; im.data[gi + 3] = Math.pow(Math.abs(gv - 0.5) * 2, 4 - g) * (lt ? 90 : 150); }
+      gx.putImageData(im, 0, 0); GR.push(gc);
+    }
+    var size = function () { dpr = LITE ? 1 : Math.min(1.5, W.devicePixelRatio || 1); w = W.innerWidth; h = W.innerHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); lastY = -1; pats = GR.map(function (c) { return x.createPattern(c, 'repeat'); }); };
+    size(); W.addEventListener('resize', size);
+    // the palette's neutral grey sits between paper and ink, so the same dot reads darker on paper, lighter on ink and as a
+    // soft grey speck on violet: no blending and no sampling of what is underneath (a blend mode cost too much per frame)
+    var G3 = ['rgba(133,133,137,.26)', 'rgba(133,133,137,.38)', 'rgba(133,133,137,.5)'];   // three strengths of the stipple
+    var GT = ['rgba(133,133,137,.34)', 'rgba(133,133,137,.52)', 'rgba(133,133,137,.7)'];    // the cursor's trace, a little stronger
+    TR.x = new Float32Array(TR.max); TR.y = new Float32Array(TR.max); TR.vx = new Float32Array(TR.max); TR.vy = new Float32Array(TR.max); TR.life = new Float32Array(TR.max); TR.span = new Float32Array(TR.max); TR.r = new Float32Array(TR.max);
+    var api = add(function (t, dt, a) {
+      var live = TR.n > 0, gap = RM ? 0 : LITE ? 50 : live ? 0 : 33;   // 30 fps for the texture, every frame while a trace is moving
+      if (RM) { if (W.scrollY === lastY && last > 0) return false; lastY = W.scrollY; }
+      else if (t - last < gap) return true;
+      var fdt = Math.min(64, t - last); last = t;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+      var Fd = field(), P = Fd.P, L = [[], [], []];
+      for (var r = 0; r < Fd.rows; r++) for (var c = 0; c < Fd.cols; c++) {
+        var i = r * Fd.cols + c, rd = Fd.rad[i]; if (rd < 0.4 || Fd.vio[i]) continue;
+        var X = c * P + P / 2 + Fd.jx[i], Y = r * P + P / 2 + Fd.jy[i];
+        var k = att(X, Y, rd); if (k <= 0.05) continue; rd *= k * part(X, Y); if (rd < 0.4) continue;
+        L[Fd.al[i]].push(PT[0], PT[1], rd);
+      }
+      dots(x, L[0], G3[0]); dots(x, L[1], G3[1]); dots(x, L[2], G3[2]);
+      if (TR.n) trace(x, fdt / 1000, a, GT);
+      // the violet accents on strong beats (they need to know the surface: violet on paper and ink, soft violet on violet)
+      if (a.beat > 0.08) {
+        if (t - toneT > 300) { toneT = t; tones(); }
+        var VA = { paper: [], ink: [], violet: [], soft: [] };
+        for (var vi = 0; vi < Fd.rad.length; vi++) { if (!Fd.vio[vi] || Fd.rad[vi] < 0.5) continue; var vc = vi % Fd.cols, vr = (vi / Fd.cols) | 0, VX = vc * P + P / 2 + Fd.jx[vi], VY = vr * P + P / 2 + Fd.jy[vi];
+          var vk = att(VX, VY, Fd.rad[vi]); if (vk <= 0.05) continue; VA[TONES[Math.min(NB - 1, Math.max(0, Math.floor(VY / h * NB)))] || 'ink'].push(VX, VY, Fd.rad[vi] * vk * 1.15); }
+        for (var tk in VA) dots(x, VA[tk], FVIO[tk]);
+      }
+      // the paper grain, as in Deploy 19; never over pictures
+      var gq = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
+      x.save(); x.globalAlpha = 0.11 + a.high * 0.09; x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gq]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
+      for (var pp = 0; pp < PROT.length; pp++) { var pb = PROT[pp].getBoundingClientRect(); if (pb.bottom > 0 && pb.top < h && pb.right > 0 && pb.left < w && pb.width) x.clearRect(pb.left, pb.top, pb.width, pb.height); }
+      return !RM;
+    });
+    TR.kick = api.kick;
+    var goLite = function () { H.classList.add('me-lite'); LITE = true; size(); api.kick(); };
+    if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) goLite();
+    else setTimeout(function () { if (D.hidden) return; var n = 0, t1 = now(); (function p() { n++; if (now() - t1 < 2000) requestAnimationFrame(p); else if (n / 2 < 30) goLite(); })(); }, 9000);
+  }
+  /* the cursor's trace: fine stipple left where the pointer passes, more diffuse the faster it moves; each grain drifts
+     outward a little, slows, and fades over one to two seconds. A fixed pool of 900 grains, oldest replaced first. */
+  function trace(x, dts, a, GT) {
+    var n = TR.n, B = [[], [], []], drag = Math.exp(-dts * 2.6), j = 0;
+    for (var i = 0; i < n; i++) {
+      TR.life[i] -= dts; if (TR.life[i] <= 0) continue;
+      TR.vx[i] *= drag; TR.vy[i] *= drag; TR.x[i] += TR.vx[i] * dts; TR.y[i] += TR.vy[i] * dts;
+      if (j !== i) { TR.x[j] = TR.x[i]; TR.y[j] = TR.y[i]; TR.vx[j] = TR.vx[i]; TR.vy[j] = TR.vy[i]; TR.life[j] = TR.life[i]; TR.span[j] = TR.span[i]; TR.r[j] = TR.r[i]; }
+      var u = TR.life[j] / TR.span[j], rr = TR.r[j] * (0.55 + 0.45 * u) * (1 + a.high * 0.25), k = att(TR.x[j], TR.y[j], rr);
+      if (k > 0.05) B[u > 0.66 ? 2 : u > 0.33 ? 1 : 0].push(TR.x[j], TR.y[j], rr * k);
+      j++;
+    }
+    TR.n = j;
+    dots(x, B[0], GT[0]); dots(x, B[1], GT[1]); dots(x, B[2], GT[2]);
+  }
+  var FOOTZ = null;
+  function spawnTrace(e) {
+    if (RM || !TR.x || e.pointerType !== 'mouse') return;
+    var X = e.clientX, Y = e.clientY, t = now();
+    if (TR.lx < 0 || t - TR.lt > 120) { TR.lx = X; TR.ly = Y; TR.lt = t; return; }
+    var dx = X - TR.lx, dy = Y - TR.ly, d = Math.sqrt(dx * dx + dy * dy), dtm = Math.max(8, t - TR.lt), sp = d / dtm;   // px per ms
+    TR.lx = X; TR.ly = Y; TR.lt = t; if (d < 1.5) return;
+    // the footer's own interaction takes precedence in its area
+    FOOTZ = FOOTZ || D.querySelector('footer .wmark'); if (FOOTZ) { var fb = FOOTZ.getBoundingClientRect(); if (Y > fb.top - 40 && Y < fb.bottom + 20) return; }
+    var cnt = Math.min(14, Math.ceil(d / 4)), spread = 1.5 + Math.min(9, sp * 5), life = 0.9 + Math.min(0.9, sp * 0.5);
+    for (var q = 0; q < cnt; q++) {
+      var i = TR.n < TR.max ? TR.n++ : Math.floor(Math.random() * TR.max), f = Math.random(), ang = Math.random() * 6.2832, rad = Math.sqrt(Math.random()) * spread;
+      TR.x[i] = X - dx * f + Math.cos(ang) * rad; TR.y[i] = Y - dy * f + Math.sin(ang) * rad;
+      TR.vx[i] = Math.cos(ang) * (6 + Math.random() * 14) + dx / dtm * 18; TR.vy[i] = Math.sin(ang) * (6 + Math.random() * 14) + dy / dtm * 18;
+      TR.span[i] = TR.life[i] = life * (0.6 + Math.random() * 0.6); TR.r[i] = 0.5 + Math.random() * 0.9;
+    }
+    if (TR.kick) TR.kick();
+  }
+  W.addEventListener('pointermove', spawnTrace, { passive: true });
+
   W.__meSys = { protect: function (els) { PROT = PROT.concat([].slice.call(els)); }, T: T, A: A, add: add, kick: kick, dots: dots, typeMask: typeMask, cur: cur, RM: RM, now: now,
-    tone: function () { return tone; }, field: field, fieldDots: fieldDots, att: att, part: part, PT: PT, own: function (fn) { OWN.push(fn); }, FCOL: FCOL, FC3: FC3, FVIO: FVIO,
+    tone: function () { return tone; }, field: field, fieldDots: fieldDots, att: att, part: part, PT: PT, own: function (fn) { OWN.push(fn); }, mask: function (fn) { MASKS.push(fn); }, FCOL: FCOL, FC3: FC3, FVIO: FVIO,
     dev: function (fn) { DEV = fn; kick(); }, _active: function () { return R.map(function (r) { return (r.el ? (r.el.className || r.el.id) : 'none') + ':' + (r.off ? 'off' : r.last); }); }, _boxes: function () { return { B: boxes().slice(), els: AVS.map(function (e) { return e.className || e.tagName; }) }; } };
   H.classList.add('me-sys');
-  var start = function () { if (D.body) ambient(); else D.addEventListener('DOMContentLoaded', ambient); };
+  var start = function () { var go = function () { ambient(); filmLayer(); }; if (D.body) go(); else D.addEventListener('DOMContentLoaded', go); };
   start();
   // development only: ?audio=dev on a preview or local build loads a level control for testing (never on the live site)
   if (/[?&]audio=dev/.test(location.search) && !/^melisaergani\.netlify\.app$/.test(location.hostname)) { var ds = D.createElement('script'); ds.src = 'me-dev.js'; (D.head || D.documentElement).appendChild(ds); }

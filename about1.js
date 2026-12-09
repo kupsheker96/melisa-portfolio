@@ -105,9 +105,8 @@
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
       var sb = st.getBoundingClientRect();
       // (Dec 9, round 2) the background is the page's living field (no uniform grid); on the paper page it turns ink
-      if (full) { x.fillStyle = TK ? TK.paper : '#F0EEE9'; x.fillRect(0, 0, Wd, Ht); S.fieldDots(x, sb.left, sb.top, Wd, Ht, 'paper'); return; }
+      if (full) { x.fillStyle = TK ? TK.paper : '#F0EEE9'; x.fillRect(0, 0, Wd, Ht); return; }
       x.fillStyle = TK ? TK.ink : '#121214'; x.fillRect(0, 0, Wd, Ht);   // its own dark ground (it no longer relies on the landing's canvas behind it)
-      S.fieldDots(x, sb.left, sb.top, Wd, Ht, 'ink');
       // one material: grid → INDUSTRIAL DESIGN → + PSYCHOLOGY → = ?
       var K = [[0.0, 0.17], [0.27, 0.15], [0.53, 0.15]], s = 0;
       for (var j = 0; j < 3; j++) s += cl((q - K[j][0]) / K[j][1]);
@@ -150,7 +149,7 @@
       if (W.__meRolesOn) { if (t - abT < 33) return true; abT = t; }   // half covered by the rising violet: its paper and texture at ~30 fps, like the ambient layer
       uRaw = target(); var tq = remap(uRaw), d = tq - q; q = S.RM ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
       draw(q, t, a);
-      return true;   // the field under it is alive (the loop only runs while the stage is on screen)
+      return q !== tq || a.on > 0.05 || !!S.cur.mv;   // (round 4) the texture is the film now: redraw only while something moves
     }, st);
     // About 1's stage draws the field itself while it is on screen
     S.own(function () { var b = st.getBoundingClientRect(); if (b.bottom <= 0 || b.top >= W.innerHeight) return null; return [b.left, Math.max(0, b.top), b.right, Math.min(W.innerHeight, b.bottom)]; });
