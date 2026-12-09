@@ -43,3 +43,31 @@ html.me-sys .ab2-ui .fin .k{background:#8050ED}
 html.me-sys .ab2-ui .fin .k .abw{color:#F0EEE9!important}
 html.me-sys .me-yrs-w.in{color:#8050ED}
 html.me-sys .pf-i i,html.me-sys .br-mq i{border-radius:50%}
+
+/* ---------- Stage 5: About / CV ---------- */
+.ab-sw{margin:0;display:grid;gap:10px}
+.ab-sw div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid rgba(240,238,233,.12)}
+.ab-sw dt{font:400 11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:#858589;text-transform:uppercase;letter-spacing:.04em}
+.ab-sw dd{margin:0;font:400 14px/1.45 'Archivo',sans-serif;color:#F0EEE9;text-align:right}
+.ab-lg dt{text-transform:none;letter-spacing:0;font:500 15px/1.3 'Archivo',sans-serif;color:#F0EEE9}
+.ab-lg dd{font:400 11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:#858589;text-transform:uppercase;letter-spacing:.04em}
+/* contact: the email first and large, the rest as quiet rows */
+.ab-ct{display:flex;flex-direction:column;gap:28px}
+.ab-mail{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px}
+.ab-mail-a{font:400 clamp(30px,4.6vw,76px)/1 'Mondwest',serif;font-synthesis:none;color:#F0EEE9;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:.08em;overflow-wrap:anywhere}
+.ab-mail-a:hover,.ab-mail-a:focus-visible{color:#BBA6F5}
+.ab-copy{font:400 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#F0EEE9;background:transparent;border:1px solid rgba(240,238,233,.5);border-radius:99px;padding:8px 14px;cursor:pointer;margin-bottom:.4em}
+.ab-copy:hover,.ab-copy:focus-visible{background:#F0EEE9;color:#121214;outline:none}
+.ab-copy.ok{background:#8050ED;border-color:#8050ED;color:#F0EEE9}
+.ab-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 32px;font:400 clamp(13px,1.2vw,16px)/1.4 'Archivo',sans-serif}
+.ab-rows span{color:#858589;font:400 11px/1.9 'JetBrains Mono',ui-monospace,monospace}
+.ab-rows a{color:#F0EEE9;text-decoration:underline;text-underline-offset:4px;word-break:break-all}
+/* the experience timeline: counter, hint and progress while it is pinned */
+.ab-hud{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:clamp(16px,3vh,32px);display:flex;align-items:center;gap:16px;font:400 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#858589;pointer-events:none;z-index:2}
+.ab-hud .ab-n{color:#F0EEE9}
+.ab-hud .ab-hint{transition:opacity .5s}
+.ab-hud.late .ab-hint{opacity:0}
+.ab-hud .ab-bar{flex:1;height:1px;background:rgba(240,238,233,.16);overflow:hidden}
+.ab-hud .ab-bar i{display:block;height:100%;background:#8050ED;transform-origin:0 50%;transform:scaleX(0)}
+.ab-tl .mhs-track:focus-visible{outline:1px solid #BBA6F5;outline-offset:6px}
+@media (max-width:760px){.ab-hud{display:none !important}.ab-mail-a{font-size:clamp(24px,7.4vw,34px)}}
