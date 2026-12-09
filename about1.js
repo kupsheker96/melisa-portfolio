@@ -64,7 +64,7 @@
       var mw = splitWords(main, html), sw = splitWords(sub, esc(SUB));
       var WS = [], seg = 0, segs = [[], [], [], sw]; mw.forEach(function (w) { segs[seg].push(w); if (/,$/.test(w.textContent) && seg < 2) seg++; });
       var WIN = [[0.6, 0.71], [0.71, 0.8], [0.8, 0.89], [0.88, 0.96]];
-      segs.forEach(function (g, si) { g.forEach(function (w, j) { var a = WIN[si][0], b = WIN[si][1], n = Math.max(1, g.length); WS.push({ el: w, t0: a + (b - a) * 0.72 * j / n, d: (b - a) * 0.34, f: -1 }); }); });
+      segs.forEach(function (g, si) { g.forEach(function (w, j) { var a = WIN[si][0], b = WIN[si][1], n = Math.max(1, g.length); WS.push({ el: w, t0: a + (b - a) * 0.72 * j / n, d: (b - a) * 0.34, f: -1, v: !!w.closest('.k3') }); }); });
       var fr = ui.querySelector('.fig').getBoundingClientRect(), sr = st.getBoundingClientRect();
       var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
       if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
@@ -84,30 +84,36 @@
     // the scene's scroll, remapped: dots 0 to .42, the paper sheet .42 to .52, reading .52 to .8, then a hold for the violet
     function remap(u) { return u < 0.42 ? u / 0.42 * 0.5 : u < 0.52 ? 0.5 + (u - 0.42) : u < 0.8 ? 0.6 + (u - 0.52) / 0.28 * 0.36 : 0.96 + cl((u - 0.8) / 0.04) * 0.04; }
     var PAPER = TK ? TK.rgb.paper : [240, 238, 233], INK = TK ? TK.rgb.ink : [18, 18, 20], VIO = TK ? TK.rgb.violet : [128, 80, 237], PALE = [206, 204, 198];
+    var uRaw = 0;
     function draw(qq, t, a) {
       var P = R.P, N = R.N, SH = R.SH, q = cl(qq / 0.5) * 0.8;
       var g = cl((qq - 0.5) / 0.1), full = g >= 1;
       setOn(R.hd, qq > 0.005 && !full); setOn(R.ct, qq > 0.005 && !full); setOn(R.pg, qq > 0.585); setOn(R.main, qq > 0.585); setOn(R.sub, qq > 0.86);
+      // (Dec 9, round 2) the statement leaves (lifts and fades) before the violet roles screen begins to rise, so the
+      // violet never passes over words that are still meant to be read
+      var ex = cl((uRaw - 0.845) / 0.03), exK = ex.toFixed(3);
+      if (exK !== R.exK) { R.exK = exK; R.pg.style.opacity = (1 - ex).toFixed(3); R.pg.style.transform = ex > 0 ? 'translateY(' + (-ex * 28).toFixed(1) + 'px)' : ''; }
       R.WS.forEach(function (w) {
         var f = sm(cl((qq - w.t0) / w.d)); f = Math.round(f * 40) / 40; if (f === w.f) return; w.f = f;
-        w.el.style.color = f < 0.5 ? mix(PALE, VIO, f * 2) : mix(VIO, INK, (f - 0.5) * 2);   // pale, through violet, to ink
+        w.el.style.setProperty('color', w.v ? mix(PALE, VIO, f) : f < 0.5 ? mix(PALE, VIO, f * 2) : mix(VIO, INK, (f - 0.5) * 2), 'important'); return;
+        w.el.style.color = w.v ? mix(PALE, VIO, f) : f < 0.5 ? mix(PALE, VIO, f * 2) : mix(VIO, INK, (f - 0.5) * 2);   // pale, through violet, to ink (the last phrase stays violet)
       });
       var stg0 = q < 0.4 ? 0 : q < 0.66 ? 1 : 2;
       if (stg0 !== R.ph) { R.ph = stg0; R.ct.textContent = '0' + (stg0 + 1) + ' / 03'; }
       var hk = qq < 0.715 ? -1 : qq < 0.805 ? 0 : qq < 0.895 ? 1 : 2;
       R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === hk); e.classList.toggle('v', i === 2); }); });
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (full) { x.fillStyle = TK ? TK.paper : '#F0EEE9'; x.fillRect(0, 0, Wd, Ht); return; }
-      x.clearRect(0, 0, Wd, Ht);
-      // the quiet grid
-      var grid = [], gr = P * 0.07; for (var yy = P / 2; yy < Ht; yy += P) for (var xx = P / 2; xx < Wd; xx += P) grid.push(xx, yy, gr);
-      S.dots(x, grid, 'rgba(240,238,233,.16)');
+      var sb = st.getBoundingClientRect();
+      // (Dec 9, round 2) the background is the page's living field (no uniform grid); on the paper page it turns ink
+      if (full) { x.fillStyle = TK ? TK.paper : '#F0EEE9'; x.fillRect(0, 0, Wd, Ht); S.fieldDots(x, sb.left, sb.top, Wd, Ht, 'paper'); return; }
+      x.fillStyle = TK ? TK.ink : '#121214'; x.fillRect(0, 0, Wd, Ht);   // its own dark ground (it no longer relies on the landing's canvas behind it)
+      S.fieldDots(x, sb.left, sb.top, Wd, Ht, 'ink');
       // one material: grid → INDUSTRIAL DESIGN → + PSYCHOLOGY → = ?
       var K = [[0.0, 0.17], [0.27, 0.15], [0.53, 0.15]], s = 0;
       for (var j = 0; j < 3; j++) s += cl((q - K[j][0]) / K[j][1]);
       var st0 = Math.min(2, Math.floor(s)), f = s - st0; if (s >= 3) { st0 = 2; f = 1; }
       var A = SH[st0], B = SH[st0 + 1], ink = [], vio = [], rMax = P * (TK ? TK.dotMax : 0.92) / 2 * (1 + a.bass * 0.08);
-      var cur = S.cur, act = cur.act, R0 = TK ? TK.reach() : 100, R2 = R0 * R0, sb = st.getBoundingClientRect(), mx = cur.sx - sb.left, my = cur.sy - sb.top;
+      var cur = S.cur, act = cur.act, R0 = TK ? TK.reach() : 100, R2 = R0 * R0, mx = cur.sx - sb.left, my = cur.sy - sb.top;
       for (var k = 0; k < N; k++) {
         var u = sm(cl((f - R.dl[k]) / 0.7)), ax = A[k * 3], ay = A[k * 3 + 1], dx = B[k * 3] - ax, dy = B[k * 3 + 1] - ay, bow = Math.sin(u * Math.PI) * R.ar[k] * 0.2;
         var px = ax + dx * u - dy * bow, py = ay + dy * u + dx * bow, cov = A[k * 3 + 2] + (B[k * 3 + 2] - A[k * 3 + 2]) * u;
@@ -116,15 +122,16 @@
         ((st0 === 2 && u > 0.5) || (st0 === 2 && f >= 1) ? vio : ink).push(px, py, rad);
       }
       S.dots(x, ink, TK ? TK.paper : '#F0EEE9'); S.dots(x, vio, TK ? TK.violet : '#8050ED');
-      // the paper sheet: round dots growing up from the bottom, a violet front leading
+      // the paper sheet: a halftone swell of paper dots on the shared grid, rising from the bottom along an organic front
+      // (noise, not per-cell randomness: no checkerboard), each dot growing smoothly until they close into paper
       if (g > 0) {
-        var PW = R.PW, cr = [], vf = [], gc = Math.ceil(Wd / PW) + 1, gr2 = Math.ceil(Ht / PW) + 1;
+        var cr = [], gc = Math.ceil(Wd / P) + 1, gr2 = Math.ceil(Ht / P) + 1, ph = a.phase;
         for (var r2 = 0; r2 < gr2; r2++) for (var c2 = 0; c2 < gc; c2++) {
-          var yn = 1 - (r2 * PW + PW / 2) / Ht, tt = cl((g * 1.55 - yn * 1.1 - hash(c2, r2) * 0.3) / 0.22);
-          if (tt <= 0) continue; var z = PW * 0.78 * eo(tt);
-          (tt < 0.5 ? vf : cr).push(c2 * PW + PW / 2, r2 * PW + PW / 2, z);
+          var yn = 1 - (r2 * P + P / 2) / Ht, nz = TK.fbm(c2 * 0.06 + ph * 0.2, r2 * 0.06) - 0.5, tt = cl((g * 1.7 - yn * 1.15 - nz * 0.45) / 0.34);
+          if (tt <= 0) continue;
+          cr.push(c2 * P + P / 2, r2 * P + P / 2, P * 0.75 * sm(tt));
         }
-        S.dots(x, vf, TK ? TK.violet : '#8050ED'); S.dots(x, cr, TK ? TK.paper : '#F0EEE9');
+        S.dots(x, cr, TK ? TK.paper : '#F0EEE9');
       }
     }
     var q = 0, qT = 0, lastW = 0;
@@ -139,12 +146,15 @@
     // on the single loop: eased toward the scroll, redrawn while it moves, the music plays or the cursor is near
     S.add(function (t, dt, a) {
       if (!R) return false;
-      var tq = remap(target()), d = tq - q; q = S.RM ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
+      if (W.__meRolesFull) return false;   // fully under the violet roles screen: nothing of it shows
+      uRaw = target(); var tq = remap(uRaw), d = tq - q; q = S.RM ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
       draw(q, t, a);
-      return q !== tq || a.on > 0.05 || S.cur.act > 0.01;
+      return true;   // the field under it is alive (the loop only runs while the stage is on screen)
     }, st);
+    // About 1's stage draws the field itself while it is on screen
+    S.own(function () { var b = st.getBoundingClientRect(); if (b.bottom <= 0 || b.top >= W.innerHeight) return null; return [b.left, Math.max(0, b.top), b.right, Math.min(W.innerHeight, b.bottom)]; });
     var rt, lw = W.innerWidth; W.addEventListener('resize', function () { if (W.innerWidth === lw && small) return; lw = W.innerWidth; clearTimeout(rt); rt = setTimeout(layout, 160); });
-    var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo')]) : Promise.resolve();
+    var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo'), D.fonts.load('400 40px Mondwest')]) : Promise.resolve();
     fl.then(layout, layout);
   }
   var tries = 0;

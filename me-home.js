@@ -10,6 +10,7 @@
   var W = window, D = document, H = D.documentElement, S = W.__meSys;
   if (!S) return;
   var T = S.T, cl = T.cl, sm = T.sm, hash = T.hash, fbm = T.fbm;
+  H.classList.add('me-home');
 
   S.hero = function (hb) {
     var host = hb.closest('.mainc') || D.body, top = D.getElementById('top') || hb;
@@ -59,7 +60,7 @@
       lastDraw = t;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = T.paper; x.fillRect(0, 0, Wd, Ht);
       var ph = a.phase, sh = Math.round(-hr.top * 0.4 / P), mx = S.cur.sx, my = S.cur.sy, act = S.cur.act, R0 = T.reach(), R2 = R0 * R0;
-      var ink = [], vio = [], grid = [], rMax = P * T.dotMax / 2, fill = P * 0.74;
+      var ink = [], vio = [], amb = [], avio = [], rMax = P * T.dotMax / 2, fill = P * 0.74, Fd = S.field(), Fc = Fd.cols, Fn = Fd.rad.length;
       var waveY = function (xx) { return Ht * 0.64 + Math.sin(xx * 0.0036 + ph * 1.3) * Ht * (0.06 + a.bass * 0.07) + Math.sin(xx * 0.011 - ph * 0.8) * Ht * 0.02; };
       var bandW = Ht * (0.075 + a.mid * 0.05);
       for (var c = 0; c < cols; c++) {
@@ -84,21 +85,137 @@
           py += Math.sin(X * 0.012 + ph * 2.2) * P * 0.5 * a.bass * band;  // the bass lifts the band
           var fr = f * rMax * 1.05;
           if (e > 0) fr = Math.max(fr, fill * sm(cl(e * 1.5 - (1 - Y / Ht) * 0.5)));   // the dark rises from the bottom
-          if (fr < P * 0.08) { grid.push(px, py, P * T.dotMin * 0.5); continue; }
+          if (fr < P * 0.08) {   // (Dec 9, round 2) no uniform grid: the page's living field, stepping back from the letters
+            var fi = r * Fc + c; if (fi >= Fn) continue;
+            var g2 = Fd.rad[fi] * (1 - Math.min(1, halo * 1.6)) * (1 - near * 0.5); if (g2 >= 0.5) (Fd.vio[fi] ? avio : amb).push(px, py, g2);
+            continue;
+          }
           ((a.beat > 0.15 && band > 0.3 && hash(c, r + Math.floor(t / 500)) < 0.1 * a.beat) ? vio : ink).push(px, py, fr);
         }
       }
-      S.dots(x, grid, 'rgba(18,18,20,.22)'); S.dots(x, ink, T.ink); S.dots(x, vio, T.violet);
+      S.dots(x, amb, S.FCOL.paper); S.dots(x, avio, S.FVIO.paper); S.dots(x, ink, T.ink); S.dots(x, vio, T.violet);
       if (e > 0.985) { x.fillStyle = T.ink; x.fillRect(0, 0, Wd, Ht); }
       return true;
     };
     // the canvas sits above the footer's opening: hidden once the next section has gone by, whatever the loop is doing
     var hide = function () { var g = stw ? stw.getBoundingClientRect().bottom < 0 : top.getBoundingClientRect().bottom < 0; cv.style.visibility = g ? 'hidden' : ''; };
     W.addEventListener('scroll', hide, { passive: true });
+    var ab1st = D.querySelector('[data-inkroot] .ab1-st') || D.querySelector('.ab1-st');
+    // the landing draws the page's field itself, from the top of the screen down to where About 1's stage begins
+    S.own(function () { if (cv.style.visibility === 'hidden' || top.getBoundingClientRect().bottom < -40) return null; var b = ab1st ? ab1st.getBoundingClientRect().top : Ht; return [0, 0, W.innerWidth, Math.max(0, Math.min(W.innerHeight, b))]; });
     var go = function () { build(); hide(); S.add(draw, top, { always: false }); };
     try { D.fonts.load('800 80px Archivo').then(go, go); } catch (err) { go(); }
     var rt; W.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
   };
+
+
+  /* (Dec 9, round 2) the footer's name on the landing's own type renderer: the same shared grid and pitch, the same
+     typographic halftone rule (full dots inside the letters, tapering where the outline crosses a cell), the same
+     cursor press and the same brief shiver on strong beats, at half strength: a quieter echo of the landing. The
+     living field around it comes from the page's ambient layer, which steps back from the name the way the landing's
+     field steps back from MELISA / ERGANI. The name prints in from left to right when the footer arrives; the contact
+     links still reshape it (EMAIL, LINKEDIN, BEHANCE, BACK TO TOP), dot by dot in the same sweep. */
+  S.footName = function (wm, items, ft) {
+    var cv = D.createElement('canvas'); cv.className = 'pf-cv me-fn'; cv.setAttribute('aria-hidden', 'true'); wm.appendChild(cv);
+    var x = cv.getContext('2d'); if (!x) return;
+    var dpr = 1, Wd = 0, Ht = 0, pt = 0, P = 10, cache = {}, cur = null, old = null, sw = 1, sw0 = 0, prin = S.RM ? 1 : 0, prT0 = 0, active = null, idle = { w: 'MELISA ERGANI' };
+    var words = [].slice.call(wm.querySelectorAll('.wmw')), MC = null;
+    var mask = function (sp) {
+      var key = sp.w + (sp.arrow || ''); if (cache[key]) return cache[key];
+      var tm = S.typeMask(Wd, Ht, P, function (o, font) {
+        if (sp.w === 'MELISA ERGANI' && words.length === 2) {   // where the DOM sets the two words (one line on wide screens, two on phones)
+          words.forEach(function (wd) {
+            var bx = wd.offsetLeft, by = wd.offsetTop - pt, bw = wd.offsetWidth, bh = Math.min(wd.offsetHeight, Ht - by), txt = wd.textContent.trim();
+            var fs = bh / 0.72; font(fs); var w = o.measureText(txt).width; if (w > bw * 1.02) { fs *= bw / w; font(fs); w = o.measureText(txt).width; }
+            o.fillText(txt, bx + (bw - w) / 2, by + fs * 0.72);
+          });
+          return;
+        }
+        var fs = Ht / 0.72; font(fs); var aw = sp.arrow ? fs * 0.5 : 0, gap = sp.arrow ? fs * 0.18 : 0, w = o.measureText(sp.w).width, room = Wd * 0.98;
+        if (w + gap + aw > room) { fs *= room / (w + gap + aw); font(fs); w = o.measureText(sp.w).width; aw = sp.arrow ? fs * 0.5 : 0; gap = sp.arrow ? fs * 0.18 : 0; }
+        var cap = fs * 0.72, base = (Ht + cap) / 2; o.fillText(sp.w, 0, base);
+        if (sp.arrow) {   // an up arrow, drawn like the band's
+          var ax = w + gap, ay = base - cap, lw = fs * 0.1, mx = ax + aw / 2; o.strokeStyle = '#fff'; o.lineWidth = lw; o.lineCap = 'square'; o.beginPath();
+          o.moveTo(mx, ay + cap - lw); o.lineTo(mx, ay + lw); o.moveTo(ax + lw, ay + aw * 0.5); o.lineTo(mx, ay + lw); o.lineTo(ax + aw - lw, ay + aw * 0.5); o.stroke();
+        }
+      });
+      tm.M.cols = tm.cols; tm.M.rows = tm.rows; cache[key] = tm.M; return tm.M;
+    };
+    var build = function () {
+      dpr = Math.min(1.5, W.devicePixelRatio || 1); pt = parseFloat(getComputedStyle(wm).paddingTop) || 0; Wd = wm.clientWidth; Ht = wm.clientHeight - pt;
+      if (!Wd || Ht < 8) return false;
+      cv.style.top = pt + 'px'; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr); cv.style.width = Wd + 'px'; cv.style.height = Ht + 'px';
+      P = T.pitch(); cache = {}; cur = mask(active || idle); old = null; sw = 1; return true;
+    };
+    var shape = function (sp) { if (!cur) return; old = cur; cur = mask(sp); sw0 = S.now(); sw = S.RM ? 1 : 0; S.kick(); };
+    var cov = function (M, c, r) { return !M || c < 0 || r < 0 || c >= M.cols || r >= M.rows ? 0 : M[r * M.cols + c]; };
+    var draw = function (t, dt, a) {
+      if (!cur) return false;
+      var b = cv.getBoundingClientRect(), vh = W.innerHeight, mc = MC || (MC = D.querySelector('.mainc')), shown = mc ? mc.getBoundingClientRect().bottom : 0;
+      if (shown > b.bottom) return false;                      // still covered by the page (the footer waits underneath it)
+      if (!prin && shown < b.top + b.height * 0.6) prT0 = prT0 || S.now();
+      if (prT0 && prin < 1) prin = cl((S.now() - prT0) / 1300);
+      if (sw < 1) sw = cl((S.now() - sw0) / 520);
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, Wd, Ht);
+      var cols = cur.cols, rows = cur.rows, rMax = P * T.dotMax / 2 * (1 + a.bass * 0.04), ink = [], vio = [], R0 = T.reach(), R2 = R0 * R0, act = S.cur.act, mx = S.cur.sx - b.left, my = S.cur.sy - b.top;
+      for (var c = 0; c < cols; c++) {
+        var cx0 = c / cols, prc = prin >= 1 ? 1 : sm(cl(prin * 1.6 - cx0 * 0.6)), swc = sw >= 1 ? 1 : sm(cl(sw * 1.6 - cx0 * 0.6));
+        for (var r = 0; r < rows; r++) {
+          var m = cov(cur, c, r); if (swc < 1) m = cov(old, c, r) * (1 - swc) + m * swc;
+          if (m <= 0.04) continue;
+          var X = c * P + P / 2, Y = r * P + P / 2, near = 0;
+          if (act > 0.01) { var dx = X - mx, dy = Y - my, d2 = dx * dx + dy * dy; if (d2 < R2) near = (1 - Math.sqrt(d2) / R0) * act; }
+          var rad = rMax * Math.min(1, m * 1.25) * prc * (1 + near * 0.12); if (rad < 0.4) continue;
+          if (a.beat > 0.2 && (r & 1)) X += (hash(c, r) - 0.5) * P * 0.25 * a.beat;   // half the landing's shiver
+          ink.push(X, Y, rad);
+        }
+      }
+      S.dots(x, ink, T.ink);
+      return prin < 1 || sw < 1 || a.on > 0.05 || act > 0.01;
+    };
+    var leaveT = 0;
+    items.forEach(function (it) {
+      var sp = { w: it.getAttribute('data-w'), arrow: it.getAttribute('data-arrow') === 'up' };
+      var on = function () { clearTimeout(leaveT); if (active === sp) return; active = sp; shape(sp); };
+      var off = function () { leaveT = setTimeout(function () { active = null; shape(idle); }, 180); };
+      it.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') on(); });
+      it.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') off(); });
+      it.addEventListener('focus', on); it.addEventListener('blur', off);
+    });
+    var go = function () { build(); S.add(draw, wm); };
+    try { Promise.all([D.fonts.load('800 80px Archivo')]).then(go, go); } catch (e) { go(); }
+    var rt; W.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { build(); S.kick(); }, 150); });
+  };
+
+
+  /* (Dec 9, round 2) CONCEPT, behind ?cards=feature until approved: an editorial featured preview. In each discipline
+     one preview is always featured (the first project to begin with): it opens wide while the others narrow into a
+     strip, so selecting a project name uncovers more of its picture sideways (a mask, the image itself untouched),
+     the picture settles from a slight zoom, and its number and name appear on it. The chosen name steps in behind a
+     round dot and its arrow turns to point at the picture. The last chosen stays featured (no flicker between rows),
+     and nothing is dimmed. */
+  var cfInit = function () {
+    if (!/[?&]cards=feature/.test(location.search)) return true;
+    var cards = [].slice.call(D.querySelectorAll('.cc-card')).filter(function (c) { return !c.closest('x-dc'); }); if (!cards.length) return false;
+    H.classList.add('me-cf');
+    cards.forEach(function (card) {
+      var as = [].slice.call(card.querySelectorAll('.cc-ls a')), ts = [].slice.call(card.querySelectorAll('.cc-vis .cc-t:not(.sl)'));
+      if (as.length < 2 || as.length !== ts.length) return;
+      card.classList.add('cf');
+      ts.forEach(function (t, i) { var b = as[i].querySelector('b'), cap = D.createElement('span'); cap.className = 'cf-cap'; cap.setAttribute('aria-hidden', 'true'); cap.textContent = (as[i].querySelector('span').textContent || '').trim() + '  ' + (b ? (b.getAttribute('aria-label') || b.textContent) : ''); t.appendChild(cap); });
+      var n = ts.length, big = n >= 5 ? 44 : n >= 3 ? 50 : 60, rest = (86 - big) / (n - 1), cur = -1;
+      var set = function (i) {
+        if (i === cur) return; var dir = cur < 0 ? 0 : i > cur ? 1 : -1; cur = i;
+        ts.forEach(function (t, k) { t.style.setProperty('--tw', (k === i ? big : rest).toFixed(2) + '%'); t.classList.toggle('ft', k === i); if (k === i) { t.style.setProperty('--cd', dir); t.classList.remove('cfz'); void t.offsetWidth; t.classList.add('cfz'); } });
+        as.forEach(function (a, k) { a.classList.toggle('cf-on', k === i); });
+      };
+      as.forEach(function (a, i) { a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') set(i); }); a.addEventListener('focus', function () { set(i); }); });
+      ts.forEach(function (t, i) { t.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') set(i); }); });
+      set(0);
+    });
+    return true;
+  };
+  var cfT = 0; (function wait() { if (!cfInit() && cfT++ < 200) setTimeout(wait, 50); })();
 
   /* Stage 3, the cards' images: no more pixel dissolve. Each preview opens with an editorial mask (it is uncovered from
      the bottom edge up, its image settling from a slight zoom), in reading order, once its card is on screen; while

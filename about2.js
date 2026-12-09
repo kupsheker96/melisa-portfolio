@@ -68,24 +68,25 @@
       var dl = new Float32Array(N), ar = new Float32Array(N);
       for (var k3 = 0; k3 < N; k3++) { dl[k3] = hash(k3, 5) * 0.32; ar[k3] = (hash(k3, 9) - 0.5) * 2; }
       return { P: P, N: N, SH: [G, pick(A), L, pick(Cc), G], dl: dl, ar: ar, cps: cps, fin: fin, k: fin.querySelector('.k'), hd: ui.querySelector('.hd'),
-        WS: fw.map(function (w, j) { return { el: w, t0: 0.8 + 0.15 * j / fw.length, f: -1 }; }) };
+        WS: fw.map(function (w, j) { return { el: w, t0: 0.77 + 0.07 * j / fw.length, f: -1 }; }) };
     }
-    var INK = TK ? TK.rgb.ink : [18, 18, 20], PAPER = TK ? TK.rgb.paper : [240, 238, 233], VIO = TK ? TK.rgb.violet : [128, 80, 237], DIM = [86, 86, 92];
+    var INK = TK ? TK.rgb.ink : [18, 18, 20], PAPER = TK ? TK.rgb.paper : [240, 238, 233], VIO = TK ? TK.rgb.violet : [128, 80, 237], DIM = [104, 104, 112];
     function draw(q, t, a) {
       var P = R.P, N = R.N, SH = R.SH, K = [[0.02, 0.15], [0.26, 0.38], [0.48, 0.6], [0.7, 0.8]], s = 0;
       for (var j = 0; j < 4; j++) s += cl((q - K[j][0]) / (K[j][1] - K[j][0]));
       var stg = Math.min(3, Math.floor(s)), f = s - stg; if (s >= 4) { stg = 3; f = 1; }
       setOn(R.hd, q > 0.005);
-      R.cps.forEach(function (c, i) { setOn(c, Math.abs(s - (i + 1)) < 0.32 && s < 3.6); });
-      var finOn = q > 0.79; setOn(R.fin, finOn);
-      R.WS.forEach(function (w) { var u = sm(cl((q - w.t0) / 0.05)); u = Math.round(u * 30) / 30; if (u === w.f) return; w.f = u; w.el.style.color = u < 0.5 ? mix(DIM, VIO, u * 2) : mix(VIO, PAPER, (u - 0.5) * 2); });
-      if (R.k) R.k.classList.toggle('off', q < 0.95);
+      R.cps.forEach(function (c, i) { setOn(c, Math.abs(s - (i + 1)) < 0.32 && s < 3.5); });
+      // (Dec 9, round 2) the paragraph comes in sooner and reaches full contrast quickly, then holds for reading
+      var finOn = q > 0.765; setOn(R.fin, finOn);
+      R.WS.forEach(function (w) { var u = sm(cl((q - w.t0) / 0.03)); u = Math.round(u * 30) / 30; if (u === w.f) return; w.f = u; w.el.style.color = u < 0.5 ? mix(DIM, VIO, u * 2) : mix(VIO, PAPER, (u - 0.5) * 2); });
+      if (R.k) R.k.classList.toggle('off', q < 0.86);
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, Wd, Ht);
-      var grid = [], gr = P * 0.07, o = (Wd / 2) % P; for (var yy = P / 2; yy < Ht; yy += P) for (var xx = o; xx < Wd; xx += P) grid.push(xx, yy, gr);
-      S.dots(x, grid, 'rgba(240,238,233,.12)');
+      var sb = st.getBoundingClientRect();
+      S.fieldDots(x, sb.left, sb.top, Wd, Ht, 'ink');   // the page's living field instead of a uniform grid
       // the paragraph stays clear: while it reads, dots over it fade back
       var fb = null; if (finOn) { var r0 = R.fin.getBoundingClientRect(), sb0 = st.getBoundingClientRect(); fb = [r0.left - sb0.left - P * 3, r0.top - sb0.top - P * 3, r0.right - sb0.left + P * 3, r0.bottom - sb0.top + P * 3]; }
-      var cur = S.cur, act = cur.act, R0 = TK ? TK.reach() : 100, R2 = R0 * R0, sb = st.getBoundingClientRect(), mx = cur.sx - sb.left, my = cur.sy - sb.top;
+      var cur = S.cur, act = cur.act, R0 = TK ? TK.reach() : 100, R2 = R0 * R0, mx = cur.sx - sb.left, my = cur.sy - sb.top;
       var A = SH[stg], B = SH[stg + 1], hi = [], lo = [], rBig = P * (TK ? TK.dotMax : 0.92) / 2 * (1 + a.bass * 0.06), rTiny = P * 0.11, rA = stg === 0 ? rTiny : rBig, rB = stg === 3 ? rTiny : rBig;
       for (var k = 0; k < N; k++) {
         var u = sm(cl((f - R.dl[k]) / 0.68)), ax = A[k * 2], ay = A[k * 2 + 1], dx = B[k * 2] - ax, dy = B[k * 2 + 1] - ay, bow = Math.sin(u * Math.PI) * R.ar[k] * 0.22;
@@ -114,10 +115,11 @@
       if (!R) return false;
       var tq = target(), d = tq - q; q = S.RM || q < 0 ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
       draw(q, t, a);
-      return q !== tq || a.on > 0.05 || S.cur.act > 0.01;
+      return true;
     }, st);
+    S.own(function () { var b = st.getBoundingClientRect(); if (b.bottom <= 0 || b.top >= W.innerHeight) return null; return [b.left, Math.max(0, b.top), b.right, Math.min(W.innerHeight, b.bottom)]; });
     var rt, lw = W.innerWidth; W.addEventListener('resize', function () { if (W.innerWidth === lw && small) return; lw = W.innerWidth; clearTimeout(rt); rt = setTimeout(layout, 160); });
-    var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo'), D.fonts.load('600 40px Archivo')]) : Promise.resolve();
+    var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo'), D.fonts.load('600 40px Archivo'), D.fonts.load('400 40px Mondwest')]) : Promise.resolve();
     fl.then(layout, layout);
   }
   var tries = 0;

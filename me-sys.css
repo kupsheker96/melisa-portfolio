@@ -32,15 +32,17 @@ html.me-sys .me-dust{display:none !important}
 html.me-sys .ab1-ui .hd,html.me-sys .ab1-ui .ct,html.me-sys .ab2-ui .hd{color:#858589}
 html.me-sys .ab1-ui .pg{color:#121214}
 html.me-sys .ab1-ui .hd2{color:#858589}
-html.me-sys .ab1-ui .k.hl{background:#121214}
-html.me-sys .ab1-ui .k.hl .abw{color:#F0EEE9!important}
-html.me-sys .ab1-ui .k.hl.v{background:#8050ED}
-html.me-sys .ab1-ui .k.hl.v .abw{color:#F0EEE9!important}
+/* (round 2) no highlight blocks behind words: emphasis is typographic. The last phrase is set in Mondwest (the site's
+   accent face) and settles violet; the others read through the colour progression alone */
+html.me-sys .ab1-ui .k.hl,html.me-sys .ab1-ui .k.hl.v{background:none!important}
+html.me-sys .ab1-ui .k3{font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:1.06em}
+html.me-sys .ab1-ui .pg{transition:none}
 html.me-sys .ab2-ui .cp{color:#F0EEE9}
 /* About 2's paragraph: a touch larger and heavier, so it reads over the dots */
 html.me-sys .ab2-ui .fin{font-weight:460;font-size:clamp(23px,2.6vw,44px);line-height:1.22;max-width:28ch}
-html.me-sys .ab2-ui .fin .k{background:#8050ED}
-html.me-sys .ab2-ui .fin .k .abw{color:#F0EEE9!important}
+/* (round 2) "first draft": no violet block (it read as a text selection); Mondwest in soft violet once the line is read */
+html.me-sys .ab2-ui .fin .k,html.me-sys .ab2-ui .fin .k.off{background:none!important;padding:0;margin:0;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:1.08em}
+html.me-sys .ab2-ui .fin .k:not(.off) .abw{color:#BBA6F5!important;transition:color .6s}
 html.me-sys .me-yrs-w.in{color:#8050ED}
 html.me-sys .pf-i i,html.me-sys .br-mq i{border-radius:50%}
 
@@ -74,3 +76,26 @@ html.me-sys .pf-i i,html.me-sys .br-mq i{border-radius:50%}
 /* reduced motion: captions don't slide, so only the current one is shown */
 @media (prefers-reduced-motion:reduce){html.me-sys .ab2-ui .cp:not(.on){visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.ab2{--lead:0}}
+
+/* ---------- round 2 (Dec 9): corrective refinement ---------- */
+/* the landing: no metadata row under the name, no spacing kept for it */
+html.me-sys .me-hero{padding-bottom:0!important}
+/* small markers on Home are round dots, like everything else (nav, discipline headings, project names) */
+html.me-home nav[aria-label="Main"] a.me-scr .nt::before,html.me-home nav[aria-label="Main"] a.me-scr:not(.nb)::before,html.me-home .cc-h.me-scr-h::before,html.me-home .cc-ls b.me-scr-p::before{border-radius:50%}
+
+/* CONCEPT (?cards=feature): the featured preview. Wide screens only; phones keep the current row. */
+@media (min-width:900px){
+html.me-cf .cc-card.cf .cc-vis .cc-t{flex:0 0 var(--tw,12%);aspect-ratio:auto;height:min(78%,54vh);margin-bottom:0!important;opacity:1!important;transform:none!important;transition:flex-basis .85s var(--ease-me),clip-path 1.05s var(--ease-me) var(--rvd,0s)}
+html.me-cf .cc-card.cf .cc-vis{justify-content:flex-end}
+html.me-cf .cc-card.cf .cc-t img{transition:transform 1.2s var(--ease-me)}
+html.me-cf .cc-card.cf .cc-t.cfz img{animation:cfz 1.1s var(--ease-me)}
+@keyframes cfz{from{transform:translate3d(calc(var(--cd,0) * 2%),var(--py,0%),0) scale(1.12)}to{transform:translate3d(0,var(--py,0%),0) scale(1.06)}}
+html.me-cf .cf-cap{position:absolute;left:12px;bottom:12px;right:12px;font:400 11px/1.2 'JetBrains Mono',ui-monospace,monospace;color:#F0EEE9;background:#121214;padding:7px 9px;width:max-content;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease-me);pointer-events:none}
+html.me-cf .cc-t.ft .cf-cap{opacity:1;transform:none;transition-delay:.25s}
+html.me-cf .cc-card.cf .cc-ls a.cf-on{padding-left:14px}
+html.me-cf .cc-card.cf .cc-ls a.cf-on b.me-scr-p{transform:translateX(.3em)}
+html.me-cf .cc-card.cf .cc-ls a.cf-on b.me-scr-p::before{transform:translateX(-.3em) scale(1)}
+html.me-cf .cc-card.cf .cc-ls a > span[aria-hidden]:last-child{display:inline-block;transition:transform .45s var(--ease-me)}
+html.me-cf .cc-card.cf .cc-ls a.cf-on > span[aria-hidden]:last-child{transform:rotate(45deg)}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){html.me-cf .cc-card.cf .cc-vis .cc-t{transition:none}html.me-cf .cc-card.cf .cc-t.cfz img{animation:none}}

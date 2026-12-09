@@ -15,6 +15,7 @@
   var W = window, D = document, H = D.documentElement;
   if (W.__meSys) return;
   var RM = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var HOME = W.__mePage === 'home';
   var EMB = (function () { try { return W.self !== W.top && !W.parent.__meShell; } catch (e) { return true; } })();
   var now = function () { return W.performance ? performance.now() : Date.now(); };
   var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
@@ -39,34 +40,36 @@
   /* ---------- audio: smoothed bands, energy, beat ---------- */
   var A = { bass: 0, mid: 0, high: 0, energy: 0, beat: 0, on: 0, phase: 0 };
   var raw = function () { try { return W.__meLevels ? W.__meLevels() : (W.parent !== W && W.parent.__meLevels ? W.parent.__meLevels() : null); } catch (e) { return null; } };
-  var slowB = 0, lastBeat = -1e4;
+  var slowB = 0, lastBeat = -1e4, beatN = 0;
+  var DEV = null;   // a development-only override of the levels (me-dev.js, preview builds only)
   var follow = function (cur, target, dt, atk, rel) { var tau = target > cur ? atk : rel; return cur + (target - cur) * (1 - Math.exp(-dt / tau)); };
   function listen(t, dt) {
-    var L = raw() || { b: 0, m: 0, h: 0, on: 0 }, on = L.on || 0;
+    if (RM) { A.on = A.bass = A.mid = A.high = A.energy = A.beat = 0; return; }   // reduced motion: the calm state, still
+    var L = (DEV && DEV(t)) || raw() || { b: 0, m: 0, h: 0, on: 0 }, on = L.on || 0;
     A.on = follow(A.on, on, dt, 300, 900);
     A.bass = follow(A.bass, (L.b || 0) * on, dt, 70, 420);      // broad: quick to rise, slow to settle
     A.mid = follow(A.mid, (L.m || 0) * on, dt, 90, 380);
     A.high = follow(A.high, (L.h || 0) * on, dt, 40, 200);      // fine grain: lively
     A.energy = A.bass * 0.5 + A.mid * 0.3 + A.high * 0.2;
     slowB = follow(slowB, A.bass, dt, 900, 900);
-    if (on > 0.5 && A.bass > 0.5 && A.bass > slowB * 1.28 && t - lastBeat > 300) { lastBeat = t; A.beat = 1; }
+    if (on > 0.5 && A.bass > 0.5 && A.bass > slowB * 1.28 && t - lastBeat > 300) { lastBeat = t; A.beat = 1; beatN++; }
     A.beat *= Math.exp(-dt / 220);
     // a phase that always moves (ambient), faster with the bass: the field drifts instead of jumping
     A.phase += dt * 0.001 * (0.12 + A.bass * 0.9);
   }
 
   /* ---------- one loop ---------- */
-  var R = [], raf = 0, lastT = 0;
+  var R = [], raf = 0, lastT = 0, fid = 0;
   var vis = function (r) { if (!r.el) return true; var b = r.el.getBoundingClientRect(); return b.bottom > -40 && b.top < W.innerHeight + 40 && b.width > 0; };
   function frame(t) {
     raf = 0; if (D.hidden) return;
     var dt = lastT ? Math.min(64, t - lastT) : 16; lastT = t;
-    listen(t, dt);
+    listen(t, dt); fid++;
     var any = false;
     for (var i = 0; i < R.length; i++) {
       var r = R[i]; if (!vis(r)) { r.off = true; continue; }
       r.off = false; r.t += dt;                                  // each renderer keeps its own clock: resumes, never restarts
-      if (r.fn(r.t, dt, A) !== false || r.always) any = true;
+      var t0r = now(); r.last = r.fn(r.t, dt, A); r.ms = now() - t0r; if (r.last !== false || r.always) any = true;
     }
     if (any && !RM) raf = requestAnimationFrame(frame);
   }
@@ -97,6 +100,136 @@
     return { M: M, cols: cols, rows: rows };
   }
 
+
+  /* ---------- the living surface: one audio-reactive halftone field for the whole page ----------
+     Computed once per frame on the shared viewport grid (same pitch and alignment as every dot section), so whoever
+     draws it (the ambient layer, the landing, About 1, About 2, the roles screen) draws the same dots at the same moment.
+     Broad organic density from slow noise; the bass moves and swells it, the mids change dot size and how much of the
+     surface is covered, the highs add a fine flicker to individual dots, strong beats light a few dense dots violet.
+     The noise drifts with the scroll, so the surface travels with the page and never restarts per section. */
+  var F = { P: 0, cols: 0, rows: 0, w: 0, h: 0, rad: null, vio: null, f: null, id: -1 }, LAT = 4, lat = null, latC = 0, latR = 0, LV = null, LB = null, LS = null, thrS = -9;
+  function field() {
+    if (F.id === fid && F.rad) return F;
+    F.id = fid;
+    var w = W.innerWidth, h = W.innerHeight, P = T.pitch();
+    if (P !== F.P || w !== F.w || h !== F.h || !F.rad) {
+      F.P = P; F.w = w; F.h = h; F.cols = Math.ceil(w / P) + 1; F.rows = Math.ceil(h / P) + 1;
+      F.rad = new Float32Array(F.cols * F.rows); F.vio = new Uint8Array(F.cols * F.rows); F.f = new Float32Array(F.cols * F.rows);
+      latC = Math.ceil(F.cols / LAT) + 2; latR = Math.ceil(F.rows / LAT) + 2; lat = new Float32Array(latC * latR);
+    }
+    var a = A, ph = a.phase, sy = (W.scrollY || 0) * 0.22, k = 0.003, n = latC * latR;
+    if (!LV || LV.length !== n) { LV = new Float32Array(n); LB = new Float32Array(n); LS = new Float32Array(n); }
+    for (var lr = 0; lr < latR; lr++) for (var lc = 0; lc < latC; lc++) {
+      var nx = lc * LAT * P * k, ny = (lr * LAT * P + sy) * k, j = lr * latC + lc;
+      LV[j] = fbm(nx + ph * 0.35, ny - ph * 0.22) * 0.7 + vn(nx * 2.7 - ph * 0.5 + 9.1, ny * 2.7 + 1.7) * 0.3;
+      LB[j] = vn(nx * 0.45 - ph * 0.16 + 5.3, ny * 0.45 + ph * 0.05 + 3.1);
+    }
+    // every screen gets the same share of texture, whatever part of the noise it shows: the threshold follows the
+    // quantile for the target coverage (more with energy), eased so scrolling never makes it jump. The bass then swells
+    // the broad regions on top of it, so loud passages really do cover more of the surface.
+    LS.set(LV); LS.sort();
+    var cov = 0.16 + a.energy * 0.3, q = LS[Math.min(n - 1, Math.floor((1 - cov) * n))];
+    thrS = thrS < -1 ? q : thrS + (q - thrS) * 0.12;
+    for (var j2 = 0; j2 < n; j2++) lat[j2] = T.sm(cl((LV[j2] + a.bass * (LB[j2] - 0.35) * 0.3 - thrS) / 0.16));
+    var rMax = P * T.dotMax / 2 * (0.45 + a.mid * 0.52), seed = Math.floor(now() / 90), hi = a.high, bt = a.beat, cap = P * 0.44;
+    for (var r = 0; r < F.rows; r++) {
+      var gy = r / LAT, y0 = Math.floor(gy), fy = gy - y0;
+      for (var c = 0; c < F.cols; c++) {
+        var gx = c / LAT, x0 = Math.floor(gx), fx = gx - x0, i0 = y0 * latC + x0;
+        var f = (lat[i0] * (1 - fx) + lat[i0 + 1] * fx) * (1 - fy) + (lat[i0 + latC] * (1 - fx) + lat[i0 + latC + 1] * fx) * fy, i = r * F.cols + c;
+        var rd = rMax * f;
+        if (hi > 0.02 && rd > 0) rd *= 1 + (hash(c + seed * 0.37, r - seed * 0.11) - 0.5) * hi * 0.8;   // the highs: fine flicker
+        F.f[i] = f; F.rad[i] = rd > cap ? cap : rd;
+        F.vio[i] = bt > 0.08 && f > 0.45 && hash(c * 1.7 + beatN, r * 0.9) < bt * 0.05 ? 1 : 0;
+      }
+    }
+    return F;
+  }
+  // dots of the field per surface: ink on paper, paper on ink, ink on violet; accents violet (soft violet on violet)
+  var FCOL = { paper: 'rgba(18,18,20,.16)', ink: 'rgba(240,238,233,.14)', violet: 'rgba(18,18,20,.2)', soft: 'rgba(18,18,20,.16)' };
+  var FVIO = { paper: 'rgba(128,80,237,.75)', ink: 'rgba(128,80,237,.85)', violet: 'rgba(187,166,245,.8)', soft: 'rgba(128,80,237,.7)' };
+
+  // sections that draw the field themselves (on their own canvas, under their own content) own their part of the screen
+  var OWN = [];
+  // readable content the field steps back from (feathered), and pictures it never touches
+  var AVS = [], AVQ = 'nav[aria-label="Main"],.me-mu,.cc-hd,.cc-tx,.me-arw,.me-yrs-t,.pf-band,.br-mq,.foot .fstate > div:first-child,.fgrid,.wmark,.foot > div:last-child,.ab1-ui .pg p,.ab1-ui .hd,.ab1-ui .ct,.ab2-ui .hd,.ab2-ui .cp,.ab2-ui .fin,[data-avoid]', avT = -1e4, BX = [], bxId = -1;
+  // the boxes are the text itself (each element holding words), so the field shows between lines, rows and columns
+  var hasText = function (e) { for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return true; return false; };
+  var WHOLE = /^(P|H1|H2|H3|BUTTON|SVG)$/;
+  function collect() {
+    var out = [];
+    [].forEach.call(D.querySelectorAll(AVQ), function (c) {
+      if (c.closest('x-dc')) return;
+      if (WHOLE.test(c.tagName.toUpperCase()) || /\b(pf-band|wmark|me-arw|me-mu|cpy)\b/.test(c.className) || c.hasAttribute('data-avoid')) { out.push(c); return; }
+      [].forEach.call(c.querySelectorAll('*'), function (e) {
+        if (e.closest('.pf-band,.wmark') || (e.parentElement.closest('nav a'))) return;
+        if (WHOLE.test(e.tagName.toUpperCase()) || /\bcpy\b/.test(e.className) || (e.tagName === 'A' && e.closest('nav'))) { if (!e.parentElement.closest('p,h1,h2,h3,button')) out.push(e); return; }
+        if (hasText(e) && !e.parentElement.closest('p,h1,h2,h3,button')) out.push(e);
+      });
+      if (hasText(c)) out.push(c);
+    });
+    return out;
+  }
+  function boxes() {
+    if (bxId === fid) return BX; bxId = fid;
+    var t = now(); if (t - avT > 1500) { avT = t; AVS = collect(); }
+    BX = []; var vh = W.innerHeight, vw = W.innerWidth, P = T.pitch();
+    for (var i = 0; i < AVS.length; i++) {
+      var e = AVS[i], b = e.getBoundingClientRect(); if (!b.width || !b.height || b.bottom < -60 || b.top > vh + 60 || b.right < -60 || b.left > vw + 60) continue;
+      if (e.checkVisibility ? !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true }) : false) continue;
+      if (e.closest('.pg:not(.on),.fin:not(.on),.cp:not(.on)')) continue;   // About 1 / About 2 text that is not showing yet
+      // text covered by something else (the footer waiting under the page, a card under the next card) leaves no hole
+      if (!(t - (e.__avT || -1e4) < 220)) {
+        e.__avT = t; var cx = Math.min(vw - 2, Math.max(1, (b.left + b.right) / 2)), cy = Math.min(vh - 2, Math.max(1, (b.top + b.bottom) / 2)), tp = D.elementFromPoint(cx, cy);
+        e.__avOk = !tp || tp === e || e.contains(tp) || tp.contains(e);
+      }
+      if (!e.__avOk) continue;
+      var big = /\b(pf-band|wmark)\b/.test(e.className), fe = big ? P * 4 : Math.min(P * 3.2, Math.max(P * 2, b.height * 0.5));
+      BX.push(b.left, b.top, b.right, b.bottom, fe, 0);
+    }
+    for (var q = 0; q < PROT.length; q++) { var r = PROT[q].getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < vh) BX.push(r.left, r.top, r.right, r.bottom, 0, 1); }
+    // index the boxes by grid row, so each dot only looks at the few boxes near its row
+    var nr = Math.ceil(vh / P) + 2; RB = []; for (var z = 0; z < nr; z++) RB.push([]);
+    for (var k = 0; k < BX.length; k += 6) { var pad = BX[k + 5] ? P : BX[k + 4] * 1.5 + P, r0 = Math.max(0, Math.floor((BX[k + 1] - pad) / P)), r1 = Math.min(nr - 1, Math.floor((BX[k + 3] + pad) / P)); for (var rr = r0; rr <= r1; rr++) RB[rr].push(k); }
+    return BX;
+  }
+  var RB = [];
+  // 0..1: how much of a field dot may show at x, y (viewport)
+  function att(x, y, rad) {
+    var B = boxes(), k = 1, row = RB[Math.max(0, Math.min(RB.length - 1, Math.floor(y / T.pitch())))] || [];
+    for (var ri = 0; ri < row.length; ri++) { var i = row[ri];
+      var dx = Math.max(B[i] - x, 0, x - B[i + 2]), dy = Math.max(B[i + 1] - y, 0, y - B[i + 3]);
+      if (B[i + 5]) { if (dx * dx + dy * dy < (rad + 1.5) * (rad + 1.5)) return 0; continue; }
+      if (dx > B[i + 4] * 1.5 || dy > B[i + 4] * 1.5) continue;
+      if (dx === 0 && dy === 0) return 0;
+      var d = Math.sqrt(dx * dx + dy * dy) - vn(x * 0.024, y * 0.024) * B[i + 4] * 1.2;   // an uneven, organic edge, never a ruled box
+      if (d >= B[i + 4]) continue; if (d <= 0) return 0;
+      var u = d / B[i + 4], s = u * u * (3 - 2 * u); if (s < k) k = s; if (k <= 0) return 0;
+    }
+    return k;
+  }
+  // the surface parts around the cursor, everywhere, with the shared reach (returns the dot's shrink factor; moves p)
+  var PT = [0, 0];
+  function part(X, Y) {
+    PT[0] = X; PT[1] = Y; if (cur.act < 0.01) return 1;
+    var dx = X - cur.sx, dy = Y - cur.sy, R0 = T.reach(), d2 = dx * dx + dy * dy; if (d2 >= R0 * R0) return 1;
+    var d = Math.sqrt(d2) || 1, n = 1 - d / R0, pu = n * n * T.pitch() * 1.6 * cur.act / d; PT[0] = X + dx * pu; PT[1] = Y + dy * pu; return 1 - n * 0.3 * cur.act;
+  }
+  /* draws the field for the part of the viewport covered by a canvas whose top-left is at (ox, oy) on screen.
+     skip(x, y) lets the section keep its own content clear (in viewport coordinates). */
+  function fieldDots(x, ox, oy, w, h, tone, skip, scale) {
+    var Fd = field(), P = Fd.P, c0 = Math.max(0, Math.floor(ox / P)), c1 = Math.min(Fd.cols - 1, Math.ceil((ox + w) / P)), r0 = Math.max(0, Math.floor(oy / P)), r1 = Math.min(Fd.rows - 1, Math.ceil((oy + h) / P));
+    var ink = [], vio = [], sc = scale || 1;
+    for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
+      var i = r * Fd.cols + c, rd = Fd.rad[i] * sc; if (rd < 0.5) continue;
+      var X = c * P + P / 2, Y = r * P + P / 2;
+      if (skip && skip(X, Y)) continue;
+      var k = att(X, Y, rd); if (k <= 0.05) continue; rd *= k * part(X, Y); if (rd < 0.5) continue;
+      (Fd.vio[i] ? vio : ink).push(PT[0] - ox, PT[1] - oy, rd);
+    }
+    dots(x, ink, FCOL[tone] || FCOL.ink); dots(x, vio, FVIO[tone] || FVIO.ink);
+  }
+
   /* ---------- cursor, shared ---------- */
   var cur = { x: -1e4, y: -1e4, sx: -1e4, sy: -1e4, act: 0 };
   W.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; cur.x = e.clientX; cur.y = e.clientY; if (cur.sx < -1e3) { cur.sx = cur.x; cur.sy = cur.y; } kick(); }, { passive: true });
@@ -109,26 +242,28 @@
     return Math.abs(cur.x - cur.sx) + Math.abs(cur.y - cur.sy) > 0.3 || cur.act < 0.99;
   });
 
-  /* ---------- the surface under the viewport: paper, ink or violet ---------- */
-  var tone = 'ink', toneT = 0;
-  function surface() {
-    var el = D.elementFromPoint(W.innerWidth / 2, W.innerHeight / 2), c = null;
+  /* ---------- the surface under each part of the viewport: paper, ink or violet ---------- */
+  function toneAt(px, py) {
+    var el = D.elementFromPoint(px, py), c = null;
+    if (el && W.__meRolesFull && el.closest && el.closest('.me-yrs-s')) return 'violet';   // the roles screen is drawn violet on its canvas
     for (var e = el; e && e !== D.documentElement; e = e.parentElement) {
-      if (e.classList && (e.classList.contains('me-amb'))) continue;
+      if (e.classList && e.classList.contains('me-amb')) continue;
       var bg = getComputedStyle(e).backgroundColor, m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(bg);
       if (m && (m[4] === undefined || +m[4] > 0.5)) { c = [+m[1], +m[2], +m[3]]; break; }
     }
     if (!c) return 'ink';
     var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255, vio = c[2] > c[1] + 60 && c[0] > c[1];
-    return vio ? 'violet' : lum > 0.6 ? 'paper' : 'ink';
+    return vio ? (lum > 0.6 ? 'soft' : 'violet') : lum > 0.6 ? 'paper' : 'ink';
   }
+  var NB = 14, TONES = [], tone = 'ink', toneT = -1e4;
+  function tones() { var h = W.innerHeight, w = W.innerWidth; for (var b = 0; b < NB; b++) TONES[b] = toneAt(w * 0.5, (b + 0.5) * h / NB); tone = TONES[NB >> 1]; }
 
-  /* ---------- ambient texture ---------- */
+  /* ---------- the ambient layer: the field everywhere no section draws it itself, and a light paper grain ---------- */
   function ambient() {
     if (EMB) return;
     var cv = D.createElement('canvas'); cv.className = 'me-amb'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv);
     var x = cv.getContext('2d'); if (!x) return;
-    var w = 0, h = 0, dpr = 1, G = [], still = RM, lastDraw = -1e4;
+    var w = 0, h = 0, dpr = 1, G = [], still = RM, lastDraw = -1e4, lastY = -1;
     // three grain tiles, so the grain changes character without being regenerated
     for (var g = 0; g < 3; g++) {
       var c = D.createElement('canvas'); c.width = c.height = 192; var gx = c.getContext('2d'), im = gx.createImageData(192, 192);
@@ -136,41 +271,64 @@
       gx.putImageData(im, 0, 0); G.push(c);
     }
     var pats = null;
-    var size = function () { dpr = Math.min(1.5, W.devicePixelRatio || 1); w = W.innerWidth; h = W.innerHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); pats = G.map(function (c) { return x.createPattern(c, 'repeat'); }); };
+    var size = function () { dpr = Math.min(1.5, W.devicePixelRatio || 1); w = W.innerWidth; h = W.innerHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); pats = G.map(function (c) { return x.createPattern(c, 'repeat'); }); lastY = -1; };
     size(); W.addEventListener('resize', size);
-    var INK = { paper: 'rgba(18,18,20,', ink: 'rgba(240,238,233,', violet: 'rgba(18,18,20,' };
     var api = add(function (t, dt, a) {
-      if (still && t - lastDraw < 1e9 && lastDraw > 0) return false;
-      if (!still && t - lastDraw < 33) return true;          // ~30 fps is plenty for texture
-      lastDraw = t;
-      if (t - toneT > 300) { toneT = t; tone = surface(); }
+      var y = W.scrollY;
+      if (still && y === lastY && lastDraw > 0) return false;     // still (reduced motion, slow computer): redrawn only when the page moves
+      if (!still && t - lastDraw < 33) return true;                 // ~30 fps is plenty for texture
+      lastDraw = t; lastY = y;
+      if (t - toneT > (HOME ? 120 : 300) || still) { toneT = t; if (HOME) tones(); else tone = toneAt(w / 2, h / 2); }
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
-      // broad halftone: very faint large dots whose size drifts with a slow noise moved by the bass
-      var P = 16, ph = a.phase, col = INK[tone], den = 0.6 + a.mid * 0.5, arr = [];
-      for (var yy = P / 2; yy < h; yy += P) for (var xx = P / 2; xx < w; xx += P) {
-        var n = fbm(xx * 0.0042 + ph * 0.6, yy * 0.0042 - ph * 0.35) - 0.45 + a.bass * 0.18;
-        if (n <= 0) continue; var r = Math.min(P * 0.42, n * P * 0.9 * den); arr.push(xx, yy, r);
+      if (!HOME) return legacy(t, a);   // About / CV keeps the approved texture of Deploy 17 unchanged
+      // the owners' rectangles (sections that draw the field on their own canvas)
+      var own = []; for (var o = 0; o < OWN.length; o++) { var rr = OWN[o](); if (rr && rr[3] > rr[1]) own.push(rr); }
+      var Fd = field(), P = Fd.P, L = { paper: [[], []], ink: [[], []], violet: [[], []], soft: [[], []] };
+      for (var r = 0; r < Fd.rows; r++) {
+        var Y = r * P + P / 2, tn = TONES[Math.min(NB - 1, Math.max(0, Math.floor(Y / h * NB)))] || 'ink', bk = L[tn];
+        for (var c = 0; c < Fd.cols; c++) {
+          var i = r * Fd.cols + c, rd = Fd.rad[i]; if (rd < 0.5) continue;
+          var X = c * P + P / 2, mine = false;
+          for (var q = 0; q < own.length; q++) { var R0 = own[q]; if (X >= R0[0] && X < R0[2] && Y >= R0[1] && Y < R0[3]) { mine = true; break; } }
+          if (mine) continue;
+          var k = att(X, Y, rd); if (k <= 0.05) continue; rd *= k * part(X, Y); if (rd < 0.5) continue;
+          bk[Fd.vio[i]].push(PT[0], PT[1], rd);
+        }
       }
+      for (var tk in L) { dots(x, L[tk][0], FCOL[tk]); dots(x, L[tk][1], FVIO[tk]); }
+      // a light paper grain, a little livelier with the highs; never over pictures
+      var gi = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
+      x.save(); x.globalAlpha = 0.11 + a.high * 0.09;
+      x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gi]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
+      for (var p = 0; p < PROT.length; p++) { var b = PROT[p].getBoundingClientRect(); if (b.bottom > 0 && b.top < h && b.right > 0 && b.left < w && b.width) x.clearRect(b.left, b.top, b.width, b.height); }
+      return !still;
+    });
+    // Deploy 17's texture, kept for About / CV: a faint broad halftone and the analog grain
+    var legacy = function (t, a) {
+      var P = 16, ph = a.phase, col = { paper: 'rgba(18,18,20,', ink: 'rgba(240,238,233,', violet: 'rgba(18,18,20,', soft: 'rgba(18,18,20,' }[tone] || 'rgba(240,238,233,', den = 0.6 + a.mid * 0.5, arr = [];
+      for (var yy = P / 2; yy < h; yy += P) for (var xx = P / 2; xx < w; xx += P) { var n = fbm(xx * 0.0042 + ph * 0.6, yy * 0.0042 - ph * 0.35) - 0.45 + a.bass * 0.18; if (n <= 0) continue; arr.push(xx, yy, Math.min(P * 0.42, n * P * 0.9 * den)); }
       dots(x, arr, col + (tone === 'ink' ? 0.035 : 0.045).toFixed(3) + ')');
-      // restrained violet pulse on strong beats: a few of the same dots, briefly violet, near where the field is densest
       if (a.beat > 0.05) { var vv = []; for (var k = 0; k < arr.length; k += 3) if (hash(arr[k], arr[k + 1] + Math.floor(t / 600)) < 0.06) vv.push(arr[k], arr[k + 1], arr[k + 2] * 1.1); dots(x, vv, 'rgba(128,80,237,' + (0.22 * a.beat).toFixed(3) + ')'); }
-      // fine grain: jumps every frame, a touch denser with the highs
       var gi = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
       x.save(); x.globalAlpha = (tone === 'ink' ? 0.3 : 0.32) * (0.7 + a.high * 0.6);
       x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gi]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
-      // the texture never sits on project imagery: their rectangles are cut out of it
       for (var q = 0; q < PROT.length; q++) { var b = PROT[q].getBoundingClientRect(); if (b.bottom > 0 && b.top < h && b.right > 0 && b.left < w && b.width) x.clearRect(b.left, b.top, b.width, b.height); }
       return !still;
-    });
+    };
+    W.addEventListener('scroll', function () { if (still) api.kick(); }, { passive: true });
     // slower computers: if the page can't hold 30 fps once settled, the texture stands still
-    var lite = function () { still = true; H.classList.add('me-lite'); lastDraw = 0; api.kick(); };
+    var lite = function () { still = true; H.classList.add('me-lite'); lastDraw = 0; lastY = -1; api.kick(); };
     if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2)) lite();
     else setTimeout(function () { if (D.hidden) return; var n = 0, t1 = now(); (function p() { n++; if (now() - t1 < 2000) requestAnimationFrame(p); else if (n / 2 < 30) lite(); })(); }, 9000);
   }
 
   var PROT = [];
-  W.__meSys = { protect: function (els) { PROT = PROT.concat([].slice.call(els)); }, T: T, A: A, add: add, kick: kick, dots: dots, typeMask: typeMask, cur: cur, RM: RM, now: now, tone: function () { return tone; } };
+  W.__meSys = { protect: function (els) { PROT = PROT.concat([].slice.call(els)); }, T: T, A: A, add: add, kick: kick, dots: dots, typeMask: typeMask, cur: cur, RM: RM, now: now,
+    tone: function () { return tone; }, field: field, fieldDots: fieldDots, att: att, part: part, PT: PT, own: function (fn) { OWN.push(fn); }, FCOL: FCOL, FVIO: FVIO,
+    dev: function (fn) { DEV = fn; kick(); }, _active: function () { return R.map(function (r) { return (r.el ? (r.el.className || r.el.id) : 'none') + ':' + (r.off ? 'off' : r.last) + ':' + (r.ms || 0).toFixed(1); }); }, _boxes: function () { return { B: boxes().slice(), els: AVS.map(function (e) { return e.className || e.tagName; }) }; } };
   H.classList.add('me-sys');
   var start = function () { if (D.body) ambient(); else D.addEventListener('DOMContentLoaded', ambient); };
   start();
+  // development only: ?audio=dev on a preview or local build loads a level control for testing (never on the live site)
+  if (/[?&]audio=dev/.test(location.search) && !/^melisaergani\.netlify\.app$/.test(location.hostname)) { var ds = D.createElement('script'); ds.src = 'me-dev.js'; (D.head || D.documentElement).appendChild(ds); }
 })();
