@@ -382,7 +382,7 @@
      grain that jumps like film, soft ink blotches drifting slowly, and the odd thin scratch. One fixed canvas, never
      catches the pointer, runs at film speed (~24 fps) and sleeps when the tab is hidden; still with reduced motion. */
   function grunge() {
-    if (EMB || D.querySelector('.me-grunge')) return;
+    if (EMB || D.querySelector('.me-grunge') || W.__meSys) return;   // (Dec 9) Home and About / CV use me-sys's ambient texture instead
     var cv = D.createElement('canvas'); cv.className = 'me-grunge'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv);
     var x = cv.getContext('2d'); if (!x) return; H.classList.add('me-grunge-on');
     var still = false, dpr = 1, w = 0, h = 0, GR = D.createElement('canvas'), pat = null, BL = D.createElement('canvas'), blT = -1, scr = [], last = 0, raf = 0;

@@ -1,0 +1,5 @@
+/* me-sys (Dec 9): tokens and the ambient layer for Home and About / CV only (project pages never load this file) */
+html.me-sys{--paper:#F0EEE9;--ink:#121214;--vio:#8050ED;--vio-soft:#BBA6F5;--neutral:#858589;--ease-me:cubic-bezier(.65,0,.35,1)}
+.me-amb{position:fixed;inset:0;width:100vw;height:100vh;z-index:955;pointer-events:none}
+html.me-sys .atmos-grain,html.me-sys .mi-grain{display:none !important}
+@media print{.me-amb{display:none !important}}
