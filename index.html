@@ -41,8 +41,8 @@
 @media (max-width: 1099px){.wmr{left:calc(var(--pd) + var(--in) * .16 + var(--in) * .84 * 3 / 4);font-size:calc(var(--in) * .21 / 2.495)}}
 @media (max-width: 639px){.wmr{left:calc(var(--pd) + var(--in) * .16 + var(--in) * .84 / 2)}}
 
-body{margin:0;background:#121316}
-a{color:#f4f3ef;text-decoration:none}a:hover{color:#8e6bff}
+body{margin:0;background:#121214}
+a{color:#F0EEE9;text-decoration:none}a:hover{color:#8050ED}
 img{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ---------- load choreography (hero) ---------- */
@@ -83,20 +83,20 @@ html.m [data-r="stag"]:not([data-in]) > *{opacity:0;transform:translateX(-32px)}
 .stw{position:relative;height:calc(min(76vh,740px) + min(520vh,4600px))}
 .sts{position:sticky;top:calc(56px + min(8vh,72px));height:min(76vh,740px)}
 .stmt{position:absolute;left:0;right:0;bottom:0;margin:0 auto;text-align:center;max-width:min(100%,1120px);font-family:'Archivo',sans-serif;font-weight:380;font-size:clamp(23px,3.4vw,60px);line-height:1.18;letter-spacing:-.02em;color:#e6e5e0;text-wrap:pretty}
-.stmt .kw{display:inline-block;transform-origin:0 0;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:1.04em;line-height:1;letter-spacing:0;color:#f4f3ef;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;backface-visibility:hidden}
+.stmt .kw{display:inline-block;transform-origin:0 0;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:1.04em;line-height:1;letter-spacing:0;color:#F0EEE9;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;backface-visibility:hidden}
 .stmt .sc{transition:opacity .2s linear}
 /* Disciplines: four moments threaded on the vertical rule */
 .dsec{display:flex;flex-direction:column;padding-bottom:clamp(80px,10vw,160px)}
-.dm{--b:1;--r:1;--n:1;position:relative;display:flex;align-items:flex-end;height:min(88vh,860px);padding-bottom:clamp(14px,1.4vw,20px);color:#f4f3ef}
+.dm{--b:1;--r:1;--n:1;position:relative;display:flex;align-items:flex-end;height:min(88vh,860px);padding-bottom:clamp(14px,1.4vw,20px);color:#F0EEE9}
 .dm:first-of-type{height:min(70vh,680px)}
-.dnode{position:absolute;bottom:-4px;width:9px;height:9px;border-radius:50%;background:#121316;border:1px solid #3a3d45;box-sizing:border-box;z-index:1;transition:none}
-.dnode::after{content:"";position:absolute;inset:1px;border-radius:50%;background:#8e6bff;transform:scale(var(--n));transition:none}
-.dbr{position:absolute;right:0;bottom:0;height:1px;background:#f4f3ef;opacity:.55;transform-origin:left;transform:scaleX(var(--b))}
+.dnode{position:absolute;bottom:-4px;width:9px;height:9px;border-radius:50%;background:#121214;border:1px solid #3a3d45;box-sizing:border-box;z-index:1;transition:none}
+.dnode::after{content:"";position:absolute;inset:1px;border-radius:50%;background:#8050ED;transform:scale(var(--n));transition:none}
+.dbr{position:absolute;right:0;bottom:0;height:1px;background:#F0EEE9;opacity:.55;transform-origin:left;transform:scaleX(var(--b))}
 .dbody{display:flex;flex-direction:column;gap:clamp(10px,1.2vw,18px);width:100%;min-width:0}
 .dtx{display:block;white-space:nowrap;clip-path:inset(-.2em calc((1 - var(--r)) * (100% + .3em) - .1em) -.3em -.1em);transform:translateY(calc((1 - var(--r)) * .12em));transition:color .3s}
 .dnum{opacity:var(--r)}
 .dm .darr{display:inline-block;opacity:0;transform:translate(-6px,4px);transition:opacity .3s,transform .45s cubic-bezier(.16,1,.3,1)}
-.dm:hover .dtx{color:#8e6bff}
+.dm:hover .dtx{color:#8050ED}
 .dm:hover .darr{opacity:1;transform:none}
 /* vertical line: scroll-linked progress + travelling marker */
 .vlit{transform-origin:top;transform:scaleY(var(--p,0))}
@@ -105,11 +105,11 @@ html.m [data-r="stag"]:not([data-in]) > *{opacity:0;transform:translateX(-32px)}
 /* ---------- hovers ---------- */
 .wcard .wimg{transition:transform .9s cubic-bezier(.16,1,.3,1)}
 .wcard:hover .wimg{transform:scale(1.045)}
-.wcard:hover .wtitle{color:#8e6bff}
+.wcard:hover .wtitle{color:#8050ED}
 .wcard .wtag{transform:translateY(110%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .wcard:hover .wtag,.wcard:focus-visible .wtag{transform:none}
 .drow{transition:padding-left .45s cubic-bezier(.16,1,.3,1),color .2s}
-.drow:hover{padding-left:18px;color:#8e6bff}
+.drow:hover{padding-left:18px;color:#8050ED}
 .drow .arr{opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .45s cubic-bezier(.16,1,.3,1)}
 .drow:hover .arr{opacity:1;transform:none}
 .ul{background:linear-gradient(currentColor,currentColor) left bottom/100% 1px no-repeat;transition:background-size .6s cubic-bezier(.16,1,.3,1)}
@@ -124,14 +124,14 @@ a:hover .roll > span + span,a:focus-visible .roll > span + span{transform:none}
 .crow:hover .ca{transform:rotate(45deg)}
 .wml-l{display:inline-block;transform:translateX(calc((1 - clamp(0, var(--f,1) * 1.5 - var(--i) * .05, 1)) * -40vw));transition:translate .5s cubic-bezier(.16,1,.3,1),color .3s}
 .wml-r{display:inline-block;transform:translateX(calc((1 - clamp(0, var(--f,1) * 1.5 - var(--i) * .05, 1)) * 40vw));transition:translate .5s cubic-bezier(.16,1,.3,1),color .3s}
-.wmark .wmw > span:hover{translate:0 -14%;color:#f4f3ef}
+.wmark .wmw > span:hover{translate:0 -14%;color:#F0EEE9}
 .fstate{transform:translateY(calc((1 - var(--f,1)) * -18%));opacity:calc(.25 + var(--f,1) * .75)}
 .cpy::after{content:"Copy"}
 .cpy[data-done]::after{content:"Copied ✓"}
 .cpy{transition:background .3s,color .3s}
-.cpy:hover{background:#121316;color:#8e6bff}
-.foot a:hover{color:#f4f3ef}
-.foot ::selection{background:#121316;color:#8e6bff}
+.cpy:hover{background:#121214;color:#8050ED}
+.foot a:hover{color:#F0EEE9}
+.foot ::selection{background:#121214;color:#8050ED}
 .wmfade{opacity:calc(1 - var(--f,0))}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
@@ -142,9 +142,9 @@ a:hover .roll > span + span,a:focus-visible .roll > span + span{transform:none}
 .gwrap{--ghh:calc(clamp(52px,7.6vw,130px) * .9);--gH:clamp(540px,47vw,820px);position:relative;padding:0 clamp(16px,4vw,56px)}
 .ghead{position:sticky;top:calc(min(50vh,540px) - var(--ghh) / 2);z-index:3;height:var(--ghh);pointer-events:none}
 .ghead h2{margin:0;height:100%;font-weight:inherit}
-.gha{display:flex;justify-content:space-between;align-items:baseline;width:100%;height:100%;color:#f4f3ef;pointer-events:none}
+.gha{display:flex;justify-content:space-between;align-items:baseline;width:100%;height:100%;color:#F0EEE9;pointer-events:none}
 .gha .ghl,.gha .ghr{pointer-events:auto}
-.gha:hover{color:#8e6bff}
+.gha:hover{color:#8050ED}
 .ghl{transform:translateX(calc(var(--hd,0px) * (1 - var(--hs,1))));transition:opacity .45s,color .3s}
 .ghr{transform:translateX(calc(var(--hd,0px) * (var(--hs,1) - 1)));transition:opacity .45s,color .3s}
 .ghlink{position:absolute;left:50%;top:50%;transform:translate(-50%,-40%);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1)}
@@ -153,7 +153,7 @@ a:hover .roll > span + span,a:focus-visible .roll > span + span{transform:none}
 .ghlink .apt,.gmlink .apt{font-family:'Archivo',sans-serif !important;font-weight:800 !important;font-stretch:62% !important}
 .gstage{position:relative;height:var(--gH);margin-top:min(105vh,980px);perspective:calc(var(--gH) * 1.12);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .ggroup{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.gcard{position:absolute;left:0;top:0;display:block;overflow:hidden;background:#1c1d21;outline:1px solid rgba(244,243,239,.08);will-change:transform,opacity}
+.gcard{position:absolute;left:0;top:0;display:block;overflow:hidden;background:#1c1d21;outline:1px solid rgba(240,238,233,.08);will-change:transform,opacity}
 .gcard img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 .gpv{position:absolute;inset:0;z-index:5;display:none;pointer-events:none}
 .gpv[data-open]{display:block}
@@ -172,7 +172,7 @@ a:hover .roll > span + span,a:focus-visible .roll > span + span{transform:none}
 .gmlist > a .wimg{transition:transform .9s cubic-bezier(.16,1,.3,1)}
 .gmh{position:relative;padding:0 clamp(16px,4vw,56px)}
 .gmh h2{margin:0;font-weight:inherit}
-.gmha{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#f4f3ef;transition:opacity .45s}
+.gmha{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#F0EEE9;transition:opacity .45s}
 .gmlink{position:absolute;left:clamp(16px,4vw,56px);top:50%;transform:translateY(-40%);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1)}
 .gmh[data-end] .gmha{opacity:0;pointer-events:none}
 .gmh[data-end] .gmlink{opacity:1;pointer-events:auto;transform:translateY(-50%)}
@@ -254,7 +254,7 @@ html.m .gmlist{overflow:visible;transform:translateX(var(--gmx,0px));will-change
 
 @media (max-width: 760px){
   .aboutg{grid-template-columns:minmax(0,1fr) !important}
-  .wm{font-size:12.5vw !important;bottom:12px !important;color:rgba(244,243,239,.07) !important}
+  .wm{font-size:12.5vw !important;bottom:12px !important;color:rgba(240,238,233,.07) !important}
   .wmr{font-size:min(12.5vw, calc(var(--in) * .21 / 2.495)) !important}
   @media (max-width: 639px){.wmr{font-size:min(12.5vw, calc(var(--in) * .42 / 2.495)) !important}}
   .wml{left:var(--pd) !important}
@@ -290,23 +290,23 @@ html.m .gmlist{overflow:visible;transform:translateX(var(--gmx,0px));will-change
   .g12 > *{grid-column:1 / -1 !important}
 }</style>
 </helmet>
-<div data-inkroot style="background:#121316;color:#f4f3ef;font-family:'JetBrains Mono',monospace;font-weight:300;font-size:13px;min-height:100vh;overflow-x:clip">
-  <div aria-hidden="true" class="wm wml" style="position:fixed;bottom:clamp(10px,1.45vw,28px);z-index:6;pointer-events:none;user-select:none;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;line-height:.74;letter-spacing:0;color:rgba(244,243,239,.075);white-space:nowrap"><span class="wmfade" style="display:block"><span class="wmi">melisa</span></span></div>
-  <div aria-hidden="true" class="wm wmr" style="position:fixed;bottom:clamp(10px,1.45vw,28px);z-index:6;pointer-events:none;user-select:none;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;line-height:.74;letter-spacing:0;color:rgba(244,243,239,.075);white-space:nowrap"><span class="wmfade" style="display:block"><span class="wmi">ergani</span></span></div>
+<div data-inkroot style="background:#121214;color:#F0EEE9;font-family:'JetBrains Mono',monospace;font-weight:300;font-size:13px;min-height:100vh;overflow-x:clip">
+  <div aria-hidden="true" class="wm wml" style="position:fixed;bottom:clamp(10px,1.45vw,28px);z-index:6;pointer-events:none;user-select:none;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;line-height:.74;letter-spacing:0;color:rgba(240,238,233,.075);white-space:nowrap"><span class="wmfade" style="display:block"><span class="wmi">melisa</span></span></div>
+  <div aria-hidden="true" class="wm wmr" style="position:fixed;bottom:clamp(10px,1.45vw,28px);z-index:6;pointer-events:none;user-select:none;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;line-height:.74;letter-spacing:0;color:rgba(240,238,233,.075);white-space:nowrap"><span class="wmfade" style="display:block"><span class="wmi">ergani</span></span></div>
   <div class="content" style="position:relative;z-index:1">
-  <div class="mainc" style="position:relative;z-index:2;background:#121316">
-  <nav aria-label="Main" style="position:sticky;top:0;z-index:5;background:#121316;border-bottom:1px solid #2c2e33">
+  <div class="mainc" style="position:relative;z-index:2;background:#121214">
+  <nav aria-label="Main" style="position:sticky;top:0;z-index:5;background:#121214;border-bottom:1px solid #2c2e33">
     <div style="padding:0 clamp(16px,4vw,56px);height:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px">
       <div style="display:flex;align-items:center;gap:clamp(16px,3vw,48px);min-width:0">
-        <a href="index.html" class="logo" style="display:inline-flex;align-items:baseline;line-height:1"><span style="font-family:'Archivo',sans-serif;font-weight:800;font-stretch:75%;font-size:22px;line-height:1;letter-spacing:-.02em">ME</span><span style="font-family:'Archivo',sans-serif;font-weight:800;font-stretch:75%;font-size:22px;line-height:1;color:#8e6bff">.</span></a>
+        <a href="index.html" class="logo" style="display:inline-flex;align-items:baseline;line-height:1"><span style="font-family:'Archivo',sans-serif;font-weight:800;font-stretch:75%;font-size:22px;line-height:1;letter-spacing:-.02em">ME</span><span style="font-family:'Archivo',sans-serif;font-weight:800;font-stretch:75%;font-size:22px;line-height:1;color:#8050ED">.</span></a>
       </div>
-      <div class="mainnav" style="display:flex;gap:clamp(10px,2.2vw,28px);font-size:clamp(11px,1.1vw,12px)"><a href="index.html" aria-current="page" style="color:#f4f3ef;white-space:nowrap;text-decoration:underline;text-underline-offset:6px">Home</a><a href="#work" style="color:#f4f3ef;white-space:nowrap">Work</a><a href="about.html" style="color:#f4f3ef;white-space:nowrap"><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">About / CV</sc-if><sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">About</sc-if></a></div>
+      <div class="mainnav" style="display:flex;gap:clamp(10px,2.2vw,28px);font-size:clamp(11px,1.1vw,12px)"><a href="index.html" aria-current="page" style="color:#F0EEE9;white-space:nowrap;text-decoration:underline;text-underline-offset:6px">Home</a><a href="#work" style="color:#F0EEE9;white-space:nowrap">Work</a><a href="about.html" style="color:#F0EEE9;white-space:nowrap"><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">About / CV</sc-if><sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">About</sc-if></a></div>
     </div>
   </nav>
   <div class="dpwrap" style="position:relative">    <div aria-hidden="true" style="position:absolute;top:0;bottom:0;left:calc(clamp(16px,4vw,56px) + (100% - 2 * clamp(16px,4vw,56px)) * .16);width:1px;pointer-events:none">
       <span class="vl" style="position:absolute;inset:0;background:#3a3d45"></span>
-      <span class="vlit" style="position:absolute;inset:0;background:#f4f3ef;opacity:.55"></span>
-      <span class="vmark" style="position:absolute;left:-3px;width:7px;height:7px;margin-top:-3px;background:#8e6bff;border-radius:50%;display:block;font-size:10px;line-height:7px;color:#9a9ea6;text-indent:16px;white-space:nowrap;font-variant-numeric:tabular-nums"></span>
+      <span class="vlit" style="position:absolute;inset:0;background:#F0EEE9;opacity:.55"></span>
+      <span class="vmark" style="position:absolute;left:-3px;width:7px;height:7px;margin-top:-3px;background:#8050ED;border-radius:50%;display:block;font-size:10px;line-height:7px;color:#858589;text-indent:16px;white-space:nowrap;font-variant-numeric:tabular-nums"></span>
     </div>
 
   <div style="padding:0 clamp(16px,4vw,56px)">
@@ -371,26 +371,26 @@ html.m .gmlist{overflow:visible;transform:translateX(var(--gmx,0px));will-change
   <div aria-hidden="true" style="height:clamp(120px,14vw,240px)"></div>
   </div>
   <div id="contact" aria-hidden="true" style="height:0"></div>
-  <footer class="foot" data-ink-hold aria-label="Contact" style="position:sticky;bottom:0;z-index:1;background:#8e6bff;color:#121316;overflow:hidden;display:flex;flex-direction:column;min-height:min(100vh,1080px);box-sizing:border-box">
+  <footer class="foot" data-ink-hold aria-label="Contact" style="position:sticky;bottom:0;z-index:1;background:#8050ED;color:#121214;overflow:hidden;display:flex;flex-direction:column;min-height:min(100vh,1080px);box-sizing:border-box">
     <div class="fstate" style="position:relative;flex:1 1 auto;padding:20px clamp(16px,4vw,56px) 0;display:flex;flex-direction:column">
-      <span aria-hidden="true" class="fline" style="position:absolute;top:0;bottom:0;left:calc(clamp(16px,4vw,56px) + (100% - 2 * clamp(16px,4vw,56px)) * .16);width:1px;background:rgba(18,19,22,.18)"></span>
-      <div style="display:flex;justify-content:space-between;gap:16px;font-size:11px;color:rgba(18,19,22,.7)">
-        <span>[ Contact ]</span><a href="#top" class="ul" style="color:#121316;padding-bottom:3px">Back to top ↑</a>
+      <span aria-hidden="true" class="fline" style="position:absolute;top:0;bottom:0;left:calc(clamp(16px,4vw,56px) + (100% - 2 * clamp(16px,4vw,56px)) * .16);width:1px;background:rgba(18,18,20,.18)"></span>
+      <div style="display:flex;justify-content:space-between;gap:16px;font-size:11px;color:rgba(18,18,20,.7)">
+        <span>[ Contact ]</span><a href="#top" class="ul" style="color:#121214;padding-bottom:3px">Back to top ↑</a>
       </div>
       <div class="fgrid" style="display:grid;grid-template-columns:16% minmax(0,1fr);column-gap:clamp(14px,1.6vw,24px);row-gap:clamp(40px,5vw,88px);margin-top:clamp(72px,10vw,190px);align-items:end">
-        <div class="fclock" style="font-size:11px;line-height:1.5;color:rgba(18,19,22,.72);padding-bottom:.9em">Based in Ankara<br><span style="font-variant-numeric:tabular-nums">{{ clock }}</span> <span class="dot" style="color:#121316">●</span> TR</div>
+        <div class="fclock" style="font-size:11px;line-height:1.5;color:rgba(18,18,20,.72);padding-bottom:.9em">Based in Ankara<br><span style="font-variant-numeric:tabular-nums">{{ clock }}</span> <span class="dot" style="color:#121214">●</span> TR</div>
         <div class="fmail" style="min-width:0;padding-left:clamp(14px,1.6vw,24px);display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px">
-          <a href="mailto:melisaergani@gmail.com" class="ul" style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(36px,6vw,112px);line-height:1;letter-spacing:-.01em;color:#121316;padding-bottom:.06em;overflow-wrap:anywhere">melisaergani@gmail.com</a>
-          <button type="button" class="cpy" data-copy="melisaergani@gmail.com" aria-label="Copy email address" style="font:inherit;font-size:11px;color:#121316;background:transparent;border:1px solid rgba(18,19,22,.5);border-radius:99px;padding:6px 12px;cursor:pointer;margin-bottom:.8em"></button>
+          <a href="mailto:melisaergani@gmail.com" class="ul" style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(36px,6vw,112px);line-height:1;letter-spacing:-.01em;color:#121214;padding-bottom:.06em;overflow-wrap:anywhere">melisaergani@gmail.com</a>
+          <button type="button" class="cpy" data-copy="melisaergani@gmail.com" aria-label="Copy email address" style="font:inherit;font-size:11px;color:#121214;background:transparent;border:1px solid rgba(18,18,20,.5);border-radius:99px;padding:6px 12px;cursor:pointer;margin-bottom:.8em"></button>
         </div>
         <span aria-hidden="true"></span>
-        <nav aria-label="Elsewhere" class="fch" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(14px,1.6vw,24px);padding-left:clamp(14px,1.6vw,24px)"><a class="crow" href="https://linkedin.com/in/melisa-ergani" target="_blank" rel="noopener noreferrer" style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid rgba(18,19,22,.22);border-bottom:1px solid rgba(18,19,22,.22);color:#121316"><span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="roll" style="font-family:'Archivo',sans-serif;font-weight:700;font-stretch:75%;font-size:clamp(26px,2.6vw,40px);line-height:1;letter-spacing:-.01em;text-transform:uppercase"><span>LinkedIn</span><span aria-hidden="true" style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:0">LinkedIn</span></span><span style="font-size:11px;color:rgba(18,19,22,.72);word-break:break-all">linkedin.com/in/melisa-ergani</span></span><span class="ca" aria-hidden="true" style="font-size:18px">↗</span></a><a class="crow" href="https://www.behance.net/melisaergani" target="_blank" rel="noopener noreferrer" style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid rgba(18,19,22,.22);border-bottom:1px solid rgba(18,19,22,.22);color:#121316"><span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="roll" style="font-family:'Archivo',sans-serif;font-weight:700;font-stretch:75%;font-size:clamp(26px,2.6vw,40px);line-height:1;letter-spacing:-.01em;text-transform:uppercase"><span>Behance</span><span aria-hidden="true" style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:0">Behance</span></span><span style="font-size:11px;color:rgba(18,19,22,.72);word-break:break-all">behance.net/melisaergani</span></span><span class="ca" aria-hidden="true" style="font-size:18px">↗</span></a></nav>
+        <nav aria-label="Elsewhere" class="fch" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(14px,1.6vw,24px);padding-left:clamp(14px,1.6vw,24px)"><a class="crow" href="https://linkedin.com/in/melisa-ergani" target="_blank" rel="noopener noreferrer" style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid rgba(18,18,20,.22);border-bottom:1px solid rgba(18,18,20,.22);color:#121214"><span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="roll" style="font-family:'Archivo',sans-serif;font-weight:700;font-stretch:75%;font-size:clamp(26px,2.6vw,40px);line-height:1;letter-spacing:-.01em;text-transform:uppercase"><span>LinkedIn</span><span aria-hidden="true" style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:0">LinkedIn</span></span><span style="font-size:11px;color:rgba(18,18,20,.72);word-break:break-all">linkedin.com/in/melisa-ergani</span></span><span class="ca" aria-hidden="true" style="font-size:18px">↗</span></a><a class="crow" href="https://www.behance.net/melisaergani" target="_blank" rel="noopener noreferrer" style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid rgba(18,18,20,.22);border-bottom:1px solid rgba(18,18,20,.22);color:#121214"><span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="roll" style="font-family:'Archivo',sans-serif;font-weight:700;font-stretch:75%;font-size:clamp(26px,2.6vw,40px);line-height:1;letter-spacing:-.01em;text-transform:uppercase"><span>Behance</span><span aria-hidden="true" style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:0">Behance</span></span><span style="font-size:11px;color:rgba(18,18,20,.72);word-break:break-all">behance.net/melisaergani</span></span><span class="ca" aria-hidden="true" style="font-size:18px">↗</span></a></nav>
       </div>
-      <div class="wmark" aria-label="Melisa Ergani" role="img" style="margin-top:auto;padding-top:clamp(32px,3.6vw,72px);box-sizing:content-box;height:11.8vw;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;font-family:'Archivo',sans-serif;font-weight:800;font-stretch:62%;font-size:16.1vw;line-height:.8;letter-spacing:-.005em;color:#121316;white-space:nowrap">
+      <div class="wmark" aria-label="Melisa Ergani" role="img" style="margin-top:auto;padding-top:clamp(32px,3.6vw,72px);box-sizing:content-box;height:11.8vw;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-start;font-family:'Archivo',sans-serif;font-weight:800;font-stretch:62%;font-size:16.1vw;line-height:.8;letter-spacing:-.005em;color:#121214;white-space:nowrap">
         <span aria-hidden="true" class="wmw"><span class="wml-l" style="--i:5">M</span><span class="wml-l" style="--i:4">E</span><span class="wml-l" style="--i:3">L</span><span class="wml-l" style="--i:2">I</span><span class="wml-l" style="--i:1">S</span><span class="wml-l" style="--i:0">A</span></span><span aria-hidden="true" class="wmw"><span class="wml-r" style="--i:0">E</span><span class="wml-r" style="--i:1">R</span><span class="wml-r" style="--i:2">G</span><span class="wml-r" style="--i:3">A</span><span class="wml-r" style="--i:4">N</span><span class="wml-r" style="--i:5">I</span></span>
       </div>
     </div>
-    <div style="position:relative;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,4vw,56px) 18px;border-top:1px solid rgba(18,19,22,.35);font-size:11px;color:#121316">
+    <div style="position:relative;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,4vw,56px) 18px;border-top:1px solid rgba(18,18,20,.35);font-size:11px;color:#121214">
       <span>Melisa Ergani</span><span>Design Portfolio</span><span>//2026</span>
     </div>
   </footer>

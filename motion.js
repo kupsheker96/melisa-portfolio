@@ -831,7 +831,7 @@
       var pt = parseFloat(getComputedStyle(band).paddingTop) || 0; W0 = band.offsetWidth; H0 = band.offsetHeight - pt; dpr = Math.min(2, W.devicePixelRatio || 1);
       cv.style.top = pt + 'px';
       cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); cv.style.width = W0 + 'px'; cv.style.height = H0 + 'px';
-      S = Math.max(4.5, Math.min(7, W0 / (o.pitch || 250))); sz = Math.max(1.3, S * (o.dot || 0.3));
+      S = o.cell ? o.cell() : Math.max(4.5, Math.min(7, W0 / (o.pitch || 250))); sz = Math.max(1.3, S * (o.dot || 0.3));   // (Dec 9) o.cell: the shared grid (Home / About only)
       var cols = Math.floor(W0 / S), rows = Math.floor(H0 / S), ox = (W0 - (cols - 1) * S) / 2, oy = (H0 - (rows - 1) * S) / 2;
       P = []; for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) { var hx = ox + x * S, hy = oy + y * S; P.push({ x: hx, y: hy, vx: 0, vy: 0, hx: hx, hy: hy, tx: hx, ty: hy, a: o.grid ? 0.42 : 0, ta: o.grid ? 0.42 : 0 }); }
       N = P.length; shape(spec || idle, true);
@@ -913,6 +913,12 @@
         }
         ctx.fillStyle = cur;
         for (var b = 0; b < hi.length; b++) { var jx = jit ? (Math.random() - 0.5) * jit : 0, jy = jit ? (Math.random() - 0.5) * jit : 0; ctx.fillRect(hi[b].x - s2 / 2 + jx, hi[b].y - s2 / 2 + jy, s2, s2); }
+        return;
+      }
+      if (o.round) {   // (Dec 9) Home / About: the shared round-dot family (typographic halftone), not squares
+        ctx.fillStyle = o.dim; ctx.beginPath(); for (var a3 = 0; a3 < lo.length; a3++) { ctx.moveTo(lo[a3].x + sz / 2, lo[a3].y); ctx.arc(lo[a3].x, lo[a3].y, sz / 2, 0, 6.2832); } ctx.fill();
+        var rr = S * o.round / 2, bb = W.__meSys ? W.__meSys.A.bass : 0; rr *= 1 + bb * 0.06;
+        ctx.fillStyle = cur; ctx.beginPath(); for (var b3 = 0; b3 < hi.length; b3++) { ctx.moveTo(hi[b3].x + rr, hi[b3].y); ctx.arc(hi[b3].x, hi[b3].y, rr, 0, 6.2832); } ctx.fill();
         return;
       }
       ctx.fillStyle = o.dim; for (var a2 = 0; a2 < lo.length; a2++) ctx.fillRect(lo[a2].x - sz / 2, lo[a2].y - sz / 2, sz, sz);
@@ -1349,7 +1355,7 @@
       // cursor and spells it again when the cursor leaves; the index lists still reshape it
       var bd = D.querySelector('.br-pf .pf-band') || sec.querySelector('.pf-band'), ls = sec.querySelector('.pf-ls');
       var IDL = { w: 'ABOUT / CV', arrow: true, c: FG };
-      var api = pixelField(bd, sec.querySelectorAll('.pf-i'), { fg: FG, dim: 'rgba(244,243,239,.4)', grid: true, center: true, idle: IDL });
+      var api = pixelField(bd, sec.querySelectorAll('.pf-i'), W.__meSys ? { fg: '#F0EEE9', dim: 'rgba(240,238,233,.3)', grid: true, center: true, idle: IDL, round: 0.92, cell: W.__meSys.T.pitch, dot: 0.16 } : { fg: FG, dim: 'rgba(244,243,239,.4)', grid: true, center: true, idle: IDL });
       if (api && FINE) { bd.addEventListener('pointerenter', function () { api.setIdle(null); }); bd.addEventListener('pointerleave', function () { api.setIdle(IDL); }); }
       // the band zooms in as it arrives (from far away, out of the dark) and pushes past you as you leave for the footer
       if (LIVE && !RM) {
@@ -1385,7 +1391,8 @@
       Array.prototype.forEach.call(ft.querySelectorAll('a.crow'), function (a) { var t = /linkedin/i.test(a.href) ? 'LINKEDIN' : /behance/i.test(a.href) ? 'BEHANCE' : ''; if (t) { a.setAttribute('data-w', t); its.push(a); } });
       Array.prototype.forEach.call(ft.querySelectorAll('a'), function (a) { if (/back to top/i.test(a.textContent)) { a.setAttribute('data-w', 'BACK TO TOP'); a.setAttribute('data-arrow', 'up'); its.push(a); } });
       wm.classList.add('pf-on');
-      pixelField(wm, its, { fg: '#121316', dim: 'rgba(18,19,22,.22)', grid: false, idle: 'MELISA ERGANI', split: true, capFill: true, fit: 1, hit: ft, pitch: 260, dot: 0.34, big: 1.55 });
+      pixelField(wm, its, W.__meSys ? { fg: '#121214', dim: 'rgba(18,18,20,.16)', grid: false, idle: 'MELISA ERGANI', split: true, capFill: true, fit: 1, hit: ft, round: 0.7, cell: W.__meSys.T.pitch, dot: 0.2 }   // (Dec 9) Home: a quieter echo of the landing, same dots, smaller
+        : { fg: '#121316', dim: 'rgba(18,19,22,.22)', grid: false, idle: 'MELISA ERGANI', split: true, capFill: true, fit: 1, hit: ft, pitch: 260, dot: 0.34, big: 1.55 });
     }
   }
 
@@ -1547,8 +1554,8 @@
     var pdraw = function (gin, gout) {
       if (!thIn || cw !== W.innerWidth || chh !== W.innerHeight) pbuild();
       px.setTransform(pdpr, 0, 0, pdpr, 0, 0); px.clearRect(0, 0, cw, chh);
-      if (gin >= 1 && gout <= 0) { px.fillStyle = '#8e6bff'; px.fillRect(0, 0, cw, chh); return; }
-      px.fillStyle = '#8e6bff'; px.beginPath();
+      if (gin >= 1 && gout <= 0) { px.fillStyle = W.__meSys ? '#8050ED' : '#8e6bff'; px.fillRect(0, 0, cw, chh); return; }
+      px.fillStyle = W.__meSys ? '#8050ED' : '#8e6bff'; px.beginPath();
       for (var r0 = 0; r0 < gr; r0++) for (var c0 = 0; c0 < gc; c0++) {
         var i0 = r0 * gc + c0, a0 = cl((gin * 1.45 - thIn[i0]) / 0.45), z0 = 1 - cl((gout * 1.45 - thOut[i0]) / 0.45);   // wide bands: the dot size reads as a gradient
         var k0 = Math.min(a0 * a0 * (3 - 2 * a0), z0 * z0 * (3 - 2 * z0)); if (k0 <= 0.02) continue;

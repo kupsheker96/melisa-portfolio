@@ -27,3 +27,19 @@ html.me-sys .cc-card.pv .cc-t{opacity:.36;filter:none !important}
 html.me-sys .cc-card.pv .cc-t.on{opacity:1;filter:none !important;transform:translateY(-10px)}
 html.me-sys .me-dust{display:none !important}
 @media (prefers-reduced-motion:reduce){html.me-rv .cc-vis .cc-t{clip-path:none;transition:none}html.me-rv .cc-vis .cc-t img{transform:none;transition:none}}
+
+/* ---------- Stage 4: the dot sections on the palette ---------- */
+html.me-sys .ab1-ui .hd,html.me-sys .ab1-ui .ct,html.me-sys .ab2-ui .hd{color:#858589}
+html.me-sys .ab1-ui .pg{color:#121214}
+html.me-sys .ab1-ui .hd2{color:#858589}
+html.me-sys .ab1-ui .k.hl{background:#121214}
+html.me-sys .ab1-ui .k.hl .abw{color:#F0EEE9!important}
+html.me-sys .ab1-ui .k.hl.v{background:#8050ED}
+html.me-sys .ab1-ui .k.hl.v .abw{color:#F0EEE9!important}
+html.me-sys .ab2-ui .cp{color:#F0EEE9}
+/* About 2's paragraph: a touch larger and heavier, so it reads over the dots */
+html.me-sys .ab2-ui .fin{font-weight:460;font-size:clamp(23px,2.6vw,44px);line-height:1.22;max-width:28ch}
+html.me-sys .ab2-ui .fin .k{background:#8050ED}
+html.me-sys .ab2-ui .fin .k .abw{color:#F0EEE9!important}
+html.me-sys .me-yrs-w.in{color:#8050ED}
+html.me-sys .pf-i i,html.me-sys .br-mq i{border-radius:50%}
