@@ -69,7 +69,7 @@
     for (var i = 0; i < R.length; i++) {
       var r = R[i]; if (!vis(r)) { r.off = true; continue; }
       r.off = false; r.t += dt;                                  // each renderer keeps its own clock: resumes, never restarts
-      var t0r = now(); r.last = r.fn(r.t, dt, A); r.ms = now() - t0r; if (r.last !== false || r.always) any = true;
+      r.last = r.fn(r.t, dt, A); if (r.last !== false || r.always) any = true;
     }
     if (any && !RM) raf = requestAnimationFrame(frame);
   }
@@ -115,6 +115,15 @@
     if (P !== F.P || w !== F.w || h !== F.h || !F.rad) {
       F.P = P; F.w = w; F.h = h; F.cols = Math.ceil(w / P) + 1; F.rows = Math.ceil(h / P) + 1;
       F.rad = new Float32Array(F.cols * F.rows); F.vio = new Uint8Array(F.cols * F.rows); F.f = new Float32Array(F.cols * F.rows);
+      // (round 3) organic stippling: every cell gets a fixed, stable irregularity (no frame-to-frame jitter): an offset
+      // from its grid point, a size of its own, one of three inks and a dither threshold that decides how dense the
+      // texture has to be before it appears. Letters keep the regular grid; only the background is stippled.
+      var nC = F.cols * F.rows; F.jx = new Float32Array(nC); F.jy = new Float32Array(nC); F.sz = new Float32Array(nC); F.al = new Uint8Array(nC); F.dt = new Float32Array(nC);
+      for (var rq = 0; rq < F.rows; rq++) for (var cq = 0; cq < F.cols; cq++) {
+        var iq = rq * F.cols + cq, wx = vn(cq * 0.13 + 7.7, rq * 0.13) - 0.5, wy = vn(cq * 0.13, rq * 0.13 + 3.3) - 0.5;   // a soft warp shared by neighbours
+        F.jx[iq] = ((hash(cq + 0.31, rq + 0.77) - 0.5) * 0.62 + wx * 0.5) * P; F.jy[iq] = ((hash(cq + 0.59, rq + 0.13) - 0.5) * 0.62 + wy * 0.5) * P;
+        F.sz[iq] = 0.6 + Math.pow(hash(cq + 0.17, rq + 0.41), 1.6) * 0.8; F.al[iq] = Math.floor(hash(cq + 0.83, rq + 0.29) * 3); F.dt[iq] = hash(cq + 0.47, rq + 0.91);
+      }
       latC = Math.ceil(F.cols / LAT) + 2; latR = Math.ceil(F.rows / LAT) + 2; lat = new Float32Array(latC * latR);
     }
     var a = A, ph = a.phase, sy = (W.scrollY || 0) * 0.22, k = 0.003, n = latC * latR;
@@ -131,14 +140,15 @@
     var cov = 0.16 + a.energy * 0.3, q = LS[Math.min(n - 1, Math.floor((1 - cov) * n))];
     thrS = thrS < -1 ? q : thrS + (q - thrS) * 0.12;
     for (var j2 = 0; j2 < n; j2++) lat[j2] = T.sm(cl((LV[j2] + a.bass * (LB[j2] - 0.35) * 0.3 - thrS) / 0.16));
-    var rMax = P * T.dotMax / 2 * (0.45 + a.mid * 0.52), seed = Math.floor(now() / 90), hi = a.high, bt = a.beat, cap = P * 0.44;
+    var rMax = P * T.dotMax / 2 * (0.45 + a.mid * 0.52), tt = now() / 1000, hi = a.high, bt = a.beat, cap = P * 0.5;
     for (var r = 0; r < F.rows; r++) {
       var gy = r / LAT, y0 = Math.floor(gy), fy = gy - y0;
       for (var c = 0; c < F.cols; c++) {
         var gx = c / LAT, x0 = Math.floor(gx), fx = gx - x0, i0 = y0 * latC + x0;
         var f = (lat[i0] * (1 - fx) + lat[i0 + 1] * fx) * (1 - fy) + (lat[i0 + latC] * (1 - fx) + lat[i0 + latC + 1] * fx) * fy, i = r * F.cols + c;
-        var rd = rMax * f;
-        if (hi > 0.02 && rd > 0) rd *= 1 + (hash(c + seed * 0.37, r - seed * 0.11) - 0.5) * hi * 0.8;   // the highs: fine flicker
+        // stippled: where the texture is thin only some dots appear (each at its own threshold), at varied sizes
+        var rd = F.dt[i] < f * 1.35 ? rMax * (0.35 + 0.65 * f) * F.sz[i] : 0;
+        if (hi > 0.02 && rd > 0) rd *= 1 + (vn(c * 0.7 + tt * 3.1, r * 0.7 - tt * 2.3) - 0.5) * hi * 0.8;   // the highs: a fine, smooth shimmer (no random jumps)
         F.f[i] = f; F.rad[i] = rd > cap ? cap : rd;
         F.vio[i] = bt > 0.08 && f > 0.45 && hash(c * 1.7 + beatN, r * 0.9) < bt * 0.05 ? 1 : 0;
       }
@@ -147,6 +157,9 @@
   }
   // dots of the field per surface: ink on paper, paper on ink, ink on violet; accents violet (soft violet on violet)
   var FCOL = { paper: 'rgba(18,18,20,.16)', ink: 'rgba(240,238,233,.14)', violet: 'rgba(18,18,20,.2)', soft: 'rgba(18,18,20,.16)' };
+  // three inks per surface around the base strength (the stipple's opacity varies dot to dot)
+  var FC3 = {}; (function () { var base = { paper: [18, 18, 20, .16], ink: [240, 238, 233, .14], violet: [18, 18, 20, .2], soft: [18, 18, 20, .16] }, m = [0.62, 1, 1.38];
+    for (var k in base) { var b = base[k]; FC3[k] = m.map(function (x) { return 'rgba(' + b[0] + ',' + b[1] + ',' + b[2] + ',' + (b[3] * x).toFixed(3) + ')'; }); } })();
   var FVIO = { paper: 'rgba(128,80,237,.75)', ink: 'rgba(128,80,237,.85)', violet: 'rgba(187,166,245,.8)', soft: 'rgba(128,80,237,.7)' };
 
   // sections that draw the field themselves (on their own canvas, under their own content) own their part of the screen
@@ -219,15 +232,16 @@
      skip(x, y) lets the section keep its own content clear (in viewport coordinates). */
   function fieldDots(x, ox, oy, w, h, tone, skip, scale) {
     var Fd = field(), P = Fd.P, c0 = Math.max(0, Math.floor(ox / P)), c1 = Math.min(Fd.cols - 1, Math.ceil((ox + w) / P)), r0 = Math.max(0, Math.floor(oy / P)), r1 = Math.min(Fd.rows - 1, Math.ceil((oy + h) / P));
-    var ink = [], vio = [], sc = scale || 1;
+    var ink = [[], [], []], vio = [], sc = scale || 1;
     for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
       var i = r * Fd.cols + c, rd = Fd.rad[i] * sc; if (rd < 0.5) continue;
-      var X = c * P + P / 2, Y = r * P + P / 2;
+      var X = c * P + P / 2 + Fd.jx[i], Y = r * P + P / 2 + Fd.jy[i];
+      if (X < ox || X >= ox + w || Y < oy || Y >= oy + h) continue;   // dots belong to whoever owns the spot they land on
       if (skip && skip(X, Y)) continue;
       var k = att(X, Y, rd); if (k <= 0.05) continue; rd *= k * part(X, Y); if (rd < 0.5) continue;
-      (Fd.vio[i] ? vio : ink).push(PT[0] - ox, PT[1] - oy, rd);
+      (Fd.vio[i] ? vio : ink[Fd.al[i]]).push(PT[0] - ox, PT[1] - oy, rd);
     }
-    dots(x, ink, FCOL[tone] || FCOL.ink); dots(x, vio, FVIO[tone] || FVIO.ink);
+    var cs = FC3[tone] || FC3.ink; dots(x, ink[0], cs[0]); dots(x, ink[1], cs[1]); dots(x, ink[2], cs[2]); dots(x, vio, FVIO[tone] || FVIO.ink);
   }
 
   /* ---------- cursor, shared ---------- */
@@ -283,19 +297,19 @@
       if (!HOME) return legacy(t, a);   // About / CV keeps the approved texture of Deploy 17 unchanged
       // the owners' rectangles (sections that draw the field on their own canvas)
       var own = []; for (var o = 0; o < OWN.length; o++) { var rr = OWN[o](); if (rr && rr[3] > rr[1]) own.push(rr); }
-      var Fd = field(), P = Fd.P, L = { paper: [[], []], ink: [[], []], violet: [[], []], soft: [[], []] };
+      var Fd = field(), P = Fd.P, L = { paper: [[], [], [], []], ink: [[], [], [], []], violet: [[], [], [], []], soft: [[], [], [], []] };
       for (var r = 0; r < Fd.rows; r++) {
         var Y = r * P + P / 2, tn = TONES[Math.min(NB - 1, Math.max(0, Math.floor(Y / h * NB)))] || 'ink', bk = L[tn];
         for (var c = 0; c < Fd.cols; c++) {
           var i = r * Fd.cols + c, rd = Fd.rad[i]; if (rd < 0.5) continue;
-          var X = c * P + P / 2, mine = false;
-          for (var q = 0; q < own.length; q++) { var R0 = own[q]; if (X >= R0[0] && X < R0[2] && Y >= R0[1] && Y < R0[3]) { mine = true; break; } }
+          var X = c * P + P / 2 + Fd.jx[i], Y2 = Y + Fd.jy[i], mine = false;
+          for (var q = 0; q < own.length; q++) { var R0 = own[q]; if (X >= R0[0] && X < R0[2] && Y2 >= R0[1] && Y2 < R0[3]) { mine = true; break; } }
           if (mine) continue;
-          var k = att(X, Y, rd); if (k <= 0.05) continue; rd *= k * part(X, Y); if (rd < 0.5) continue;
-          bk[Fd.vio[i]].push(PT[0], PT[1], rd);
+          var k = att(X, Y2, rd); if (k <= 0.05) continue; rd *= k * part(X, Y2); if (rd < 0.5) continue;
+          bk[Fd.vio[i] ? 3 : Fd.al[i]].push(PT[0], PT[1], rd);
         }
       }
-      for (var tk in L) { dots(x, L[tk][0], FCOL[tk]); dots(x, L[tk][1], FVIO[tk]); }
+      for (var tk in L) { dots(x, L[tk][0], FC3[tk][0]); dots(x, L[tk][1], FC3[tk][1]); dots(x, L[tk][2], FC3[tk][2]); dots(x, L[tk][3], FVIO[tk]); }
       // a light paper grain, a little livelier with the highs; never over pictures
       var gi = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
       x.save(); x.globalAlpha = 0.11 + a.high * 0.09;
@@ -324,8 +338,8 @@
 
   var PROT = [];
   W.__meSys = { protect: function (els) { PROT = PROT.concat([].slice.call(els)); }, T: T, A: A, add: add, kick: kick, dots: dots, typeMask: typeMask, cur: cur, RM: RM, now: now,
-    tone: function () { return tone; }, field: field, fieldDots: fieldDots, att: att, part: part, PT: PT, own: function (fn) { OWN.push(fn); }, FCOL: FCOL, FVIO: FVIO,
-    dev: function (fn) { DEV = fn; kick(); }, _active: function () { return R.map(function (r) { return (r.el ? (r.el.className || r.el.id) : 'none') + ':' + (r.off ? 'off' : r.last) + ':' + (r.ms || 0).toFixed(1); }); }, _boxes: function () { return { B: boxes().slice(), els: AVS.map(function (e) { return e.className || e.tagName; }) }; } };
+    tone: function () { return tone; }, field: field, fieldDots: fieldDots, att: att, part: part, PT: PT, own: function (fn) { OWN.push(fn); }, FCOL: FCOL, FC3: FC3, FVIO: FVIO,
+    dev: function (fn) { DEV = fn; kick(); }, _active: function () { return R.map(function (r) { return (r.el ? (r.el.className || r.el.id) : 'none') + ':' + (r.off ? 'off' : r.last); }); }, _boxes: function () { return { B: boxes().slice(), els: AVS.map(function (e) { return e.className || e.tagName; }) }; } };
   H.classList.add('me-sys');
   var start = function () { if (D.body) ambient(); else D.addEventListener('DOMContentLoaded', ambient); };
   start();

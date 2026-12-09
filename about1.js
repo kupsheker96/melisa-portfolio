@@ -134,7 +134,7 @@
         S.dots(x, cr, TK ? TK.paper : '#F0EEE9');
       }
     }
-    var q = 0, qT = 0, lastW = 0;
+    var q = 0, qT = 0, lastW = 0, abT = -1e4;
     function target() { var r = sec.getBoundingClientRect(); return cl(-r.top / Math.max(1, sec.offsetHeight - W.innerHeight)); }
     function layout() {
       dpr = Math.min(1.5, W.devicePixelRatio || 1); Wd = st.clientWidth; Ht = st.clientHeight; small = Wd < 760;
@@ -147,6 +147,7 @@
     S.add(function (t, dt, a) {
       if (!R) return false;
       if (W.__meRolesFull) return false;   // fully under the violet roles screen: nothing of it shows
+      if (W.__meRolesOn) { if (t - abT < 33) return true; abT = t; }   // half covered by the rising violet: its paper and texture at ~30 fps, like the ambient layer
       uRaw = target(); var tq = remap(uRaw), d = tq - q; q = S.RM ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
       draw(q, t, a);
       return true;   // the field under it is alive (the loop only runs while the stage is on screen)

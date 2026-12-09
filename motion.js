@@ -1539,10 +1539,11 @@
        grow up from the bottom of the screen, staggered, until they close into a flat violet field (fast, ~40% of a
        screen of scroll). It holds while the roles change. Then, with the UI/UX card already in place underneath, the
        cells shrink back to dots from the top down and the layer lifts off the whole screen, revealing the card. */
-    var pan = D.querySelector('.me-yrs-s'), stw = D.querySelector('[data-inkroot] .stw, [data-inkroot] .ab1'), sts = stw && stw.querySelector('.sts, .ab1-st'), cards = D.getElementById('work'), lastK = '';
+    var stTop = null, pan = D.querySelector('.me-yrs-s'), stw = D.querySelector('[data-inkroot] .stw, [data-inkroot] .ab1'), sts = stw && stw.querySelector('.sts, .ab1-st'), cards = D.getElementById('work'), lastK = '';
     var pc = D.createElement('canvas'), px = pc.getContext('2d'); pc.className = 'me-yrs-cv'; pc.setAttribute('aria-hidden', 'true'); if (pan) pan.insertBefore(pc, pan.firstChild);
     var pdpr = Math.min(1.5, W.devicePixelRatio || 1), cw = 0, chh = 0, G = 40, gc = 0, gr = 0, thIn = null, thOut = null;
     var pbuild = function () {
+      if (MS && H.classList.contains('me-lite')) pdpr = 1;   // (round 3) slower devices draw the violet at 1x
       cw = W.innerWidth; chh = W.innerHeight; pc.width = Math.round(cw * pdpr); pc.height = Math.round(chh * pdpr);
       G = cw < 640 ? 9 : Math.max(11, Math.min(16, cw / 110)); gc = Math.ceil(cw / G) + 1; gr = Math.ceil(chh / G) + 1;   // a fine halftone grid
       thIn = new Float32Array(gc * gr); thOut = new Float32Array(gc * gr);
@@ -1556,18 +1557,41 @@
     // square cells, no checkerboard), each dot growing smoothly until the dots close into violet; once it is violet the
     // page's living field carries on over it. It draws on the shared loop, so it keeps time with the music.
     var MS = W.__meSys, pst = { gin: 0, gout: 0, on: false };
+    /* (Dec 9, round 3) the same picture, drawn far more cheaply: the cell geometry (distance to the bottom centre) is
+       cached per layout and the noise of the front is refreshed only when the texture phase has moved by a visible
+       step; the frame is skipped when nothing changed; and dots that are fully grown and surrounded by fully grown
+       dots (their union is a flat violet area) are filled as one rectangle per run of cells instead of one circle
+       each, so only the moving front is drawn dot by dot. */
+    var RG = null, rKey = '';
+    var rgeom = function (Gp) {
+      var gc2 = Math.ceil(cw / Gp) + 1, gr3 = Math.ceil(chh / Gp) + 1, n = gc2 * gr3, D0 = new Float32Array(n);
+      for (var r0 = 0; r0 < gr3; r0++) for (var c0 = 0; c0 < gc2; c0++) { var yy = (r0 + 0.5) / gr3, dx = ((c0 + 0.5) / gc2 - 0.5) * (cw / chh), dy = 1 - yy; D0[r0 * gc2 + c0] = Math.min(1, Math.sqrt(dx * dx * 0.5 + dy * dy) * 0.62); }
+      return { Gp: Gp, cw: cw, ch: chh, c: gc2, r: gr3, D0: D0, NZ: new Float32Array(n), K: new Float32Array(n), ph: -1 };
+    };
     var rdraw = function (gin, gout, a) {
       if (!thIn || cw !== W.innerWidth || chh !== W.innerHeight) pbuild();
       var Gp = MS.T.pitch(), Tk = MS.T, ph = a ? a.phase : 0;
+      if (!RG || RG.Gp !== Gp || RG.cw !== cw || RG.ch !== chh) { RG = rgeom(Gp); rKey = ''; }
+      var phq = Math.round(ph * 20) / 20, key = gin.toFixed(4) + '|' + gout.toFixed(4) + '|' + phq;
+      if (key === rKey) return; rKey = key;
       px.setTransform(pdpr, 0, 0, pdpr, 0, 0); px.clearRect(0, 0, cw, chh);
       if (gin >= 1 && gout <= 0) { px.fillStyle = '#8050ED'; px.fillRect(0, 0, cw, chh); return; }
-      var gc2 = Math.ceil(cw / Gp) + 1, gr3 = Math.ceil(chh / Gp) + 1, arr = [];
-      for (var r0 = 0; r0 < gr3; r0++) for (var c0 = 0; c0 < gc2; c0++) {
-        var yy = (r0 + 0.5) / gr3, dx = ((c0 + 0.5) / gc2 - 0.5) * (cw / chh), dy = 1 - yy, nz = Tk.fbm(c0 * 0.055 + ph * 0.2, r0 * 0.055) - 0.5;
-        var th = Math.min(1, Math.sqrt(dx * dx * 0.5 + dy * dy) * 0.62) + nz * 0.22, a0 = cl((gin * 1.45 - th) / 0.5);
-        var k0 = a0 * a0 * (3 - 2 * a0); if (k0 <= 0.02) continue;
-        arr.push(c0 * Gp + Gp / 2, r0 * Gp + Gp / 2, Gp * 0.75 * k0);
+      var gc2 = RG.c, gr3 = RG.r, D0 = RG.D0, NZ = RG.NZ, K = RG.K, arr = [];
+      if (RG.ph !== phq) { RG.ph = phq; for (var r1 = 0; r1 < gr3; r1++) for (var c1 = 0; c1 < gc2; c1++) NZ[r1 * gc2 + c1] = (Tk.fbm(c1 * 0.055 + phq * 0.2, r1 * 0.055) - 0.5) * 0.22; }
+      for (var i = 0; i < K.length; i++) { var a0 = cl((gin * 1.45 - D0[i] - NZ[i]) / 0.5); K[i] = a0 * a0 * (3 - 2 * a0); }
+      px.fillStyle = '#8050ED'; px.beginPath();
+      var FULL = 0.985;
+      for (var r0 = 0; r0 < gr3; r0++) {
+        var run = -1;
+        for (var c0 = 0; c0 <= gc2; c0++) {
+          var j = r0 * gc2 + c0, k0 = c0 < gc2 ? K[j] : 0;
+          var inner = c0 < gc2 && k0 >= FULL && (c0 === 0 || K[j - 1] >= FULL) && (c0 === gc2 - 1 || K[j + 1] >= FULL) && (r0 === 0 || K[j - gc2] >= FULL) && (r0 === gr3 - 1 || K[j + gc2] >= FULL);
+          if (inner) { if (run < 0) run = c0; continue; }
+          if (run >= 0) { px.rect(run * Gp - 0.5, r0 * Gp - 0.5, (c0 - run) * Gp + 1, Gp + 1); run = -1; }
+          if (c0 < gc2 && k0 > 0.02) arr.push(c0 * Gp + Gp / 2, r0 * Gp + Gp / 2, Gp * 0.75 * k0);
+        }
       }
+      px.fill();
       MS.dots(px, arr, '#8050ED');
     };
     var pdraw = function (gin, gout) {
@@ -1584,7 +1608,8 @@
     };
     var place = function () {
       if (!pan || !stw || !sts) return;
-      var vh = W.innerHeight, r = stw.getBoundingClientRect(), top = parseFloat(getComputedStyle(sts).top) || 0;
+      if (stTop === null) stTop = parseFloat(getComputedStyle(sts).top) || 0;   // (round 3) read once per layout, not on every scroll
+      var vh = W.innerHeight, r = stw.getBoundingClientRect(), top = stTop;
       var span = Math.max(1, stw.offsetHeight - sts.offsetHeight), at = (top - r.top) - (MS ? 0.885 : 0.84) * span;   // (round 2) after About 1's statement has left
       var p = RM ? (at > 0 ? 1 : 0) : cl(at / (vh * 0.45));
       var ct = cards ? cards.getBoundingClientRect().top : 1e9, q = ct <= 0 ? 1 : 0;   // (Dec 3) no lift-off: the UI/UX card rises over the violet as a card, which then hides
@@ -1600,16 +1625,15 @@
     if (MS) {
       var rT = -1e4;
       MS.add(function (t, dt, a) {
-        W.__meRolesFull = pst.on && pst.gin >= 1 && pst.gout <= 0;
+        W.__meRolesFull = pst.on && pst.gin >= 1 && pst.gout <= 0; W.__meRolesOn = pst.on;
         if (!pst.on) return false;
-        if (W.__meRolesFull) { if (pst.lk !== 'full') { pst.lk = 'full'; rdraw(1, 0, a); } return false; }   // flat violet: the ambient layer carries the field over it
-        if (pst.k === pst.lk && t - rT < 33) return true; rT = t;   // between scroll steps the front keeps drifting at ~30 fps
-        pst.lk = pst.k; rdraw(pst.gin, pst.gout, a); return true;
+        if (W.__meRolesFull) { if (pst.lk !== 'full') { pst.lk = 'full'; rKey = ''; rdraw(1, 0, a); } return false; }   // flat violet: the ambient layer carries the field over it
+        pst.lk = pst.k; rdraw(pst.gin, pst.gout, a); return true;   // redraws only when the scroll or the texture phase has moved
       });
       // while it is up, the roles screen draws the field itself (down to where the cards begin)
       MS.own(function () { if (!pst.on || W.__meRolesFull) return null; var ct = cards ? cards.getBoundingClientRect().top : W.innerHeight; return [0, 0, W.innerWidth, Math.max(0, Math.min(W.innerHeight, ct))]; });
     }
-    W.addEventListener('scroll', place, { passive: true }); W.addEventListener('resize', function () { lastK = ''; thIn = null; place(); }); place();
+    W.addEventListener('scroll', place, { passive: true }); W.addEventListener('resize', function () { lastK = ''; thIn = null; stTop = null; place(); }); place();
     D.addEventListener('visibilitychange', loop);
   }
 

@@ -60,7 +60,7 @@
       lastDraw = t;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = T.paper; x.fillRect(0, 0, Wd, Ht);
       var ph = a.phase, sh = Math.round(-hr.top * 0.4 / P), mx = S.cur.sx, my = S.cur.sy, act = S.cur.act, R0 = T.reach(), R2 = R0 * R0;
-      var ink = [], vio = [], amb = [], avio = [], rMax = P * T.dotMax / 2, fill = P * 0.74, Fd = S.field(), Fc = Fd.cols, Fn = Fd.rad.length;
+      var ink = [], vio = [], amb = [[], [], []], avio = [], rMax = P * T.dotMax / 2, fill = P * 0.74, Fd = S.field(), Fc = Fd.cols, Fn = Fd.rad.length;
       var waveY = function (xx) { return Ht * 0.64 + Math.sin(xx * 0.0036 + ph * 1.3) * Ht * (0.06 + a.bass * 0.07) + Math.sin(xx * 0.011 - ph * 0.8) * Ht * 0.02; };
       var bandW = Ht * (0.075 + a.mid * 0.05);
       for (var c = 0; c < cols; c++) {
@@ -87,13 +87,17 @@
           if (e > 0) fr = Math.max(fr, fill * sm(cl(e * 1.5 - (1 - Y / Ht) * 0.5)));   // the dark rises from the bottom
           if (fr < P * 0.08) {   // (Dec 9, round 2) no uniform grid: the page's living field, stepping back from the letters
             var fi = r * Fc + c; if (fi >= Fn) continue;
-            var g2 = Fd.rad[fi] * (1 - Math.min(1, halo * 1.6)) * (1 - near * 0.5); if (g2 >= 0.5) (Fd.vio[fi] ? avio : amb).push(px, py, g2);
+            var g2 = Fd.rad[fi] * (1 - Math.min(1, halo * 1.6)) * (1 - near * 0.5); if (g2 >= 0.5) (Fd.vio[fi] ? avio : amb[Fd.al[fi]]).push(px + Fd.jx[fi], py + Fd.jy[fi], g2);   // (round 3) stippled like the rest of the page
             continue;
           }
+          // (round 3) the sound field is background too: stippled with the page's stable offsets and sizes, easing back to
+          // the regular grid only where the dark closes in from the bottom (so the screen still closes cleanly)
+          var sf = 1 - (e > 0 ? sm(cl(fr / fill)) : 0), fj = r * Fc + c;
+          if (fj < Fn && sf > 0) { px += Fd.jx[fj] * 0.8 * sf; py += Fd.jy[fj] * 0.8 * sf; fr *= 1 + (Math.sqrt(Fd.sz[fj]) - 1) * sf; }
           ((a.beat > 0.15 && band > 0.3 && hash(c, r + Math.floor(t / 500)) < 0.1 * a.beat) ? vio : ink).push(px, py, fr);
         }
       }
-      S.dots(x, amb, S.FCOL.paper); S.dots(x, avio, S.FVIO.paper); S.dots(x, ink, T.ink); S.dots(x, vio, T.violet);
+      S.dots(x, amb[0], S.FC3.paper[0]); S.dots(x, amb[1], S.FC3.paper[1]); S.dots(x, amb[2], S.FC3.paper[2]); S.dots(x, avio, S.FVIO.paper); S.dots(x, ink, T.ink); S.dots(x, vio, T.violet);
       if (e > 0.985) { x.fillStyle = T.ink; x.fillRect(0, 0, Wd, Ht); }
       return true;
     };
@@ -119,7 +123,8 @@
     var cv = D.createElement('canvas'); cv.className = 'pf-cv me-fn'; cv.setAttribute('aria-hidden', 'true'); wm.appendChild(cv);
     var x = cv.getContext('2d'); if (!x) return;
     var dpr = 1, Wd = 0, Ht = 0, pt = 0, P = 10, cache = {}, cur = null, old = null, sw = 1, sw0 = 0, prin = S.RM ? 1 : 0, prT0 = 0, active = null, idle = { w: 'MELISA ERGANI' };
-    var words = [].slice.call(wm.querySelectorAll('.wmw')), MC = null;
+    var words = [].slice.call(wm.querySelectorAll('.wmw')), MC = null, OX = null, OY = null, VX = null, VY = null, moving = false;
+    cv.style.pointerEvents = 'none';   // the links above and around it keep their own hit areas
     var mask = function (sp) {
       var key = sp.w + (sp.arrow || ''); if (cache[key]) return cache[key];
       var tm = S.typeMask(Wd, Ht, P, function (o, font) {
@@ -145,7 +150,8 @@
       dpr = Math.min(1.5, W.devicePixelRatio || 1); pt = parseFloat(getComputedStyle(wm).paddingTop) || 0; Wd = wm.clientWidth; Ht = wm.clientHeight - pt;
       if (!Wd || Ht < 8) return false;
       cv.style.top = pt + 'px'; cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr); cv.style.width = Wd + 'px'; cv.style.height = Ht + 'px';
-      P = T.pitch(); cache = {}; cur = mask(active || idle); old = null; sw = 1; return true;
+      P = T.pitch(); cache = {}; cur = mask(active || idle); old = null; sw = 1;
+      var nC = cur.cols * cur.rows; OX = new Float32Array(nC); OY = new Float32Array(nC); VX = new Float32Array(nC); VY = new Float32Array(nC); return true;
     };
     var shape = function (sp) { if (!cur) return; old = cur; cur = mask(sp); sw0 = S.now(); sw = S.RM ? 1 : 0; S.kick(); };
     var cov = function (M, c, r) { return !M || c < 0 || r < 0 || c >= M.cols || r >= M.rows ? 0 : M[r * M.cols + c]; };
@@ -157,21 +163,30 @@
       if (prT0 && prin < 1) prin = cl((S.now() - prT0) / 1300);
       if (sw < 1) sw = cl((S.now() - sw0) / 520);
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, Wd, Ht);
-      var cols = cur.cols, rows = cur.rows, rMax = P * T.dotMax / 2 * (1 + a.bass * 0.04), ink = [], vio = [], R0 = T.reach(), R2 = R0 * R0, act = S.cur.act, mx = S.cur.sx - b.left, my = S.cur.sy - b.top;
+      /* (round 3) the cursor: every dot within a wide, soft radius (a smooth falloff, no hard edge) is pushed gently away
+         from the pointer and grows a little; each dot sits on its own spring (slightly under-damped), so it follows the
+         pointer smoothly and settles back into the letter with a small elastic give when the pointer moves on. The
+         push is capped at just over a dot, so the letters stay whole and readable. The beat's shiver adds on top. */
+      var cols = cur.cols, rows = cur.rows, rMax = P * T.dotMax / 2 * (1 + a.bass * 0.04), ink = [], R0 = T.reach() * 1.6, R2 = R0 * R0, act = S.cur.act, mx = S.cur.sx - b.left, my = S.cur.sy - b.top, kS = 1 - Math.exp(-dt / 55), damp = Math.exp(-dt / 70), mv = false;
       for (var c = 0; c < cols; c++) {
         var cx0 = c / cols, prc = prin >= 1 ? 1 : sm(cl(prin * 1.6 - cx0 * 0.6)), swc = sw >= 1 ? 1 : sm(cl(sw * 1.6 - cx0 * 0.6));
         for (var r = 0; r < rows; r++) {
           var m = cov(cur, c, r); if (swc < 1) m = cov(old, c, r) * (1 - swc) + m * swc;
-          if (m <= 0.04) continue;
-          var X = c * P + P / 2, Y = r * P + P / 2, near = 0;
-          if (act > 0.01) { var dx = X - mx, dy = Y - my, d2 = dx * dx + dy * dy; if (d2 < R2) near = (1 - Math.sqrt(d2) / R0) * act; }
-          var rad = rMax * Math.min(1, m * 1.25) * prc * (1 + near * 0.12); if (rad < 0.4) continue;
-          if (a.beat > 0.2 && (r & 1)) X += (hash(c, r) - 0.5) * P * 0.25 * a.beat;   // half the landing's shiver
-          ink.push(X, Y, rad);
+          var j = r * cols + c;
+          if (m <= 0.04) { OX[j] = OY[j] = VX[j] = VY[j] = 0; continue; }
+          var X = c * P + P / 2, Y = r * P + P / 2, fall = 0, tx = 0, ty = 0;
+          if (act > 0.01) { var dx = X - mx, dy = Y - my, d2 = dx * dx + dy * dy; if (d2 < R2) { var d = Math.sqrt(d2) || 1, u = 1 - d / R0; fall = u * u * (3 - 2 * u) * act; var push = fall * P * 1.15; tx = dx / d * push; ty = dy / d * push; } }
+          if (!S.RM) {
+            VX[j] = (VX[j] + (tx - OX[j]) * kS) * damp; VY[j] = (VY[j] + (ty - OY[j]) * kS) * damp; OX[j] += VX[j]; OY[j] += VY[j];
+            if (!mv && (Math.abs(VX[j]) + Math.abs(VY[j]) > 0.02 || Math.abs(OX[j] - tx) + Math.abs(OY[j] - ty) > 0.05)) mv = true;
+          }
+          var rad = rMax * Math.min(1, m * 1.25) * prc * (1 + fall * 0.12); if (rad < 0.4) continue;
+          var sx = 0; if (a.beat > 0.2 && (r & 1)) sx = (hash(c, r) - 0.5) * P * 0.25 * a.beat;   // half the landing's shiver
+          ink.push(X + OX[j] + sx, Y + OY[j], rad);
         }
       }
-      S.dots(x, ink, T.ink);
-      return prin < 1 || sw < 1 || a.on > 0.05 || act > 0.01;
+      S.dots(x, ink, T.ink); moving = mv;
+      return prin < 1 || sw < 1 || a.on > 0.05 || act > 0.01 || mv;
     };
     var leaveT = 0;
     items.forEach(function (it) {
