@@ -99,4 +99,32 @@
     try { D.fonts.load('800 80px Archivo').then(go, go); } catch (err) { go(); }
     var rt; W.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 150); });
   };
+
+  /* Stage 3, the cards' images: no more pixel dissolve. Each preview opens with an editorial mask (it is uncovered from
+     the bottom edge up, its image settling from a slight zoom), in reading order, once its card is on screen; while
+     the page scrolls, every image drifts a few percent inside its frame. The pictures themselves are never filtered,
+     and the ambient texture is cut out over them. */
+  var cardsInit = function () {
+    var ts = [].slice.call(D.querySelectorAll('.cc-vis .cc-t')).filter(function (t) { return !t.closest('x-dc'); });
+    if (!ts.length) return false;
+    S.protect(ts);
+    H.classList.add('me-rv');
+    if (S.RM || !('IntersectionObserver' in W)) { ts.forEach(function (t) { t.classList.add('rv'); }); return true; }
+    // watch each card's image row (a tile's own closed mask would hide it from the observer)
+    var rowsV = [].slice.call(D.querySelectorAll('.cc-vis')).filter(function (v) { return !v.closest('x-dc'); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) {
+      if (!en.isIntersecting) return; io.unobserve(en.target);
+      [].slice.call(en.target.querySelectorAll('.cc-t')).forEach(function (t, i) { t.style.setProperty('--rvd', (0.1 + i * 0.09).toFixed(2) + 's'); t.classList.add('rv'); });
+    }); }, { threshold: 0.15 });
+    rowsV.forEach(function (v) { io.observe(v); });
+    var ims = ts.map(function (t) { return t.querySelector('img'); }).filter(Boolean), lastY = -1;
+    S.add(function () {
+      var y = W.scrollY; if (y === lastY) return false; lastY = y; var vh = W.innerHeight;
+      for (var i = 0; i < ims.length; i++) { var b = ims[i].parentNode.getBoundingClientRect(); if (b.bottom < 0 || b.top > vh) continue;
+        var k = ((b.top + b.height / 2) / vh - 0.5); ims[i].style.setProperty('--py', (k * -4).toFixed(2) + '%'); }
+      return false;
+    }, D.querySelector('.cc'));
+    return true;
+  };
+  var tries = 0; (function wait() { if (!cardsInit() && tries++ < 200) setTimeout(wait, 50); })();
 })();

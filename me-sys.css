@@ -9,3 +9,21 @@ html.me-sys.me-pz.me-pz-l nav[aria-label="Main"] .nb:not(:hover):not(:focus-visi
 html.me-sys.me-pz.me-pz-l nav[aria-label="Main"] .nb:hover{background:#F0EEE9 !important}
 html.me-sys.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:hover{background:#F0EEE9}
 html.me-sys.me-pz .me-hm{color:rgba(18,18,20,.62)}
+
+/* ---------- Stage 3: the work cards ---------- */
+/* long names (Industrial Design, Social & Campaign Design) wrap onto two lines at the same oversized scale */
+html.me-sys .cc-h{font-size:clamp(48px,7.4vw,140px);line-height:.86;max-width:11ch}
+/* project names get their one-line descriptor */
+html.me-sys .cc-nm{display:flex;flex-direction:column;gap:5px;min-width:0}
+html.me-sys .cc-ds{font:400 12.5px/1.3 'Archivo',sans-serif;letter-spacing:0;opacity:.66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){html.me-sys .cc-ds{white-space:normal;font-size:12px}}
+/* previews: an editorial mask from the bottom edge, the image settling from a slight zoom; sharp, never filtered */
+html.me-rv .cc-vis .cc-t{clip-path:inset(100% 0 0 0);transition:clip-path 1.05s var(--ease-me) var(--rvd,0s),opacity .5s var(--ease-me),transform .6s var(--ease-me)}
+html.me-rv .cc-vis .cc-t.rv{clip-path:inset(0 0 0 0)}
+html.me-rv .cc-vis .cc-t img{transform:translate3d(0,var(--py,0%),0) scale(1.1);transition:transform 1.4s var(--ease-me) var(--rvd,0s)}
+html.me-rv .cc-vis .cc-t.rv img{transform:translate3d(0,var(--py,0%),0) scale(1.06)}
+/* hovering a project name: the other previews step back by opacity alone, the chosen one lifts a little */
+html.me-sys .cc-card.pv .cc-t{opacity:.36;filter:none !important}
+html.me-sys .cc-card.pv .cc-t.on{opacity:1;filter:none !important;transform:translateY(-10px)}
+html.me-sys .me-dust{display:none !important}
+@media (prefers-reduced-motion:reduce){html.me-rv .cc-vis .cc-t{clip-path:none;transition:none}html.me-rv .cc-vis .cc-t img{transform:none;transition:none}}

@@ -1678,7 +1678,7 @@
   function cards() {
     var cs = [].slice.call(D.querySelectorAll('.cc-card')), sec = D.querySelector('.cc');
     if (!cs.length || !sec || !LIVE || RM) return;
-    dustImgs();   // (Nov 25) replaces the pixel reveal
+    if (!W.__meSys) dustImgs();   // (Nov 25) replaces the pixel reveal; (Dec 9) Home uses clean mask reveals from me-home.js
     cardLife(cs);
     headIn(cs);
   }

@@ -158,6 +158,8 @@
       var gi = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
       x.save(); x.globalAlpha = (tone === 'ink' ? 0.3 : 0.32) * (0.7 + a.high * 0.6);
       x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gi]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
+      // the texture never sits on project imagery: their rectangles are cut out of it
+      for (var q = 0; q < PROT.length; q++) { var b = PROT[q].getBoundingClientRect(); if (b.bottom > 0 && b.top < h && b.right > 0 && b.left < w && b.width) x.clearRect(b.left, b.top, b.width, b.height); }
       return !still;
     });
     // slower computers: if the page can't hold 30 fps once settled, the texture stands still
@@ -166,7 +168,8 @@
     else setTimeout(function () { if (D.hidden) return; var n = 0, t1 = now(); (function p() { n++; if (now() - t1 < 2000) requestAnimationFrame(p); else if (n / 2 < 30) lite(); })(); }, 9000);
   }
 
-  W.__meSys = { T: T, A: A, add: add, kick: kick, dots: dots, typeMask: typeMask, cur: cur, RM: RM, now: now, tone: function () { return tone; } };
+  var PROT = [];
+  W.__meSys = { protect: function (els) { PROT = PROT.concat([].slice.call(els)); }, T: T, A: A, add: add, kick: kick, dots: dots, typeMask: typeMask, cur: cur, RM: RM, now: now, tone: function () { return tone; } };
   H.classList.add('me-sys');
   var start = function () { if (D.body) ambient(); else D.addEventListener('DOMContentLoaded', ambient); };
   start();
