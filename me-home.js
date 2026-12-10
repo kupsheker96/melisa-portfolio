@@ -14,7 +14,7 @@
 
   S.hero = function (hb) {
     // (round 4) hero concepts for comparison: ?hero=a / b / c (me-hero-lab.js); without it, the Deploy 19 landing
-    if (S.heroLab && /[?&]hero=[abc]\b/.test(location.search)) return S.heroLab(hb);
+    if (S.heroLab && /[?&]hero=[abc1-4]\b/.test(location.search)) return S.heroLab(hb);
     var host = hb.closest('.mainc') || D.body, top = D.getElementById('top') || hb;
     var cv = D.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); cv.className = 'me-lf me-hero-cv'; host.insertBefore(cv, host.firstChild);
     var x = cv.getContext('2d'); if (!x) return;

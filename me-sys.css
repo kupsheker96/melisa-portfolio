@@ -114,3 +114,6 @@ html.me-home .me-id-t{font:400 11px/1.2 'JetBrains Mono',ui-monospace,monospace;
 .hc-b .hc-r span{display:inline-block;transform-origin:50% 100%;will-change:transform}
 html.me-hc .me-pfb{touch-action:pan-y}
 html.me-rv .cc-vis .cc-t.rvd img{transition:none}
+/* round 5 hero compositions: the artwork is grabbed and pulled */
+html.me-hc-1 #top,html.me-hc-2 #top,html.me-hc-3 #top,html.me-hc-4 #top{cursor:grab}
+html.me-hc-drag,html.me-hc-drag *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
