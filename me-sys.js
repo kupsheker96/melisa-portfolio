@@ -165,7 +165,7 @@
   // sections that draw the field themselves (on their own canvas, under their own content) own their part of the screen
   var OWN = [];
   // readable content the field steps back from (feathered), and pictures it never touches
-  var AVS = [], AVQ = '.me-id,nav[aria-label="Main"],.me-mu,.cc-hd,.cc-tx,.me-arw,.me-yrs-t,.pf-band,.br-mq,.foot .fstate > div:first-child,.fgrid,.wmark,.foot > div:last-child,.ab1-ui .pg p,.ab1-ui .hd,.ab1-ui .ct,.ab2-ui .hd,.ab2-ui .cp,.ab2-ui .fin,[data-avoid]', avT = -1e4, BX = [], bxId = -1;
+  var AVS = [], AVQ = '.mw .mw-x,.me-id,nav[aria-label="Main"],.me-mu,.cc-hd,.cc-tx,.me-arw,.me-yrs-t,.pf-band,.br-mq,.foot .fstate > div:first-child,.fgrid,.wmark,.foot > div:last-child,.ab1-ui .pg p,.ab1-ui .hd,.ab1-ui .ct,.ab2-ui .hd,.ab2-ui .cp,.ab2-ui .fin,[data-avoid]', avT = -1e4, BX = [], bxId = -1;
   // the boxes are the text itself (each element holding words), so the field shows between lines, rows and columns
   var hasText = function (e) { for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return true; return false; };
   var WHOLE = /^(P|H1|H2|H3|BUTTON|SVG)$/;
