@@ -3,6 +3,8 @@
 
 /* ---------- while the intro runs ---------- */
 html.mil-pre,html.mil-on{overflow:hidden}
+html.mil-pre,html.mil-pre body,html.mil-on body{background:#F0EEE9}
+html.mil-pre .mainc,html.mil-on .mainc{background:#F0EEE9 !important}
 html.mil-pre .mainc > *:not(.me-lf),html.mil-pre .me-mu,html.mil-pre .me-id,
 html.mil-on .mainc > *:not(.me-lf):not(nav),html.mil-on .me-mu,html.mil-on .me-id,html.mil-on nav[aria-label="Main"]{opacity:0 !important;pointer-events:none !important}
 html.mil-on .me-film{opacity:.6}

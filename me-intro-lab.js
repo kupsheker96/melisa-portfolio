@@ -64,6 +64,12 @@
 
   /* ---------- the intro ---------- */
   var FULL = mode === 'full', MIN = FULL ? 1100 : 380, TR = FULL ? 850 : 600, CAP = 4200, t0 = now();
+  // A (approved, Dec 12): one choreography on one clock. Progress runs on a planned sine curve held back only by real
+  // readiness; at 100 the identity is left to be read; then the count sinks away as the row rises, while the name
+  // resolves from its soft tonal field into the fine print across both moments. Returning visitors get the same in brief.
+  var A_ = { start: FULL ? 320 : 120, pd: FULL ? 2150 : 700, hold: FULL ? 650 : 200, rise: FULL ? 1300 : 850, res: FULL ? 1750 : 950, tv: 0, last: 0, tL: 0 };
+  var sine = function (x) { x = cl(x); return 0.5 - 0.5 * Math.cos(Math.PI * x); };
+  var EASE = 'cubic-bezier(.65,0,.25,1)', EASE_OUT = 'cubic-bezier(.22,.61,.36,1)';
   var fonts = 0, loaded = 0, skip = false, done = false, ov = null, P = {}, raf = 0;
   try { D.fonts.ready.then(function () { fonts = 1; }); } catch (e) { fonts = 1; }
   setTimeout(function () { fonts = 1; }, 2500);
@@ -80,6 +86,9 @@
 
   var build = function () {
     ov = D.createElement('div'); ov.className = 'mil-ov mil-ov-' + K; ov.setAttribute('aria-hidden', 'true'); D.body.appendChild(ov);
+    // a soft opening: the screen starts as plain paper and the composition surfaces out of it (no dark frame first)
+    ov.style.background = '#F0EEE9'; ov.style.transition = 'background-color ' + (FULL ? 1300 : 500) + 'ms cubic-bezier(.22,.61,.36,1)';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ov.style.backgroundColor = 'rgba(240,238,233,0)'; }); });
     var sr = D.createElement('div'); sr.className = 'mil-sr'; sr.setAttribute('role', 'status'); sr.textContent = 'Loading Melisa Ergani, portfolio'; D.body.appendChild(sr); P.sr = sr;
     var vw = W.innerWidth, vh = W.innerHeight, pad = Math.max(16, Math.min(56, vw * 0.04)), small = vw < 640;
     var nameTxt = (D.querySelector('.me-id-n') || {}).textContent || 'Melisa Ergani', titleTxt = (D.querySelector('.me-id-t') || {}).textContent || 'UI/UX & Visual Designer';
@@ -93,13 +102,14 @@
       P.items = [];
       var copyOf = function (src, txt) {
         if (!src) return; var r = src.getBoundingClientRect(), cs = getComputedStyle(src), c = el('mil-w', null, P.row);
-        c.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;font:' + cs.fontWeight + ' ' + cs.fontSize + '/' + cs.lineHeight + ' ' + cs.fontFamily + ';font-stretch:' + cs.fontStretch + ';letter-spacing:' + cs.letterSpacing + ';color:' + (src.classList.contains('me-id-t') ? 'rgba(18,18,20,.66)' : '#121214') + ';opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1);font-synthesis:none';
+        c.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;font:' + cs.fontWeight + ' ' + cs.fontSize + '/' + cs.lineHeight + ' ' + cs.fontFamily + ';font-stretch:' + cs.fontStretch + ';letter-spacing:' + cs.letterSpacing + ';color:' + (src.classList.contains('me-id-t') ? 'rgba(18,18,20,.66)' : '#121214') + ';opacity:0;transform:translateY(10px);transition:opacity .9s cubic-bezier(.22,.61,.36,1),transform 1s cubic-bezier(.22,.61,.36,1);font-synthesis:none';
         c.innerHTML = txt; c.__x = r.left; P.items.push(c);
       };
       copyOf(D.querySelector('.me-id-n'), nameTxt); copyOf(D.querySelector('.me-id-t'), titleTxt);
       var mb = D.querySelector('.me-mu .me-mb'); if (mb) copyOf(mb, '<span style="display:inline-flex;gap:2px;align-items:flex-end;height:9px;margin-right:9px;vertical-align:baseline">' + '<i style="width:1px;height:3px;background:currentColor"></i><i style="width:1px;height:7px;background:currentColor"></i><i style="width:1px;height:5px;background:currentColor"></i><i style="width:1px;height:8px;background:currentColor"></i><i style="width:1px;height:4px;background:currentColor"></i>'.replace(/<i /g, '<i ') + '</span>' + (small ? '' : ((D.querySelector('.me-mu .me-t3') || {}).textContent || '')));
       bar.links.forEach(function (a) { var nt = a.querySelector('.nt'); copyOf(a, '<span style="font:400 9px/1 JetBrains Mono,monospace;opacity:.55;margin-right:6px">' + ((a.querySelector('.mil-ix') || {}).textContent || '') + '</span>' + (nt ? nt.textContent : '')); });
-      P.pct = el('mil-pct'); P.pct.style.cssText = 'right:' + (pad - 2) + 'px;bottom:' + Math.round(vh * 0.05) + 'px;font-size:' + Math.round(Math.min(220, Math.max(84, vw * 0.12))) + 'px;transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .5s ease'; P.ds = digits(P.pct);
+      P.pct = el('mil-pct'); P.pct.style.cssText = 'right:' + (pad - 2) + 'px;bottom:' + Math.round(vh * 0.05) + 'px;font-size:' + Math.round(Math.min(220, Math.max(84, vw * 0.12))) + 'px;opacity:0;transform:translateY(12%);transition:opacity 1s cubic-bezier(.22,.61,.36,1),transform 1.1s cubic-bezier(.22,.61,.36,1)'; P.ds = digits(P.pct);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { P.pct.style.opacity = '1'; P.pct.style.transform = 'none'; }); });
       P.pctS = D.createElement('span'); P.pctS.textContent = '%'; P.pctS.style.cssText = 'font-size:.62em;vertical-align:top;margin-left:.04em'; P.pct.appendChild(P.pctS);
     } else if (K === 'b') {
       P.n = el('mil-n'); P.n.style.cssText = 'left:' + pad + 'px;bottom:' + (small ? 64 : 58) + 'px;top:auto;font-size:' + (small ? 22 : 30) + 'px;font-stretch:90%;filter:blur(8px);opacity:0;transition:filter .9s ease,opacity .9s ease'; P.n.textContent = nameTxt;
@@ -137,13 +147,22 @@
     raf = 0; if (done || !IN) return;
     var t = now() - t0, hero = IN.ready || t > 1500 ? 1 : 0, ld = loaded || t > 2200 ? 1 : 0;
     var r = t > CAP ? 1 : 0.15 + 0.5 * fonts + 0.35 * hero, lin = skip ? 1 : sm(cl(t / MIN)) * 0.5 + cl(t / MIN) * 0.5;
-    var target = Math.min(r, lin); if (target > IN.p) IN.p = Math.min(target, IN.p + Math.max((target - IN.p) * (skip ? 0.35 : 0.2), 0.012));   // eases in, but never crawls at the end
+    var target = Math.min(r, lin); if (K !== 'a' && target > IN.p) IN.p = Math.min(target, IN.p + Math.max((target - IN.p) * (skip ? 0.35 : 0.2), 0.012));   // eases in, but never crawls at the end
     var p = IN.p, v = Math.floor(p * 100);
     if (K === 'a') {
+      var dtA = A_.last ? Math.min(64, t - A_.last) : 16; A_.last = t; A_.tv += dtA * (skip ? 4 : 1);
+      var plan = sine((A_.tv - A_.start) / A_.pd), tgt = Math.min(plan, t > CAP ? 1 : r);
+      IN.p += (tgt - IN.p) * (1 - Math.exp(-dtA / 110)); if (tgt >= 1 && IN.p > 0.9985) IN.p = 1;
+      p = IN.p; v = Math.floor(p * 100);
       P.line.style.transform = 'scaleX(' + p.toFixed(4) + ')'; setDigits(P.ds, v);
       var lx = Math.max(16, Math.min(56, W.innerWidth * 0.04)) + p * (W.innerWidth - 2 * Math.max(16, Math.min(56, W.innerWidth * 0.04)));
       P.items.forEach(function (c) { if (lx > c.__x + 8) { c.style.opacity = '1'; c.style.transform = 'none'; } });
-      IN.rev = 0.2 + 0.5 * sm(p * 1.2); IN.soft = 1; IN.fld = sm(p * 1.2);   // the whole name, softly, resolving only at the end
+      var fi = sm(t / 1100); IN.rev = (0.18 + 0.5 * sine(p)) * fi; IN.soft = 1; IN.fld = sine(p * 1.15) * fi;   // the whole name, softly, emerging
+      if (p >= 1) {
+        if (!A_.tL) { A_.tL = t; heroResolve(); if (P.sr) P.sr.textContent = 'Loaded'; }
+        if (t - A_.tL >= A_.hold) return finish(false);   // a moment to read the name and title before they travel
+      }
+      raf = requestAnimationFrame(tick); return;
     } else if (K === 'b') {
       setDigits(P.ds, v); if (p > 0.08) { P.n.style.filter = 'blur(0)'; P.n.style.opacity = '1'; } if (p > 0.2) { P.t.style.filter = 'blur(0)'; P.t.style.opacity = '1'; }
       IN.rev = sm(p) * 0.98; IN.fld = sm(p * 1.1); IN.soft = 0.35 * (1 - p); IN.k = 0.9 * sm((p - 0.62) / 0.3);   // the dots flow together as it nears the end
@@ -157,6 +176,14 @@
     raf = requestAnimationFrame(tick);
   };
 
+  var heroResolve = function () {
+    if (!IN) return; var T0 = now(), from = { rev: IN.rev, fld: IN.fld };
+    (function f() {
+      if (!IN || IN.phase === 'done') return; var e = sine((now() - T0) / A_.res);
+      IN.rev = from.rev + (1 - from.rev) * e; IN.soft = 1 - e; IN.fld = from.fld + (1 - from.fld) * e;
+      if (e < 1) requestAnimationFrame(f);
+    })();
+  };
   var finish = function (forced) {
     if (done) return; done = true; cancelAnimationFrame(raf);
     var parts = setupBar(true) || [], id = D.querySelector('.me-id'), idn = D.querySelector('.me-id-n'), idt = D.querySelector('.me-id-t'), mu = D.querySelector('.me-mu');
@@ -164,7 +191,7 @@
     if (IN) IN.phase = 'leave';
     if (P.sr) P.sr.textContent = 'Loaded';
     // the landing resolves while the parts travel
-    (function settle() {
+    if (K !== 'a' || forced) (function settle() {
       if (!IN) return; var u = cl((now() - T0) / (TR * (K === 'c' ? 1 : 0.8))), e = sm(u);
       IN.rev = from.rev + (1 - from.rev) * e; IN.soft = from.soft * (1 - e); IN.fld = from.fld + (1 - from.fld) * e; IN.k = from.k * (1 - sm(u * 1.3));
       if (K === 'c') IN.order = 'sweep';
@@ -188,13 +215,15 @@
     };
     var D1 = TR * 0.85;
     if (K === 'a') {
-      P.pct.style.transform = 'translateY(35%)'; P.pct.style.opacity = '0';
+      P.pct.style.transition = 'transform ' + (A_.rise * 0.8) + 'ms ' + EASE + ',opacity ' + (A_.rise * 0.6) + 'ms ' + EASE_OUT;
+      P.pct.style.transform = 'translateY(28%)'; P.pct.style.opacity = '0';   // the count sinks away as the bar rises
       P.items.forEach(function (c) { c.style.opacity = '1'; c.style.transform = 'none'; });
-      if (P.row.animate) P.row.animate([{ transform: 'translateY(' + P.dy + 'px)' }, { transform: 'translateY(0)' }], { duration: D1, delay: 140, easing: 'cubic-bezier(.7,0,.16,1)', fill: 'forwards' });
+      D1 = A_.rise;
+      if (P.row.animate) P.row.animate([{ transform: 'translateY(' + P.dy + 'px)' }, { transform: 'translateY(0)' }], { duration: D1, delay: 120, easing: EASE, fill: 'forwards' });
       setTimeout(function () {
         swap(); P.row.style.opacity = '0';
         swapIn([id, mu, bar.rule].concat(bar.links)); end();
-      }, 140 + D1 + 40);
+      }, 120 + D1 + 30);
     } else if (K === 'b') {
       P.pct.style.transition = 'opacity .4s ease,filter .4s ease'; P.pct.style.opacity = '0'; P.pct.style.filter = 'blur(6px)'; P.lab.style.transition = 'opacity .3s ease'; P.lab.style.opacity = '0';
       fly(P.n, idn, D1, 80); fly(P.t, idt, D1, 130);
