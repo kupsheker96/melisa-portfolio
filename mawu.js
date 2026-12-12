@@ -122,3 +122,22 @@
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* Phase 3: load the 3D anatomy viewer only when it is about to be seen, and only where a model file is set. */
+(function () {
+  'use strict';
+  var D = document, W = window, tries = 0;
+  function boot() {
+    var figs = Array.prototype.filter.call(D.querySelectorAll('.mw-3d[data-mw-glb]'), function (f) { return !f.closest('x-dc'); });
+    if (!figs.length) { if (++tries < 120 && !D.querySelector('[data-inkroot] #m-anatomy')) setTimeout(boot, 50); return; }
+    if (!('IntersectionObserver' in W)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return; io.unobserve(e.target);
+        import('./mawu-3d.js').then(function (m) { m.mount(e.target); }, function () { /* the drawing stays */ });
+      });
+    }, { rootMargin: '600px 0px' });
+    figs.forEach(function (f) { io.observe(f); });
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})();

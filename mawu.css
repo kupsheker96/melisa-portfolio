@@ -216,3 +216,19 @@ html.mw-motion [data-mw-rv="fig"].is-in img{transform:none}
   html.mw-page .mw-draw path{stroke-dasharray:none!important}
   html.mw-page .mw-wipe img{-webkit-mask-image:none!important;mask-image:none!important}
 }
+
+/* ---------- Phase 3: interactive 3D anatomy ---------- */
+/* Inactive until a figure carries data-mw-glb and the model loads; until then the drawing shows as before. */
+html.mw-page .mw-3d-box{position:relative}
+html.mw-page .mw-3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;opacity:0;transition:opacity .6s ease;outline:none}
+html.mw-page .mw-3d-cv:active{cursor:grabbing}
+html.mw-page .mw-3d-on > img{transition:opacity .6s ease;opacity:0}
+html.mw-page .mw-3d-on > .mw-3d-cv{opacity:1}
+html.mw-page .mw-3d-ui{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:12px;font-size:11px;color:var(--mw-mute)}
+html.mw-page .mw-3d-ui label{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+html.mw-page .mw-3d-ui input[type=range]{flex:1;accent-color:var(--mw-v);min-width:120px}
+html.mw-page .mw-3d-reset{font:inherit;color:var(--mw-ink);background:none;border:0;border-bottom:1px solid var(--mw-rule);padding:4px 0;cursor:pointer}
+html.mw-page .mw-3d-reset:focus-visible,html.mw-page .mw-parts li.is-live:focus-visible{outline:2px solid var(--mw-v);outline-offset:3px}
+html.mw-page .mw-parts li.is-live{cursor:pointer;transition:color .25s ease}
+html.mw-page .mw-parts li.is-hot{color:var(--mw-v)}
+@media (prefers-reduced-motion:reduce){html.mw-page .mw-3d-cv,html.mw-page .mw-3d-on > img{transition:none}}
