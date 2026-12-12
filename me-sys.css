@@ -1,0 +1,119 @@
+/* me-sys (Dec 9): tokens and the ambient layer for Home and About / CV only (project pages never load this file) */
+html.me-sys{--paper:#F0EEE9;--ink:#121214;--vio:#8050ED;--vio-soft:#BBA6F5;--neutral:#858589;--ease-me:cubic-bezier(.65,0,.35,1)}
+.me-amb{position:fixed;inset:0;width:100vw;height:100vh;z-index:955;pointer-events:none}
+/* (round 4) the film: fixed over the homepage, never takes the pointer */
+.me-film{position:fixed;inset:0;width:100vw;height:100vh;z-index:955;pointer-events:none}
+@media print{.me-film{display:none !important}}
+html.me-sys .atmos-grain,html.me-sys .mi-grain{display:none !important}
+@media print{.me-amb{display:none !important}}
+/* the landing is paper now (it was #dfdfdb): the bar, the player and the intro follow it */
+html.me-sys.me-pz.intro2 .mainc{background:#F0EEE9 !important}
+html.me-sys.me-pz.me-pz-l nav[aria-label="Main"] .nb:not(:hover):not(:focus-visible),html.me-sys.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:not(:hover){background:#F0EEE9}
+html.me-sys.me-pz.me-pz-l nav[aria-label="Main"] .nb:hover{background:#F0EEE9 !important}
+html.me-sys.me-pz.me-pz-l.me-mu-top .me-mu .me-mb:hover{background:#F0EEE9}
+html.me-sys.me-pz .me-hm{color:rgba(18,18,20,.62)}
+
+/* ---------- Stage 3: the work cards ---------- */
+/* long names (Industrial Design, Social & Campaign Design) wrap onto two lines at the same oversized scale */
+html.me-sys .cc-h{font-size:clamp(48px,7.4vw,140px);line-height:.86;max-width:11ch}
+/* project names get their one-line descriptor */
+html.me-sys .cc-nm{display:flex;flex-direction:column;gap:5px;min-width:0}
+html.me-sys .cc-ds{font:400 12.5px/1.3 'Archivo',sans-serif;letter-spacing:0;opacity:.66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){html.me-sys .cc-ds{white-space:normal;font-size:12px}}
+/* previews: an editorial mask from the bottom edge, the image settling from a slight zoom; sharp, never filtered */
+html.me-rv .cc-vis .cc-t{clip-path:inset(100% 0 0 0);transition:clip-path 1.05s var(--ease-me) var(--rvd,0s),opacity .5s var(--ease-me),transform .6s var(--ease-me)}
+html.me-rv .cc-vis .cc-t.rv{clip-path:inset(0 0 0 0)}
+html.me-rv .cc-vis .cc-t img{transform:translate3d(0,var(--py,0%),0) scale(1.1);transition:transform 1.4s var(--ease-me) var(--rvd,0s)}
+html.me-rv .cc-vis .cc-t.rv img{transform:translate3d(0,var(--py,0%),0) scale(1.06)}
+/* hovering a project name: the other previews step back by opacity alone, the chosen one lifts a little */
+html.me-sys .cc-card.pv .cc-t{opacity:.36;filter:none !important}
+html.me-sys .cc-card.pv .cc-t.on{opacity:1;filter:none !important;transform:translateY(-10px)}
+html.me-sys .me-dust{display:none !important}
+@media (prefers-reduced-motion:reduce){html.me-rv .cc-vis .cc-t{clip-path:none;transition:none}html.me-rv .cc-vis .cc-t img{transform:none;transition:none}}
+
+/* ---------- Stage 4: the dot sections on the palette ---------- */
+html.me-sys .ab1-ui .hd,html.me-sys .ab1-ui .ct,html.me-sys .ab2-ui .hd{color:#858589}
+html.me-sys .ab1-ui .pg{color:#121214}
+html.me-sys .ab1-ui .hd2{color:#858589}
+/* (round 2) no highlight blocks behind words: emphasis is typographic. The last phrase is set in Mondwest (the site's
+   accent face) and settles violet; the others read through the colour progression alone */
+html.me-sys .ab1-ui .k.hl,html.me-sys .ab1-ui .k.hl.v{background:none!important}
+html.me-sys .ab1-ui .k3{font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:1.06em}
+html.me-sys .ab1-ui .pg{transition:none}
+html.me-sys .ab2-ui .cp{color:#F0EEE9}
+/* About 2's paragraph: a touch larger and heavier, so it reads over the dots */
+html.me-sys .ab2-ui .fin{font-weight:460;font-size:clamp(23px,2.6vw,44px);line-height:1.22;max-width:28ch}
+/* (round 2) "first draft": no violet block (it read as a text selection); Mondwest in soft violet once the line is read */
+html.me-sys .ab2-ui .fin .k,html.me-sys .ab2-ui .fin .k.off{background:none!important;padding:0;margin:0;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;letter-spacing:0;font-size:1.08em}
+html.me-sys .ab2-ui .fin .k:not(.off) .abw{color:#BBA6F5!important;transition:color .6s}
+html.me-sys .me-yrs-w.in{color:#8050ED}
+html.me-sys .pf-i i,html.me-sys .br-mq i{border-radius:50%}
+
+/* ---------- Stage 5: About / CV ---------- */
+.ab-sw{margin:0;display:grid;gap:10px}
+.ab-sw div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid rgba(240,238,233,.12)}
+.ab-sw dt{font:400 11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:#858589;text-transform:uppercase;letter-spacing:.04em}
+.ab-sw dd{margin:0;font:400 14px/1.45 'Archivo',sans-serif;color:#F0EEE9;text-align:right}
+.ab-lg dt{text-transform:none;letter-spacing:0;font:500 15px/1.3 'Archivo',sans-serif;color:#F0EEE9}
+.ab-lg dd{font:400 11px/1.4 'JetBrains Mono',ui-monospace,monospace;color:#858589;text-transform:uppercase;letter-spacing:.04em}
+/* contact: the email first and large, the rest as quiet rows */
+.ab-ct{display:flex;flex-direction:column;gap:28px}
+.ab-mail{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px}
+.ab-mail-a{font:400 clamp(30px,4.6vw,76px)/1 'Mondwest',serif;font-synthesis:none;color:#F0EEE9;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:.08em;overflow-wrap:anywhere}
+.ab-mail-a:hover,.ab-mail-a:focus-visible{color:#BBA6F5}
+.ab-copy{font:400 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#F0EEE9;background:transparent;border:1px solid rgba(240,238,233,.5);border-radius:99px;padding:8px 14px;cursor:pointer;margin-bottom:.4em}
+.ab-copy:hover,.ab-copy:focus-visible{background:#F0EEE9;color:#121214;outline:none}
+.ab-copy.ok{background:#8050ED;border-color:#8050ED;color:#F0EEE9}
+.ab-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 32px;font:400 clamp(13px,1.2vw,16px)/1.4 'Archivo',sans-serif}
+.ab-rows span{color:#858589;font:400 11px/1.9 'JetBrains Mono',ui-monospace,monospace}
+.ab-rows a{color:#F0EEE9;text-decoration:underline;text-underline-offset:4px;word-break:break-all}
+/* the experience timeline: counter, hint and progress while it is pinned */
+.ab-hud{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:clamp(16px,3vh,32px);display:flex;align-items:center;gap:16px;font:400 11px/1 'JetBrains Mono',ui-monospace,monospace;color:#858589;pointer-events:none;z-index:2}
+.ab-hud .ab-n{color:#F0EEE9}
+.ab-hud .ab-hint{transition:opacity .5s}
+.ab-hud.late .ab-hint{opacity:0}
+.ab-hud .ab-bar{flex:1;height:1px;background:rgba(240,238,233,.16);overflow:hidden}
+.ab-hud .ab-bar i{display:block;height:100%;background:#8050ED;transform-origin:0 50%;transform:scaleX(0)}
+.ab-tl .mhs-track:focus-visible{outline:1px solid #BBA6F5;outline-offset:6px}
+@media (max-width:760px){.ab-hud{display:none !important}.ab-mail-a{font-size:clamp(24px,7.4vw,34px)}}
+/* reduced motion: captions don't slide, so only the current one is shown */
+@media (prefers-reduced-motion:reduce){html.me-sys .ab2-ui .cp:not(.on){visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.ab2{--lead:0}}
+
+/* ---------- round 2 (Dec 9): corrective refinement ---------- */
+/* the landing: no metadata row under the name, no spacing kept for it */
+html.me-sys .me-hero{padding-bottom:0!important}
+/* small markers on Home are round dots, like everything else (nav, discipline headings, project names) */
+html.me-home nav[aria-label="Main"] a.me-scr .nt::before,html.me-home nav[aria-label="Main"] a.me-scr:not(.nb)::before,html.me-home .cc-h.me-scr-h::before,html.me-home .cc-ls b.me-scr-p::before{border-radius:50%}
+
+/* CONCEPT (?cards=feature): the featured preview. Wide screens only; phones keep the current row. */
+@media (min-width:900px){
+html.me-cf .cc-card.cf .cc-vis .cc-t{flex:0 0 var(--tw,12%);aspect-ratio:auto;height:min(78%,54vh);margin-bottom:0!important;opacity:1!important;transform:none!important;transition:flex-basis .85s var(--ease-me),clip-path 1.05s var(--ease-me) var(--rvd,0s)}
+html.me-cf .cc-card.cf .cc-vis{justify-content:flex-end}
+html.me-cf .cc-card.cf .cc-t img{transition:transform 1.2s var(--ease-me)}
+html.me-cf .cc-card.cf .cc-t.cfz img{animation:cfz 1.1s var(--ease-me)}
+@keyframes cfz{from{transform:translate3d(calc(var(--cd,0) * 2%),var(--py,0%),0) scale(1.12)}to{transform:translate3d(0,var(--py,0%),0) scale(1.06)}}
+html.me-cf .cf-cap{position:absolute;left:12px;bottom:12px;right:12px;font:400 11px/1.2 'JetBrains Mono',ui-monospace,monospace;color:#F0EEE9;background:#121214;padding:7px 9px;width:max-content;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease-me);pointer-events:none}
+html.me-cf .cc-t.ft .cf-cap{opacity:1;transform:none;transition-delay:.25s}
+html.me-cf .cc-card.cf .cc-ls a.cf-on{padding-left:14px}
+html.me-cf .cc-card.cf .cc-ls a.cf-on b.me-scr-p{transform:translateX(.3em)}
+html.me-cf .cc-card.cf .cc-ls a.cf-on b.me-scr-p::before{transform:translateX(-.3em) scale(1)}
+html.me-cf .cc-card.cf .cc-ls a > span[aria-hidden]:last-child{display:inline-block;transition:transform .45s var(--ease-me)}
+html.me-cf .cc-card.cf .cc-ls a.cf-on > span[aria-hidden]:last-child{transform:rotate(45deg)}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){html.me-cf .cc-card.cf .cc-vis .cc-t{transition:none}html.me-cf .cc-card.cf .cc-t.cfz img{animation:none}}
+
+/* ---------- round 4 (Dec 9) ---------- */
+/* the readable layer: name and title sit in the top bar, next to the player, separate from the hero artwork */
+html.me-home .me-id{position:absolute;top:10px;left:232px;margin:0;z-index:6;display:flex;flex-direction:column;gap:4px;color:#121214;font:600 14px/1.05 'Archivo',sans-serif;font-stretch:100%;letter-spacing:-.005em;white-space:nowrap}
+html.me-home .me-id-t{font:400 11px/1.2 'JetBrains Mono',ui-monospace,monospace;color:rgba(18,18,20,.66);letter-spacing:0}
+@media (max-width:760px){html.me-home .me-id{top:54px;left:0;font-size:13px}}
+/* hero concept B: Archivo's variable axes, letter by letter */
+.hc-b{position:absolute;inset:0;pointer-events:none;z-index:1;color:#121214;font-family:'Archivo',sans-serif;line-height:.74;font-synthesis:none}
+.hc-b .hc-r{position:absolute;display:flex;justify-content:space-between;align-items:flex-end;white-space:nowrap}
+.hc-b .hc-r span{display:inline-block;transform-origin:50% 100%;will-change:transform}
+html.me-hc .me-pfb{touch-action:pan-y}
+html.me-rv .cc-vis .cc-t.rvd img{transition:none}
+/* round 5 hero compositions: the artwork is grabbed and pulled */
+html.me-hc-1 #top,html.me-hc-2 #top,html.me-hc-3 #top,html.me-hc-4 #top{cursor:grab}
+html.me-hc-drag,html.me-hc-drag *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}

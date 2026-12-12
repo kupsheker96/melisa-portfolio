@@ -1,4 +1,8 @@
-/* About 1 (Dec 3): "Both, differently". A lenticular print made of the Index's square dots: the dots rise into
+/* (Dec 9) Now on the shared system (me-sys.js): round dots on the common grid, one material rearranging itself:
+   the scattered grid gathers into INDUSTRIAL DESIGN, the same dots travel (curved paths, each leaving a little after
+   its neighbour) into + PSYCHOLOGY, then into = ? in violet. The bass makes the dots breathe; the cursor parts them
+   with the shared reach. It runs on me-sys's single loop. The text below describes the earlier version.
+   About 1 (Dec 3): "Both, differently". A lenticular print made of the Index's square dots: the dots rise into
    HOW THINGS WORK, every column turns like a slat (centre first, a violet wave front) into WHY PEOPLE INTERACT, and
    once more into both phrases together. Then a cream sheet swells up out of dots and the statement reads on its
    own page in black, word by word (pale grey, violet, black), each part highlighting as it finishes. The violet
@@ -49,102 +53,113 @@
       for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) { var px = Math.round(P / 2 + c * P), py = Math.round(P / 2 + r * P); if (px < Wd && py < Ht) M[r * cols + c] = d[(py * Wd + px) * 4 + 3] / 255; }
       return M;
     }
+    var S = W.__meSys, TK = S && S.T;
+    var mix = function (A, B, u) { return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * u) + ',' + Math.round(A[1] + (B[1] - A[1]) * u) + ',' + Math.round(A[2] + (B[2] - A[2]) * u) + ')'; };
+    function cells(M, cols, rows, P, ox) { var o = []; for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) { var v = M[r * cols + c]; if (v > 0.3) o.push(c * P + P / 2, r * P + P / 2, v); } return o; }
     function build() {
-      var P = small ? 6 : 9, cols = Math.ceil(Wd / P) + 1, rows = Math.ceil(Ht / P) + 1;
+      var P = TK ? TK.pitch() : (small ? 7 : 10), cols = Math.ceil(Wd / P) + 1, rows = Math.ceil(Ht / P) + 1;
       var html = esc(MAIN).replace('how things work,', '<span class="nw"><span class="k k1">how things work</span>,</span>').replace('why people interact with them,', '<span class="nw"><span class="k k2">why people interact with them</span>,</span>').replace('look at both differently.', '<span class="nw"><span class="k k3">look at both differently</span>.</span>');
       ui.innerHTML = '<span class="hd rise">[ About ]</span><span class="ct rise">01 / 03</span><div class="fig"></div><div class="pg"><span class="hd2">[ About ]</span><p class="main"></p><p class="sub"></p></div>';
       var main = ui.querySelector('.main'), sub = ui.querySelector('.sub');
       var mw = splitWords(main, html), sw = splitWords(sub, esc(SUB));
       var WS = [], seg = 0, segs = [[], [], [], sw]; mw.forEach(function (w) { segs[seg].push(w); if (/,$/.test(w.textContent) && seg < 2) seg++; });
       var WIN = [[0.6, 0.71], [0.71, 0.8], [0.8, 0.89], [0.88, 0.96]];
-      segs.forEach(function (g, si) { g.forEach(function (w, j) { var a = WIN[si][0], b = WIN[si][1], n = Math.max(1, g.length); WS.push({ el: w, t0: a + (b - a) * 0.72 * j / n, d: (b - a) * 0.34, f: -1 }); }); });
+      segs.forEach(function (g, si) { g.forEach(function (w, j) { var a = WIN[si][0], b = WIN[si][1], n = Math.max(1, g.length); WS.push({ el: w, t0: a + (b - a) * 0.72 * j / n, d: (b - a) * 0.34, f: -1, v: !!w.closest('.k3') }); }); });
       var fr = ui.querySelector('.fig').getBoundingClientRect(), sr = st.getBoundingClientRect();
       var box = { x: fr.left - sr.left, y: fr.top - sr.top, w: fr.width, h: fr.height };
       if (!small) { var bw = Math.min(box.w, 1320); box.x += (box.w - bw) / 2; box.w = bw; }
       var mk = function (lines, only, lh) { box.lh = lh; return textMask(lines, box, P, cols, rows, only); };
-      // (Dec 3) the three screens: her two fields, then the question the statement answers (the last one in violet)
-      var SETS = { 1: [['INDUSTRIAL', 'DESIGN'], ['+ PSYCHOLOGY'], ['= ?']] }, si = 1;
-      var T3 = SETS[si], spl = function (l) { return small && l.length === 1 && l[0].indexOf(' ') > 0 && l[0].length > 9 ? l[0].split(' ') : l; };
-      var A = mk(spl(T3[0])), B = mk(spl(T3[1]));
-      var ab = mk(spl(T3[2])), abc = new Uint8Array(ab.length);
-      for (var i = 0; i < ab.length; i++) abc[i] = ab[i] > 0.08 ? 1 : 0;
-      return { P: P, cols: cols, rows: rows, MK: [{ v: new Float32Array(ab.length) }, { v: A }, { v: B }, { v: ab, c: abc }], WS: WS, PW: small ? 10 : 14,
+      // her two fields, then the question the statement answers
+      var T3 = [['INDUSTRIAL', 'DESIGN'], ['+ PSYCHOLOGY'], ['= ?']], spl = function (l) { return small && l.length === 1 && l[0].indexOf(' ') > 0 && l[0].length > 9 ? l[0].split(' ') : l; };
+      var SH = T3.map(function (l) { return cells(mk(spl(l)), cols, rows, P); });
+      var N = Math.min(small ? 1100 : 2200, Math.max.apply(null, SH.map(function (a) { return a.length / 3; })) | 0);
+      // every shape as the same N dots, ordered left to right so the material slides across rather than scrambling
+      var pick = function (src) { var o = new Float32Array(N * 3), m = src.length / 3, idx = []; for (var k = 0; k < N; k++) idx.push(Math.floor(k * m / N)); idx.sort(function (a, b) { return src[a * 3] - src[b * 3] || src[a * 3 + 1] - src[b * 3 + 1]; }); idx.forEach(function (j, k) { o[k * 3] = src[j * 3]; o[k * 3 + 1] = src[j * 3 + 1]; o[k * 3 + 2] = src[j * 3 + 2]; }); return o; };
+      var G = new Float32Array(N * 3); for (var k = 0; k < N; k++) { G[k * 3] = (Math.floor(hash(k, 11) * cols) + 0.5) * P; G[k * 3 + 1] = (Math.floor(hash(k, 17) * rows) + 0.5) * P; G[k * 3 + 2] = 0; }
+      var dl = new Float32Array(N), ar = new Float32Array(N); for (var k2 = 0; k2 < N; k2++) { dl[k2] = hash(k2, 5) * 0.3; ar[k2] = (hash(k2, 9) - 0.5) * 2; }
+      return { P: P, cols: cols, rows: rows, N: N, SH: [G, pick(SH[0]), pick(SH[1]), pick(SH[2])], dl: dl, ar: ar, WS: WS, PW: small ? 10 : 14,
         pg: ui.querySelector('.pg'), main: main, sub: sub, hd: ui.querySelector('.hd'), ct: ui.querySelector('.ct'),
-        k: [1, 2, 3].map(function (n) { return [].slice.call(main.querySelectorAll('.k' + n)); }), mx: -1e4, pt: -1e4, ph: -1 };
+        k: [1, 2, 3].map(function (n) { return [].slice.call(main.querySelectorAll('.k' + n)); }), ph: -1 };
     }
-    // the scene's scroll, remapped: dots 0 to .42, the cream sheet .42 to .52, reading .52 to .8, then a hold for the violet
+    // the scene's scroll, remapped: dots 0 to .42, the paper sheet .42 to .52, reading .52 to .8, then a hold for the violet
     function remap(u) { return u < 0.42 ? u / 0.42 * 0.5 : u < 0.52 ? 0.5 + (u - 0.42) : u < 0.8 ? 0.6 + (u - 0.52) / 0.28 * 0.36 : 0.96 + cl((u - 0.8) / 0.04) * 0.04; }
-    function draw(qq, t) {
-      var P = R.P, cols = R.cols, rows = R.rows, MK = R.MK, PI = Math.PI, q = cl(qq / 0.5) * 0.8;
+    var PAPER = TK ? TK.rgb.paper : [240, 238, 233], INK = TK ? TK.rgb.ink : [18, 18, 20], VIO = TK ? TK.rgb.violet : [128, 80, 237], PALE = [206, 204, 198];
+    var uRaw = 0;
+    function draw(qq, t, a) {
+      var P = R.P, N = R.N, SH = R.SH, q = cl(qq / 0.5) * 0.8;
       var g = cl((qq - 0.5) / 0.1), full = g >= 1;
       setOn(R.hd, qq > 0.005 && !full); setOn(R.ct, qq > 0.005 && !full); setOn(R.pg, qq > 0.585); setOn(R.main, qq > 0.585); setOn(R.sub, qq > 0.86);
-      var ink0 = [207, 206, 201], vi = [142, 107, 255], ink1 = [18, 19, 22];
+      // (Dec 9, round 2) the statement leaves (lifts and fades) before the violet roles screen begins to rise, so the
+      // violet never passes over words that are still meant to be read
+      var ex = cl((uRaw - 0.845) / 0.03), exK = ex.toFixed(3);
+      if (exK !== R.exK) { R.exK = exK; R.pg.style.opacity = (1 - ex).toFixed(3); R.pg.style.transform = ex > 0 ? 'translateY(' + (-ex * 28).toFixed(1) + 'px)' : ''; }
       R.WS.forEach(function (w) {
         var f = sm(cl((qq - w.t0) / w.d)); f = Math.round(f * 40) / 40; if (f === w.f) return; w.f = f;
-        var u = f < 0.5 ? f * 2 : (f - 0.5) * 2, A = f < 0.5 ? ink0 : vi, B = f < 0.5 ? vi : ink1;
-        w.el.style.color = 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * u) + ',' + Math.round(A[1] + (B[1] - A[1]) * u) + ',' + Math.round(A[2] + (B[2] - A[2]) * u) + ')';
+        w.el.style.setProperty('color', w.v ? mix(PALE, VIO, f) : f < 0.5 ? mix(PALE, VIO, f * 2) : mix(VIO, INK, (f - 0.5) * 2), 'important'); return;
+        w.el.style.color = w.v ? mix(PALE, VIO, f) : f < 0.5 ? mix(PALE, VIO, f * 2) : mix(VIO, INK, (f - 0.5) * 2);   // pale, through violet, to ink (the last phrase stays violet)
       });
-      var ph = q < 0.4 ? 0 : q < 0.66 ? 1 : 2;
-      if (ph !== R.ph) { R.ph = ph; R.ct.textContent = '0' + (ph + 1) + ' / 03'; }
+      var stg0 = q < 0.4 ? 0 : q < 0.66 ? 1 : 2;
+      if (stg0 !== R.ph) { R.ph = stg0; R.ct.textContent = '0' + (stg0 + 1) + ' / 03'; }
       var hk = qq < 0.715 ? -1 : qq < 0.805 ? 0 : qq < 0.895 ? 1 : 2;
       R.k.forEach(function (els, i) { els.forEach(function (e) { e.classList.toggle('hl', i === hk); e.classList.toggle('v', i === 2); }); });
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (full) { x.fillStyle = '#f4f3ef'; x.fillRect(0, 0, Wd, Ht); return false; }
-      var lens = 0, LR = small ? 70 : 120; if (R.mx > -1e3) lens = FINE ? 1 : cl(1 - (t - R.pt) / 1400);
-      var T = [[0.0, 0.17], [0.27, 0.15], [0.53, 0.15]], SPR = 0.09;
-      x.clearRect(0, 0, Wd, Ht);
-      var dim = [], ink = [], vio = [], ds = Math.max(1.1, P * 0.14), half = Wd / 2;
-      for (var c = 0; c < cols; c++) {
-        var px = c * P + P / 2, xx = Math.abs(px - half) / half, s = 0;
-        for (var j = 0; j < 3; j++) s += sm(cl((q - T[j][0] - xx * SPR) / T[j][1]));
-        if (lens > 0) { var dd = Math.abs(px - R.mx) / LR; if (dd < 1) { var m = sm(1 - dd) * lens; s = s > 2.5 ? s - m : Math.min(3, s + m); } }
-        var k = Math.min(2, Math.floor(s)), f = s - k; if (s >= 2.9995) { k = 3; f = 0; }
-        var M, sc, dy = 0, hot = false;
-        if (k === 3 || f === 0) { M = MK[k]; sc = 1; }
-        else if (k === 0) { M = MK[1]; sc = eo(f); dy = (1 - eo(f)) * P * 14; }
-        else { var a = f * PI; if (f < 0.5) { M = MK[k]; sc = Math.cos(a); } else { M = MK[k + 1]; sc = -Math.cos(a); } dy = -Math.sin(a) * P * 1.1; hot = sc < 0.45; }
-        for (var r = 0; r < rows; r++) {
-          var i = r * cols + c, v = M.v[i], py = r * P + P / 2;
-          if (v < 0.08 || sc < 0.03) { dim.push(px - ds / 2, py - ds / 2, ds, ds); continue; }
-          var sz = P * 0.9 * Math.min(1, v), w = Math.max(1, sz * sc), oy = k === 0 ? dy * (0.35 + hash(c, r) * 0.9) : dy;
-          (hot || (M.c && M.c[i]) ? vio : ink).push(px - w / 2, py - sz / 2 + oy, w, sz);
-        }
+      var sb = st.getBoundingClientRect();
+      // (Dec 9, round 2) the background is the page's living field (no uniform grid); on the paper page it turns ink
+      if (full) { x.fillStyle = TK ? TK.paper : '#F0EEE9'; x.fillRect(0, 0, Wd, Ht); return; }
+      x.fillStyle = TK ? TK.ink : '#121214'; x.fillRect(0, 0, Wd, Ht);   // its own dark ground (it no longer relies on the landing's canvas behind it)
+      // one material: grid → INDUSTRIAL DESIGN → + PSYCHOLOGY → = ?
+      var K = [[0.0, 0.17], [0.27, 0.15], [0.53, 0.15]], s = 0;
+      for (var j = 0; j < 3; j++) s += cl((q - K[j][0]) / K[j][1]);
+      var st0 = Math.min(2, Math.floor(s)), f = s - st0; if (s >= 3) { st0 = 2; f = 1; }
+      var A = SH[st0], B = SH[st0 + 1], ink = [], vio = [], rMax = P * (TK ? TK.dotMax : 0.92) / 2 * (1 + a.bass * 0.08);
+      var cur = S.cur, act = cur.act, R0 = TK ? TK.reach() : 100, R2 = R0 * R0, mx = cur.sx - sb.left, my = cur.sy - sb.top;
+      for (var k = 0; k < N; k++) {
+        var u = sm(cl((f - R.dl[k]) / 0.7)), ax = A[k * 3], ay = A[k * 3 + 1], dx = B[k * 3] - ax, dy = B[k * 3 + 1] - ay, bow = Math.sin(u * Math.PI) * R.ar[k] * 0.2;
+        var px = ax + dx * u - dy * bow, py = ay + dy * u + dx * bow, cov = A[k * 3 + 2] + (B[k * 3 + 2] - A[k * 3 + 2]) * u;
+        var rad = rMax * Math.min(1, cov * 1.2); if (rad < 0.4) continue;
+        if (act > 0.01) { var ex = px - mx, ey = py - my, d2 = ex * ex + ey * ey; if (d2 < R2) { var d = Math.sqrt(d2) || 1, nn = 1 - d / R0, pu = nn * nn * P * 1.6 * act / d; px += ex * pu; py += ey * pu; } }
+        ((st0 === 2 && u > 0.5) || (st0 === 2 && f >= 1) ? vio : ink).push(px, py, rad);
       }
-      rects4(x, dim, 'rgba(244,243,239,.2)'); rects4(x, ink, '#f4f3ef'); rects4(x, vio, '#8e6bff');
+      if (S.HT && S.htInk) {   // (Dec 12) printed through the halftone material: separate fine dots at rest, joining near the cursor and a little with the bass
+        var kAt = act > 0.01 ? function (X, Y) { var ex = X - mx, ey = Y - my, d2 = ex * ex + ey * ey; if (d2 > R2 * 1.7) return 0; var u = 1 - Math.sqrt(d2 / (R2 * 1.7)); return u * u * (3 - 2 * u) * 0.95 * act; } : null;
+        S.htInk(x, ink, TK ? TK.paper : '#F0EEE9', { w: Wd, h: Ht, key: 'a1', pitch: P, k: 0.1 + a.bass * 0.3, kAt: kAt, ph: a.phase * 0.04 });
+        S.htInk(x, vio, TK ? TK.violet : '#8050ED', { w: Wd, h: Ht, key: 'a1v', pitch: P, k: 0.1 + a.bass * 0.3, kAt: kAt, ph: a.phase * 0.04 });
+      } else { S.dots(x, ink, TK ? TK.paper : '#F0EEE9'); S.dots(x, vio, TK ? TK.violet : '#8050ED'); }
+      // the paper sheet: a halftone swell of paper dots on the shared grid, rising from the bottom along an organic front
+      // (noise, not per-cell randomness: no checkerboard), each dot growing smoothly until they close into paper
       if (g > 0) {
-        var PW = R.PW, cr = [], vf = [], gc = Math.ceil(Wd / PW) + 1, gr = Math.ceil(Ht / PW) + 1;
-        for (var r2 = 0; r2 < gr; r2++) for (var c2 = 0; c2 < gc; c2++) {
-          var yn = 1 - (r2 * PW + PW / 2) / Ht, tt = cl((g * 1.55 - yn * 1.1 - hash(c2, r2) * 0.3) / 0.22);
-          if (tt <= 0) continue; var z = PW * 1.08 * eo(tt), cx = c2 * PW + PW / 2, cy = r2 * PW + PW / 2;
-          (tt < 0.5 ? vf : cr).push(cx - z / 2, cy - z / 2, z, z);
+        var cr = [], gc = Math.ceil(Wd / P) + 1, gr2 = Math.ceil(Ht / P) + 1, ph = a.phase;
+        for (var r2 = 0; r2 < gr2; r2++) for (var c2 = 0; c2 < gc; c2++) {
+          var yn = 1 - (r2 * P + P / 2) / Ht, nz = TK.fbm(c2 * 0.06 + ph * 0.2, r2 * 0.06) - 0.5, tt = cl((g * 1.7 - yn * 1.15 - nz * 0.45) / 0.34);
+          if (tt <= 0) continue;
+          cr.push(c2 * P + P / 2, r2 * P + P / 2, P * 0.75 * sm(tt));
         }
-        rects4(x, vf, '#8e6bff'); rects4(x, cr, '#f4f3ef');
+        if (S.HT && S.htInk) S.htInk(x, cr, TK ? TK.paper : '#F0EEE9', { w: Wd, h: Ht, key: 'a1s', pitch: P, k: 0.12, ph: a.phase * 0.04, rmul: 1.3 });   // (Dec 12) the sheet closes as a print
+        else S.dots(x, cr, TK ? TK.paper : '#F0EEE9');
       }
-      return !FINE && lens > 0;
     }
-    var q = 0, raf = 0;
+    var q = 0, qT = 0, lastW = 0, abT = -1e4;
     function target() { var r = sec.getBoundingClientRect(); return cl(-r.top / Math.max(1, sec.offsetHeight - W.innerHeight)); }
-    function near() { var r = sec.getBoundingClientRect(); return r.bottom > -50 && r.top < W.innerHeight + 50; }
-    function frame(t) {
-      raf = 0; if (!R || !near()) return;
-      var tq = remap(target()), d = tq - q; q = RM ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * 0.14);
-      var busy = draw(q, t);
-      if (busy || q !== tq) raf = requestAnimationFrame(frame);
-    }
-    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
     function layout() {
       dpr = Math.min(1.5, W.devicePixelRatio || 1); Wd = st.clientWidth; Ht = st.clientHeight; small = Wd < 760;
       if (!Wd || !Ht) return;
       cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
-      R = build(); q = remap(target()); kick();
+      R = build(); q = remap(target()); if (S) S.kick();
     }
-    var hov = function (e) { if (!R) return; var b = st.getBoundingClientRect(); R.mx = e.clientX - b.left; R.pt = performance.now(); kick(); };
-    st.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') hov(e); }, { passive: true });
-    st.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') hov(e); }, { passive: true });
-    st.addEventListener('pointerleave', function () { if (R) { R.mx = -1e4; kick(); } });
-    W.addEventListener('scroll', kick, { passive: true });
+    if (!S) return;
+    // on the single loop: eased toward the scroll, redrawn while it moves, the music plays or the cursor is near
+    S.add(function (t, dt, a) {
+      if (!R) return false;
+      if (W.__meRolesFull) return false;   // fully under the violet roles screen: nothing of it shows
+      if (W.__meRolesOn) { if (t - abT < 33) return true; abT = t; }   // half covered by the rising violet: its paper and texture at ~30 fps, like the ambient layer
+      uRaw = target(); var tq = remap(uRaw), d = tq - q; q = S.RM ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
+      draw(q, t, a);
+      return q !== tq || a.on > 0.05 || !!S.cur.mv;   // (round 4) the texture is the film now: redraw only while something moves
+    }, st);
+    // About 1's stage draws the field itself while it is on screen
+    S.own(function () { var b = st.getBoundingClientRect(); if (b.bottom <= 0 || b.top >= W.innerHeight) return null; return [b.left, Math.max(0, b.top), b.right, Math.min(W.innerHeight, b.bottom)]; });
     var rt, lw = W.innerWidth; W.addEventListener('resize', function () { if (W.innerWidth === lw && small) return; lw = W.innerWidth; clearTimeout(rt); rt = setTimeout(layout, 160); });
-    var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo')]) : Promise.resolve();
+    var fl = D.fonts && D.fonts.load ? Promise.all([D.fonts.load('800 80px Archivo'), D.fonts.load('440 40px Archivo'), D.fonts.load('400 40px Mondwest')]) : Promise.resolve();
     fl.then(layout, layout);
   }
   var tries = 0;
