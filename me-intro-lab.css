@@ -106,4 +106,6 @@ html.mil-c nav[aria-label="Main"] .mil-ix{display:none}
 html.mil-onv nav[aria-label="Main"] .mil-blot{background:currentColor !important}
 html.mil-c.mil-onv nav[aria-label="Main"] .mainnav .nb.mil-cur{color:var(--navc,#121214) !important}
 html.mil-c nav[aria-label="Main"] .mainnav .nb.mil-cur .nt::after{transform:scaleX(1)}
+html.mil.mil-onfoot .me-id,html.mil.mil-onfoot nav[aria-label="Main"] .mainnav,html.mil.mil-onfoot .mil-rule{opacity:0 !important;transform:translateY(-12px) !important;pointer-events:none !important;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+html.mil.mil-onfoot nav[aria-label="Main"] .mainnav *{pointer-events:none !important}
 @media (prefers-reduced-motion:reduce){html.mil .mil-in{opacity:1;transform:none}.mil-ch{opacity:1;transform:none}}

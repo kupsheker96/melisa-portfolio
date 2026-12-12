@@ -51,6 +51,8 @@
       // over the violet footer and roles panel the violet marker would vanish: it takes the bar's own ink there
       var bg = (H.style.getPropertyValue('--navb') || '').trim(), mm = bg.match(/\d+/g), rgb = mm && mm.length >= 3 && bg.indexOf('rgb') === 0 ? mm.slice(0, 3).map(Number) : /^#([0-9a-f]{6})$/i.test(bg) ? [parseInt(bg.slice(1, 3), 16), parseInt(bg.slice(3, 5), 16), parseInt(bg.slice(5, 7), 16)] : null;
       H.classList.toggle('mil-onv', !!rgb && Math.max.apply(null, rgb) - Math.min.apply(null, rgb) > 60);
+      // on the footer, its own row (Contact, Back to top) and its own big name take the top: the bar keeps only the music
+      var mc = D.querySelector('.mainc'); H.classList.toggle('mil-onfoot', !!mc && mc.getBoundingClientRect().bottom <= vh * 0.5);
     };
     setInterval(function () { if (!D.hidden) spy(); }, 400);
     W.addEventListener('scroll', spy, { passive: true }); spy();

@@ -204,13 +204,34 @@
     var SO = D.querySelectorAll('.ab1-ui .fig,.ab2-ui .fig,[data-film-soft]');
     for (var so = 0; so < SO.length; so++) { var sb = SO[so].getBoundingClientRect(); if (sb.width && sb.bottom > 0 && sb.top < vh) BX.push(sb.left, sb.top, sb.right, sb.bottom, P * 6, 2);
     }
-    for (var q = 0; q < PROT.length; q++) { var r = PROT[q].getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < vh) BX.push(r.left, r.top, r.right, r.bottom, 0, 1); }
+    for (var q = 0; q < PROT.length; q++) { var r = protRect(PROT[q]); if (r && r[3] > 0 && r[1] < vh) BX.push(r[0], r[1], r[2], r[3], 0, 1); }
     // index the boxes by grid row, so each dot only looks at the few boxes near its row
     var nr = Math.ceil(vh / P) + 2; RB = []; for (var z = 0; z < nr; z++) RB.push([]);
     for (var k = 0; k < BX.length; k += 6) { var pad = BX[k + 5] === 1 ? P : BX[k + 4] * 1.5 + P, r0 = Math.max(0, Math.floor((BX[k + 1] - pad) / P)), r1 = Math.min(nr - 1, Math.floor((BX[k + 3] + pad) / P)); for (var rr = r0; rr <= r1; rr++) RB[rr].push(k); }
     return BX;
   }
   var RB = [];
+  /* (Dec 12, fix) the part of a protected picture that is really on screen: none if it (or its card) is hidden, cut to
+     its own and its card's clip masks, and cut where a later card of the deck already covers it. The texture and the dot
+     layers used to cut holes for whole pictures that were hidden or covered, leaving flat dark rectangles. */
+  var PR = { id: -1, m: null };
+  function insetOf(el) { var c = el.style && el.style.clipPath; if (!c || c.indexOf('inset(') !== 0) return null; var v = c.slice(6, -1).trim().split(/\s+/).map(function (x) { return parseFloat(x) || 0; }); while (v.length < 4) v.push(v.length === 1 ? v[0] : v.length === 2 ? v[0] : v[1]); return v; }
+  function protRect(el) {
+    if (PR.id !== fid) { PR.id = fid; PR.m = new Map(); }
+    if (PR.m.has(el)) return PR.m.get(el);
+    var out = null, r = el.getBoundingClientRect();
+    if (r.width && r.height && !(el.checkVisibility && !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true }))) {
+      var L = r.left, T0 = r.top, R0 = r.right, B0 = r.bottom;
+      [el, el.closest('.cc-in')].forEach(function (e) { if (!e) return; var v = insetOf(e); if (!v) return; var b = e === el ? r : e.getBoundingClientRect(); T0 = Math.max(T0, b.top + b.height * v[0] / 100); B0 = Math.min(B0, b.bottom - b.height * v[2] / 100); });
+      var card = el.closest('.cc-card');
+      for (var nx = card && card.nextElementSibling; nx; nx = nx.nextElementSibling) {
+        if (!nx.classList || !nx.classList.contains('cc-card')) continue; var ni = nx.querySelector('.cc-in'); if (!ni || parseFloat(ni.style.opacity || '1') < 0.05) continue;
+        var nb = ni.getBoundingClientRect(); if (nb.top < B0 && nb.bottom > T0) B0 = Math.min(B0, nb.top);
+      }
+      if (B0 - T0 > 1 && R0 - L > 1) out = [L, T0, R0, B0];
+    }
+    PR.m.set(el, out); return out;
+  }
   // (round 4) canvas typography (the landing's letters) can hand the film a mask: 0 where the film must stay off
   var MASKS = [];
   // 0..1: how much of a field dot may show at x, y (viewport)
@@ -458,7 +479,7 @@
       var gi = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
       x.save(); x.globalAlpha = 0.11 + a.high * 0.09;
       x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gi]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
-      for (var p = 0; p < PROT.length; p++) { var b = PROT[p].getBoundingClientRect(); if (b.bottom > 0 && b.top < h && b.right > 0 && b.left < w && b.width) x.clearRect(b.left, b.top, b.width, b.height); }
+      for (var p = 0; p < PROT.length; p++) { var b = protRect(PROT[p]); if (b && b[3] > 0 && b[1] < h && b[2] > 0 && b[0] < w) x.clearRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); }
       return !still;
     });
     // Deploy 17's texture, kept for About / CV: a faint broad halftone and the analog grain
@@ -470,7 +491,7 @@
       var gi = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
       x.save(); x.globalAlpha = (tone === 'ink' ? 0.3 : 0.32) * (0.7 + a.high * 0.6);
       x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gi]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
-      for (var q = 0; q < PROT.length; q++) { var b = PROT[q].getBoundingClientRect(); if (b.bottom > 0 && b.top < h && b.right > 0 && b.left < w && b.width) x.clearRect(b.left, b.top, b.width, b.height); }
+      for (var q = 0; q < PROT.length; q++) { var b = protRect(PROT[q]); if (b && b[3] > 0 && b[1] < h && b[2] > 0 && b[0] < w) x.clearRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); }
       return !still;
     };
     W.addEventListener('scroll', function () { if (still) api.kick(); }, { passive: true });
@@ -535,7 +556,7 @@
       // the paper grain, as in Deploy 19; never over pictures
       var gq = a.high > 0.55 ? 2 : a.high > 0.25 ? 1 : 0;
       x.save(); x.globalAlpha = 0.11 + a.high * 0.09; x.translate(-(Math.random() * 192) | 0, -(Math.random() * 192) | 0); x.fillStyle = pats[gq]; x.fillRect(0, 0, w + 192, h + 192); x.restore();
-      for (var pp = 0; pp < PROT.length; pp++) { var pb = PROT[pp].getBoundingClientRect(); if (pb.bottom > 0 && pb.top < h && pb.right > 0 && pb.left < w && pb.width) x.clearRect(pb.left, pb.top, pb.width, pb.height); }
+      for (var pp = 0; pp < PROT.length; pp++) { var pb = protRect(PROT[pp]); if (pb && pb[3] > 0 && pb[1] < h && pb[2] > 0 && pb[0] < w) x.clearRect(pb[0], pb[1], pb[2] - pb[0], pb[3] - pb[1]); }
       return !RM;
     });
     TR.kick = api.kick;
@@ -552,7 +573,7 @@
   /* Drawn in three horizontal bands into a buffer, one band per film frame, so a full print costs a third per frame; the
      avoid zones (text, pictures) are applied to the whole buffer every frame through a small soft mask, and the cursor's
      neighbourhood is printed fresh every frame, so neither lags behind the scroll or the pointer. */
-  var HB = null, HBx = null, HBb = 0, HBn = 3, AM = null, AMx = null, AMi = null, AMv = null;
+  var HB = null, HBx = null, HBb = 0, HBn = 3, AM = null, AMx = null, AMi = null, AMv = null, AMk = null;
   function bgTone(s, i, thrK) {   // tone of one screen point from the flowing lattice (no cursor, no avoid zones)
     var X2 = s.x[i], Y2 = s.y[i], gx = X2 / BG, gy = Y2 / BG, ix = gx < 0 ? 0 : gx | 0, iy = gy < 0 ? 0 : gy | 0, tx = gx - ix, ty = gy - iy, q = iy * BLc + ix;
     if (ix >= BLc - 1 || iy >= BLr - 1) return 0;
@@ -588,13 +609,13 @@
     x.drawImage(HB, 0, 0, w, h);
     // the avoid zones, every frame: a coarse soft mask (one value per 18 px) taken out of the print
     if (!AM || AM.width !== lc || AM.height !== lr) { AM = D.createElement('canvas'); AM.width = lc; AM.height = lr; AMx = AM.getContext('2d'); AMi = AMx.createImageData(lc, lr); }
-    var ad = AMi.data, any = false, MV = AMv && AMv.length === lc * lr ? AMv : (AMv = new Float32Array(lc * lr));
+    var ad = AMi.data, any = false, MV = AMv && AMv.length === lc * lr ? AMv : (AMv = new Float32Array(lc * lr)), MAk = AMk && AMk.length === lc * lr ? AMk : (AMk = new Float32Array(lc * lr));
     for (var r2 = 0; r2 < lr; r2++) for (var c2 = 0; c2 < lc; c2++) MV[r2 * lc + c2] = 1 - att(c2 * BG, r2 * BG, P * 0.5);
     for (r2 = 0; r2 < lr; r2++) for (c2 = 0; c2 < lc; c2++) {   // softened over the neighbouring cells, so a zone fades out unevenly, never along a ruled line
       var sm9 = 0, wt = 0;
       for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++) { var rr2 = r2 + dr, cc2 = c2 + dc; if (rr2 < 0 || cc2 < 0 || rr2 >= lr || cc2 >= lc) continue; var ww = (3 - Math.abs(dr)) * (3 - Math.abs(dc)); sm9 += MV[rr2 * lc + cc2] * ww; wt += ww; }
       var bl = sm9 / wt, wav = vn(c2 * 0.33 + 5.1, r2 * 0.33), m9 = Math.max(MV[r2 * lc + c2] * (0.55 + 0.45 * wav), cl((bl * (0.6 + 0.9 * wav) - 0.08) * 1.6)), o = (r2 * lc + c2) * 4, al = Math.round(Math.min(1, m9) * 255);
-      ad[o] = ad[o + 1] = ad[o + 2] = 0; ad[o + 3] = al; if (al) any = true;
+      ad[o] = ad[o + 1] = ad[o + 2] = 0; ad[o + 3] = al; MAk[r2 * lc + c2] = al / 255; if (al) any = true;
     }
     if (any) { AMx.putImageData(AMi, 0, 0); x.save(); x.globalCompositeOperation = 'destination-out'; x.imageSmoothingEnabled = true; x.drawImage(AM, 0, 0, lc, lr, 0, 0, lc * BG, lr * BG); x.restore(); }
     // the cursor's neighbourhood, printed fresh: nearby dots grow and join, then the print returns to rest
@@ -605,7 +626,9 @@
           var j = r3 * s.cols + c3, X3 = s.x[j], Y3 = s.y[j], t3 = bgTone(s, j), k3 = 0, dx = X3 - cur.sx, dy = Y3 - cur.sy, d2 = dx * dx + dy * dy;
           if (d2 < R2) { var u2 = 1 - Math.sqrt(d2) / R0, f = u2 * u2 * (3 - 2 * u2) * cur.act; t3 = t3 + (0.35 + t3) * f * 0.8; k3 = f * 0.9; }
           if (t3 <= 0.012) { T[j] = 0; continue; }
-          var ka = att(X3, Y3, P * 0.5); T[j] = ka <= 0.05 ? 0 : Math.min(1, t3 * ka); K[j] = k3;
+          var mgx = X3 / BG - 0.5, mgy = Y3 / BG - 0.5, mix0 = Math.max(0, Math.min(lc - 2, mgx | 0)), miy = Math.max(0, Math.min(lr - 2, mgy | 0)), mfx = cl(mgx - mix0), mfy = cl(mgy - miy), mq = miy * lc + mix0;
+          var ka = 1 - ((AMk[mq] * (1 - mfx) + AMk[mq + 1] * mfx) * (1 - mfy) + (AMk[mq + lc] * (1 - mfx) + AMk[mq + lc + 1] * mfx) * mfy);   // the same soft mask as the rest of the print, so the patch never shows its edge
+          T[j] = ka <= 0.05 ? 0 : Math.min(1, t3 * ka); K[j] = k3;
         }
         x.save(); x.beginPath(); x.arc(cur.sx, cur.sy, R0, 0, Math.PI * 2); x.clip(); x.clearRect(cur.sx - R0, cur.sy - R0, R0 * 2, R0 * 2);
         htPaint(x, s, cx0, cx1, ry0, ry1, COL, -1, 1); x.restore();
