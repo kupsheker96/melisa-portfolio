@@ -45,7 +45,7 @@
     toTop(); D.addEventListener('DOMContentLoaded', toTop); W.addEventListener('load', function () { toTop(); setTimeout(toTop, 60); });
     W.addEventListener('pagehide', function () { st('sessionStorage', 'me-y:' + location.pathname, String(Math.round(W.scrollY))); });
   }
-  var doIntro = LIVE && !RM && PAGE === 'home' && !incoming && !SHELLED;
+  var doIntro = LIVE && !RM && PAGE === 'home' && !incoming && !SHELLED && !W.__meIntroLab;   // (Dec 12) ?intro=a|b|c: me-intro-lab.js runs its own
   var doIn = LIVE && !RM && !doIntro && !!incoming;
   var waiters = [];
   W.__introWait = function (cb) { if (doIntro) waiters.push(cb); else cb(); };

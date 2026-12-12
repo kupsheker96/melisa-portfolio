@@ -359,14 +359,16 @@
         for (var xx = -1; xx <= 2; xx++) { var wx = 1 - Math.abs(gx - (ix + xx)) / 2; if (wx <= 0 || ix + xx < 0 || ix + xx >= gw) continue; d[rowi + ix + xx] += cov * wx * wy * 0.25 * (sp * sp) / area; } }
     }
     // spread each particle over about one pitch, so a filled letter reads as one continuous tone rather than a mottle
-    var R = Math.max(1, Math.round(sp / cs * 0.7)), gx0 = Math.max(0, Math.floor(x0 / cs) - R - 2), gx1 = Math.min(gw - 1, Math.ceil(x1 / cs) + R + 3), gy0 = Math.max(0, Math.floor(y0 / cs) - R - 2), gy1 = Math.min(gh - 1, Math.ceil(y1 / cs) + R + 3), nb = 2 * R + 1;
-    var tmp = g.t && g.t.length >= gw ? g.t : (g.t = new Float32Array(Math.max(gw, gh)));
-    for (var ry = gy0; ry <= gy1; ry++) { var ro = ry * gw, acc = 0; for (var cx = gx0; cx <= gx1; cx++) tmp[cx] = d[ro + cx];
-      for (cx = gx0; cx <= gx1; cx++) { acc = 0; for (var q = -R; q <= R; q++) { var cc = cx + q; if (cc >= gx0 && cc <= gx1) acc += tmp[cc]; } d[ro + cx] = acc / nb; } }
-    var tmv = g.v && g.v.length >= gh ? g.v : (g.v = new Float32Array(gh));
-    for (cx = gx0; cx <= gx1; cx++) { for (ry = gy0; ry <= gy1; ry++) tmv[ry] = d[ry * gw + cx];
-      for (ry = gy0; ry <= gy1; ry++) { acc = 0; for (q = -R; q <= R; q++) { var rq = ry + q; if (rq >= gy0 && rq <= gy1) acc += tmv[rq]; } d[ry * gw + cx] = acc / nb; } }
-    var s = htScreen(key, w, h, P), pad = sp * 1.5, c0 = Math.max(0, Math.floor((x0 - pad) / P)), c1 = Math.min(s.cols - 1, Math.ceil((x1 + pad) / P) + 1), r0 = Math.max(0, Math.floor((y0 - pad) / s.dy)), r1 = Math.min(s.rows - 1, Math.ceil((y1 + pad) / s.dy) + 1);
+    var R = Math.max(1, Math.round(sp / cs * 0.7 * (o.blur || 1))), gx0 = Math.max(0, Math.floor(x0 / cs) - R - 2), gx1 = Math.min(gw - 1, Math.ceil(x1 / cs) + R + 3), gy0 = Math.max(0, Math.floor(y0 / cs) - R - 2), gy1 = Math.min(gh - 1, Math.ceil(y1 / cs) + R + 3), nb = 2 * R + 1, acc, cx, ry, q;
+    var tmp = g.t && g.t.length >= Math.max(gw, gh) ? g.t : (g.t = new Float32Array(Math.max(gw, gh)));
+    // a running-sum box blur, so a wide softening (o.blur, the intro's soft tonal field) costs no more than a narrow one
+    for (ry = gy0; ry <= gy1; ry++) { var ro = ry * gw; for (cx = gx0; cx <= gx1; cx++) tmp[cx] = d[ro + cx];
+      acc = 0; for (q = gx0; q <= Math.min(gx1, gx0 + R); q++) acc += tmp[q];
+      for (cx = gx0; cx <= gx1; cx++) { d[ro + cx] = acc / nb; if (cx + R + 1 <= gx1) acc += tmp[cx + R + 1]; if (cx - R >= gx0) acc -= tmp[cx - R]; } }
+    for (cx = gx0; cx <= gx1; cx++) { for (ry = gy0; ry <= gy1; ry++) tmp[ry] = d[ry * gw + cx];
+      acc = 0; for (q = gy0; q <= Math.min(gy1, gy0 + R); q++) acc += tmp[q];
+      for (ry = gy0; ry <= gy1; ry++) { d[ry * gw + cx] = acc / nb; if (ry + R + 1 <= gy1) acc += tmp[ry + R + 1]; if (ry - R >= gy0) acc -= tmp[ry - R]; } }
+    var s = htScreen(key, w, h, P), pad = sp * 1.5 + R * cs, c0 = Math.max(0, Math.floor((x0 - pad) / P)), c1 = Math.min(s.cols - 1, Math.ceil((x1 + pad) / P) + 1), r0 = Math.max(0, Math.floor((y0 - pad) / s.dy)), r1 = Math.min(s.rows - 1, Math.ceil((y1 + pad) / s.dy) + 1);
     if (!s.nz) { s.nz = new Float32Array(s.n); for (var zi = 0; zi < s.n; zi++) s.nz[zi] = fbm(s.x[zi] * 0.009, s.y[zi] * 0.011); }
     var NZs = s.nz, hot = false, T = s.T, K = s.K, gain = o.gain || 2.5, ns = o.noise === undefined ? 0.12 : o.noise, kb = o.k || 0, kAt = o.kAt, ph = o.ph || 0;
     for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {

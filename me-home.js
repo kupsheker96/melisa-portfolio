@@ -53,7 +53,9 @@
       H.classList.toggle('me-pz-l', p0 < 0.6);
       if (gone) return false;
       // the intro: the name prints in, column by column, once the site opens
-      if (IN) {
+      if (IN && IN.lab) {   // (Dec 12) the intro lab drives the landing: how far the name has resolved, how soft it still is
+        if (IN.phase === 'done') { W.__meIntro = null; IN = null; press = 1; } else press = IN.rev || 0;
+      } else if (IN) {
         if (IN.phase === 'leave') { if (!pressT0) pressT0 = S.now(); press = cl((S.now() - pressT0) / 1500); if (press >= 1) { IN.phase = 'done'; W.__meIntro = null; IN = null; } }
         else press = 0;
       }
@@ -68,12 +70,14 @@
       for (var c = 0; c < cols; c++) {
         var X = c * P + P / 2, wy = waveY(X), cx0 = (c - 0.5) / cols;
         var prc = IN || press < 1 ? sm(cl(press * 1.6 - cx0 * 0.6)) : 1;   // the print-in sweeps left to right
+        if (IN && IN.lab && IN.order !== 'sweep') prc = -1;   // resolved per cell below (an organic, noise-led order)
         for (var r = 0; r < rows; r++) {
           var Y = r * P + P / 2, rr = r + sh, m = cov(M, c, rr), halo = cov(B, c, rr);
           var dx = X - mx, dy = Y - my, d2 = act > 0.01 ? dx * dx + dy * dy : 1e12, near = d2 < R2 ? 1 - Math.sqrt(d2) / R0 : 0;
           var px = X, py = Y;
           if (m > 0.04) {   // typographic halftone: full, readable dots, tapering at the edges
-            var rad = rMax * Math.min(1, m * 1.25) * prc * (1 + near * 0.12);
+            var pc = prc >= 0 ? prc : (IN.order === 'all' ? sm(cl(press)) : sm(cl(press * 1.55 - T.fbm(c * 0.07 + 3.3, rr * 0.07) * 0.55)));
+            var rad = rMax * Math.min(1, m * 1.25) * pc * (1 + near * 0.12);
             if (a.beat > 0.2 && (rr & 1)) px += (hash(c, rr) - 0.5) * P * 0.5 * a.beat;   // a brief, controlled shiver on strong beats
             if (e > 0) rad = Math.max(rad, fill * sm(cl(e * 1.5 - (1 - Y / Ht) * 0.5)));
             ink.push(px, py, rad); continue;
@@ -81,6 +85,7 @@
           // the sound field
           var grad = cl((Y / Ht - 0.55) / 0.45) * 0.42, band = Math.exp(-Math.pow((Y - wy) / bandW, 2)) * (0.5 + a.energy * 0.35);
           var f = Math.max(grad, band) * (0.65 + 0.7 * fbm(X * 0.006 + ph * 0.5, Y * 0.006 - ph * 0.3));
+          if (IN && IN.lab) f *= IN.fld == null ? 1 : IN.fld;   // the intro can let the field emerge too
           f *= 1 - Math.min(1, halo * 1.6);                         // steps back around the letters
           f += (fbm(X * 0.05 + ph * 3, Y * 0.05) - 0.5) * a.high * 0.12;   // the highs: fine shimmer
           if (near > 0) { var push = near * near * P * 1.6 / (Math.sqrt(d2) || 1); px += dx * push; py += dy * push; f *= 1 - near * 0.3; }
@@ -98,10 +103,11 @@
         }
       }
       if (S.HT && S.htInk) {   // (Dec 12) printed through the halftone material: no more grid of identical circles
-        var kH = S.htNear(mx, my, R0 * 1.5, act * 0.95), rmH = 1 + 0.4 * sm(cl(e * 1.4)), oH = { w: Wd, h: Ht, key: 'hero', pitch: P, k: 0.08 + a.bass * 0.3, kAt: kH, ph: ph * 0.04, rmul: rmH };
+        var LB = IN && IN.lab ? IN : null, bl = LB ? 1 + (LB.soft || 0) * 6 : 1, kI = LB ? (LB.k || 0) : 0;   // the intro: a soft tonal field resolving into the fine print
+        var kH = S.htNear(mx, my, R0 * 1.5, LB ? 0 : act * 0.95), rmH = 1 + 0.4 * sm(cl(e * 1.4)), oH = { w: Wd, h: Ht, key: 'hero', pitch: P, k: 0.08 + a.bass * 0.3 + kI, kAt: kH, ph: ph * 0.04, rmul: rmH, blur: bl, gain: LB && LB.soft ? 2.2 + LB.soft * 0.8 : 0 };
         S.htBatch(x, T.ink, function () {
           S.htInk(x, ink, T.ink, oH);
-          var oF = { w: Wd, h: Ht, key: 'herof', pitch: P, k: oH.k, kAt: kH, rmul: rmH, gain: e > 0 ? 1 + 1.5 * sm(cl(e * 1.4)) : 1, noise: 0.3 };
+          var oF = { w: Wd, h: Ht, key: 'herof', pitch: P, k: oH.k, kAt: kH, rmul: rmH, gain: e > 0 ? 1 + 1.5 * sm(cl(e * 1.4)) : 1, noise: 0.3, blur: bl };
           S.htInk(x, fld, T.ink, oF);   // the sound field: a lighter, airier print
         });
         oH.key = 'herov'; S.htInk(x, vio, T.violet, oH);
