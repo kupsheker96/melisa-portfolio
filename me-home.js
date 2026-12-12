@@ -62,7 +62,7 @@
       lastDraw = t;
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = T.paper; x.fillRect(0, 0, Wd, Ht);
       var ph = a.phase, sh = Math.round(-hr.top * 0.4 / P), mx = S.cur.sx, my = S.cur.sy, act = S.cur.act, R0 = T.reach(), R2 = R0 * R0;
-      var ink = [], vio = [], amb = [[], [], []], avio = [], rMax = P * T.dotMax / 2, fill = P * 0.74, Fd = S.field(), Fc = Fd.cols, Fn = Fd.rad.length;
+      var ink = [], fld = [], vio = [], amb = [[], [], []], avio = [], rMax = P * T.dotMax / 2, fill = P * 0.74, Fd = S.field(), Fc = Fd.cols, Fn = Fd.rad.length;
       var waveY = function (xx) { return Ht * 0.64 + Math.sin(xx * 0.0036 + ph * 1.3) * Ht * (0.06 + a.bass * 0.07) + Math.sin(xx * 0.011 - ph * 0.8) * Ht * 0.02; };
       var bandW = Ht * (0.075 + a.mid * 0.05);
       for (var c = 0; c < cols; c++) {
@@ -94,10 +94,18 @@
           // the regular grid only where the dark closes in from the bottom (so the screen still closes cleanly)
           var sf = 1 - (e > 0 ? sm(cl(fr / fill)) : 0), fj = r * Fc + c;
           if (fj < Fn && sf > 0) { px += Fd.jx[fj] * 0.8 * sf; py += Fd.jy[fj] * 0.8 * sf; fr *= 1 + (Math.sqrt(Fd.sz[fj]) - 1) * sf; }
-          ((a.beat > 0.15 && band > 0.3 && hash(c, r + Math.floor(t / 500)) < 0.1 * a.beat) ? vio : ink).push(px, py, fr);
+          ((a.beat > 0.15 && band > 0.3 && hash(c, r + Math.floor(t / 500)) < 0.1 * a.beat) ? vio : S.HT ? fld : ink).push(px, py, fr);
         }
       }
-      S.dots(x, ink, T.ink); S.dots(x, vio, T.violet);
+      if (S.HT && S.htInk) {   // (Dec 12) printed through the halftone material: no more grid of identical circles
+        var kH = S.htNear(mx, my, R0 * 1.5, act * 0.95), rmH = 1 + 0.4 * sm(cl(e * 1.4)), oH = { w: Wd, h: Ht, key: 'hero', pitch: P, k: 0.08 + a.bass * 0.3, kAt: kH, ph: ph * 0.04, rmul: rmH };
+        S.htBatch(x, T.ink, function () {
+          S.htInk(x, ink, T.ink, oH);
+          var oF = { w: Wd, h: Ht, key: 'herof', pitch: P, k: oH.k, kAt: kH, rmul: rmH, gain: e > 0 ? 1 + 1.5 * sm(cl(e * 1.4)) : 1, noise: 0.3 };
+          S.htInk(x, fld, T.ink, oF);   // the sound field: a lighter, airier print
+        });
+        oH.key = 'herov'; S.htInk(x, vio, T.violet, oH);
+      } else { S.dots(x, ink, T.ink); S.dots(x, vio, T.violet); }
       if (e > 0.985) { x.fillStyle = T.ink; x.fillRect(0, 0, Wd, Ht); }
       return true;
     };
@@ -191,7 +199,9 @@
           ink.push(X + OX[j] + sx, Y + OY[j], rad);
         }
       }
-      S.dots(x, ink, T.ink); moving = mv;
+      if (S.HT && S.htInk) S.htInk(x, ink, T.ink, { w: Wd, h: Ht, key: 'foot', pitch: P, k: 0.08 + a.bass * 0.25, kAt: S.htNear(mx, my, R0, act * 0.95), ph: a.phase * 0.04 });   // (Dec 12) the material
+      else S.dots(x, ink, T.ink);
+      moving = mv;
       return prin < 1 || sw < 1 || a.on > 0.05 || act > 0.01 || mv;
     };
     var leaveT = 0;

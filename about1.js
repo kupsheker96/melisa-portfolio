@@ -134,7 +134,8 @@
           if (tt <= 0) continue;
           cr.push(c2 * P + P / 2, r2 * P + P / 2, P * 0.75 * sm(tt));
         }
-        S.dots(x, cr, TK ? TK.paper : '#F0EEE9');
+        if (S.HT && S.htInk) S.htInk(x, cr, TK ? TK.paper : '#F0EEE9', { w: Wd, h: Ht, key: 'a1s', pitch: P, k: 0.12, ph: a.phase * 0.04, rmul: 1.3 });   // (Dec 12) the sheet closes as a print
+        else S.dots(x, cr, TK ? TK.paper : '#F0EEE9');
       }
     }
     var q = 0, qT = 0, lastW = 0, abT = -1e4;

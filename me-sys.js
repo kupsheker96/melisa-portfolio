@@ -270,7 +270,7 @@
       var i = r * cols + c, bx = (c - 0.5 + (r & 1) * 0.5) * P, by = (r - 0.5) * dy;
       X[i] = bx + (vn(bx * 0.035 + 3.1, by * 0.035) - 0.5) * P * 0.84; Y[i] = by + (vn(bx * 0.035, by * 0.035 + 7.7) - 0.5) * P * 0.84; Hs[i] = hash(c + 0.37, r + 0.71);
     }
-    s0 = SCR[key] = { w: w, h: h, P: P, dy: dy, cols: cols, rows: rows, n: n, x: X, y: Y, h1: Hs, T: new Float32Array(n), K: new Float32Array(n) }; return s0;
+    s0 = SCR[key] = { w: w, h: h, P: P, dy: dy, cols: cols, rows: rows, n: n, x: X, y: Y, h1: Hs, T: new Float32Array(n), K: new Float32Array(n), nz: null }; return s0;
   }
   /* the material's dots are rasterised in script (an antialiased disc per point, joined as a union so necks never darken
      where they overlap) into a pixel buffer, then placed with one drawImage; tens of thousands of tiny path arcs cost
@@ -297,10 +297,10 @@
     for (y = by0; y < by1; y++) A.fill(0, y * cw + bx0, y * cw + bx1);
     for (li = 0; li < lists.length; li++) { arr = lists[li]; for (i = 0; i < arr.length; i += 3) {
       var r = arr[i + 2] * sc; if (r < 0.3) continue; var cx0 = arr[i] * sc + ox - 0.5, cy0 = arr[i + 1] * sc + oy - 0.5, re = r + 0.5;
-      var ya = Math.max(by0, Math.ceil(cy0 - re)), yb = Math.min(by1 - 1, Math.floor(cy0 + re)), xa = Math.max(bx0, Math.ceil(cx0 - re)), xb = Math.min(bx1 - 1, Math.floor(cx0 + re)), r2i = (r - 0.5) > 0 ? (r - 0.5) * (r - 0.5) : 0, re2 = re * re;
+      var ya = Math.max(by0, Math.ceil(cy0 - re)), yb = Math.min(by1 - 1, Math.floor(cy0 + re)), xa = Math.max(bx0, Math.ceil(cx0 - re)), xb = Math.min(bx1 - 1, Math.floor(cx0 + re)), r2i = (r - 0.5) > 0 ? (r - 0.5) * (r - 0.5) : 0, re2 = re * re, i2re = 127.5 / re;
       for (y = ya; y <= yb; y++) { var dy = y - cy0, dy2 = dy * dy, row = y * cw;
         for (xx = xa; xx <= xb; xx++) { var dx = xx - cx0, d2 = dx * dx + dy2; if (d2 >= re2) continue;
-          var v = d2 <= r2i ? 255 : ((re - Math.sqrt(d2)) * 255) | 0, q = row + xx; if (v > A[q]) A[q] = v; } }
+          var v = d2 <= r2i ? 255 : ((re2 - d2) * i2re) | 0, q = row + xx; if (v > A[q]) A[q] = v; } }
     } }
     // bridges: where two neighbouring dots are both full and the material is excited, they flow together through a
     // waisted neck that fattens with the excitement, like ink spreading between screen dots, then thins away again
@@ -325,18 +325,25 @@
       var i = r * cols + c, t = T[i]; if (t <= 0.012) continue;
       var k = kc < 0 ? K[i] : kc, rad = half * Math.sqrt(t) * (0.9 + 0.2 * s.h1[i]) * (1 + k * t * 0.14);
       if (rad < 0.22) continue; A.push(s.x[i] - ox, s.y[i] - oy, rad);
-      if (k > 0.05 && rad > thr) {   // necks toward the three forward neighbours that are full too
-        var nb = [i + 1, (r & 1) ? i + cols + 1 : i + cols, (r & 1) ? i + cols : i + cols - 1];
-        for (var q = 0; q < 3; q++) { var j = nb[q]; if (j < 0 || j >= s.n) continue; var tj = T[j], kj = kc < 0 ? K[j] : kc; if (tj <= 0.2) continue; var rj = half * Math.sqrt(tj) * (0.9 + 0.2 * s.h1[j]) * (1 + kj * tj * 0.14); if (rj <= thr) continue;
-          var kk = Math.min(k, kj), gr = Math.min(1, (Math.min(rad, rj) - thr) / (P * 0.14)) * Math.min(1, kk * 1.6);
+      if (k > 0.22 && rad > thr) {   // necks toward the three forward neighbours that are full too (only where the material is excited)
+        for (var q = 0; q < 3; q++) { var j = q === 0 ? i + 1 : q === 1 ? ((r & 1) ? i + cols + 1 : i + cols) : ((r & 1) ? i + cols : i + cols - 1); if (j < 0 || j >= s.n) continue; var tj = T[j], kj = kc < 0 ? K[j] : kc; if (tj <= 0.2 || (kc < 0 ? K[j] : kc) <= 0.22) continue; var rj = half * Math.sqrt(tj) * (0.9 + 0.2 * s.h1[j]) * (1 + kj * tj * 0.14); if (rj <= thr) continue;
+          var kk = Math.min(k, kj), gr = Math.min(1, (Math.min(rad, rj) - thr) / (P * 0.14)) * Math.min(1, (kk - 0.22) * 2.2);
           if (gr > 0.04) BR.push(s.x[i] - ox, s.y[i] - oy, rad, s.x[j] - ox, s.y[j] - oy, rj, gr); }
       }
     }
+    if (HTQ) { for (var qa = 0; qa < A.length; qa++) HTQ.A.push(A[qa]); for (var qb = 0; qb < BR.length; qb++) HTQ.B.push(BR[qb]); return; }
     rasterDots(x, [A], color, BR);
   }
+  var HTQ = null;
+  function htBatch(x, color, fn) { HTQ = { A: [], B: [] }; try { fn(); } finally { var q = HTQ; HTQ = null; if (q.A.length) rasterDots(x, [q.A], color, q.B); } }
   /* type as halftone: a list of round particles (x, y, r), as the About scenes and the band already compute them, is
      spread into a smooth coverage field and printed through the material. The motion is untouched; only the look. */
   var DG = {};
+  // the cursor's excitement for htInk: k rises within reach of the pointer (canvas coordinates), with a soft falloff
+  function htNear(mx, my, R, amt) {
+    if (!(amt > 0.01) || mx < -1e3) return null; var R2 = R * R;
+    return function (X, Y) { var dx = X - mx, dy = Y - my, d2 = dx * dx + dy * dy; if (d2 >= R2) return 0; var u = 1 - Math.sqrt(d2) / R; return u * u * (3 - 2 * u) * amt; };
+  }
   function htInk(x, arr, color, o) {
     if (!arr.length) return;
     var w = o.w, h = o.h, P = o.P || (W.innerWidth < 760 ? 3.6 : 4.4), cs = o.cell || 3.6, gw = Math.ceil(w / cs) + 3, gh = Math.ceil(h / cs) + 3, key = o.key || 'ink';
@@ -360,13 +367,14 @@
     for (cx = gx0; cx <= gx1; cx++) { for (ry = gy0; ry <= gy1; ry++) tmv[ry] = d[ry * gw + cx];
       for (ry = gy0; ry <= gy1; ry++) { acc = 0; for (q = -R; q <= R; q++) { var rq = ry + q; if (rq >= gy0 && rq <= gy1) acc += tmv[rq]; } d[ry * gw + cx] = acc / nb; } }
     var s = htScreen(key, w, h, P), pad = sp * 1.5, c0 = Math.max(0, Math.floor((x0 - pad) / P)), c1 = Math.min(s.cols - 1, Math.ceil((x1 + pad) / P) + 1), r0 = Math.max(0, Math.floor((y0 - pad) / s.dy)), r1 = Math.min(s.rows - 1, Math.ceil((y1 + pad) / s.dy) + 1);
-    var hot = false, T = s.T, K = s.K, gain = o.gain || 2.5, ns = o.noise === undefined ? 0.12 : o.noise, kb = o.k || 0, kAt = o.kAt, ph = o.ph || 0;
+    if (!s.nz) { s.nz = new Float32Array(s.n); for (var zi = 0; zi < s.n; zi++) s.nz[zi] = fbm(s.x[zi] * 0.009, s.y[zi] * 0.011); }
+    var NZs = s.nz, hot = false, T = s.T, K = s.K, gain = o.gain || 2.5, ns = o.noise === undefined ? 0.12 : o.noise, kb = o.k || 0, kAt = o.kAt, ph = o.ph || 0;
     for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) {
       var j = r * s.cols + c, X = s.x[j], Y = s.y[j], fx = X / cs + 1, fy = Y / cs + 1, ix2 = fx | 0, iy2 = fy | 0;
       if (ix2 < 0 || iy2 < 0 || ix2 >= gw - 1 || iy2 >= gh - 1) { T[j] = 0; continue; }
       var tx = fx - ix2, ty = fy - iy2, q0 = iy2 * gw + ix2, v = (d[q0] * (1 - tx) + d[q0 + 1] * tx) * (1 - ty) + (d[q0 + gw] * (1 - tx) + d[q0 + gw + 1] * tx) * ty;
       if (v <= 0.01) { T[j] = 0; continue; }
-      var t = 1 - Math.exp(-v * gain); t *= 1 - ns + ns * 2 * fbm(X * 0.009 + ph, Y * 0.011);   // organic tonal variation, stable in space
+      var t = 1 - Math.exp(-v * gain); t *= 1 - ns + ns * 2 * NZs[j];   // organic tonal variation, stable in space (printed once per screen)
       T[j] = t > 1 ? 1 : t; K[j] = kb + (kAt ? kAt(X, Y) : 0); if (K[j] > 1) K[j] = 1;
       if (K[j] > 0.2) { var kE = cl((K[j] - 0.2) / 0.6); kE = kE * kE * (3 - 2 * kE); T[j] *= 1 - kE * 0.9; hot = true; }   // excited: the fine dots give way to the coarse ones
     }
@@ -622,6 +630,7 @@
   }
   var FOOTZ = null;
   function spawnTrace(e) {
+    return;   // (Dec 12) the dotted cursor trail is retired; the cursor now acts on the material itself
     if (RM || !TR.x || e.pointerType !== 'mouse') return;
     var X = e.clientX, Y = e.clientY, t = now();
     if (TR.lx < 0 || t - TR.lt > 120) { TR.lx = X; TR.ly = Y; TR.lt = t; return; }
@@ -641,7 +650,7 @@
   W.addEventListener('pointermove', spawnTrace, { passive: true });
 
   W.__meSys = { protect: function (els) { PROT = PROT.concat([].slice.call(els)); }, T: T, A: A, add: add, kick: kick, dots: dots, typeMask: typeMask, cur: cur, RM: RM, now: now,
-    tone: function () { return tone; }, field: field, fieldDots: fieldDots, att: att, part: part, PT: PT, own: function (fn) { OWN.push(fn); }, mask: function (fn) { MASKS.push(fn); }, rect: function (el) { if (!el) return null; if (el.__rf !== fid) { el.__rf = fid; el.__rc = el.getBoundingClientRect(); } return el.__rc; }, HT: HTON, htInk: htInk, htScreen: htScreen, htPaint: htPaint, FCOL: FCOL, FC3: FC3, FVIO: FVIO,
+    tone: function () { return tone; }, field: field, fieldDots: fieldDots, att: att, part: part, PT: PT, own: function (fn) { OWN.push(fn); }, mask: function (fn) { MASKS.push(fn); }, rect: function (el) { if (!el) return null; if (el.__rf !== fid) { el.__rf = fid; el.__rc = el.getBoundingClientRect(); } return el.__rc; }, HT: HTON, htInk: htInk, htNear: htNear, htBatch: htBatch, htScreen: htScreen, htPaint: htPaint, FCOL: FCOL, FC3: FC3, FVIO: FVIO,
     dev: function (fn) { DEV = fn; kick(); }, _active: function () { return R.map(function (r) { return (r.el ? (r.el.className || r.el.id) : 'none') + ':' + (r.off ? 'off' : r.last); }); }, _boxes: function () { return { B: boxes().slice(), els: AVS.map(function (e) { return e.className || e.tagName; }) }; } };
   H.classList.add('me-sys');
   var start = function () { var go = function () { ambient(); filmLayer(); }; if (D.body) go(); else D.addEventListener('DOMContentLoaded', go); };

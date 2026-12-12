@@ -915,6 +915,12 @@
         for (var b = 0; b < hi.length; b++) { var jx = jit ? (Math.random() - 0.5) * jit : 0, jy = jit ? (Math.random() - 0.5) * jit : 0; ctx.fillRect(hi[b].x - s2 / 2 + jx, hi[b].y - s2 / 2 + jy, s2, s2); }
         return;
       }
+      if (o.round && W.__meSys && W.__meSys.HT && W.__meSys.htInk) {   // (Dec 12) Home: printed through the halftone material
+        var MSb = W.__meSys, rb = S * o.round / 2 * (1 + MSb.A.bass * 0.06), all = [];
+        for (var ai = 0; ai < N; ai++) { var pa = P[ai]; if (pa.a < 0.04) continue; all.push(pa.x, pa.y, rb * Math.min(1, pa.a / 0.7)); }
+        MSb.htInk(ctx, all, cur, { w: W0, h: H0, key: 'pfb', pitch: S, k: 0.1 + MSb.A.bass * 0.3, kAt: MSb.htNear(mx, my, Math.max(80, Math.min(140, W0 * 0.09)), 0.95), ph: MSb.A.phase * 0.04 });
+        return;
+      }
       if (o.round) {   // (Dec 9) Home / About: the shared round-dot family (typographic halftone), not squares
         ctx.fillStyle = o.dim; ctx.beginPath(); for (var a3 = 0; a3 < lo.length; a3++) { ctx.moveTo(lo[a3].x + sz / 2, lo[a3].y); ctx.arc(lo[a3].x, lo[a3].y, sz / 2, 0, 6.2832); } ctx.fill();
         var rr = S * o.round / 2, bb = W.__meSys ? W.__meSys.A.bass : 0; rr *= 1 + bb * 0.06;
@@ -1586,13 +1592,14 @@
         for (var c0 = 0; c0 <= gc2; c0++) {
           var j = r0 * gc2 + c0, k0 = c0 < gc2 ? K[j] : 0;
           var inner = c0 < gc2 && k0 >= FULL && (c0 === 0 || K[j - 1] >= FULL) && (c0 === gc2 - 1 || K[j + 1] >= FULL) && (r0 === 0 || K[j - gc2] >= FULL) && (r0 === gr3 - 1 || K[j + gc2] >= FULL);
-          if (inner) { if (run < 0) run = c0; continue; }
+          if (inner) { if (run < 0) run = c0; if (MS.HT) arr.push(c0 * Gp + Gp / 2, r0 * Gp + Gp / 2, Gp * 0.75); continue; }   // (the print's tone needs the full cells too)
           if (run >= 0) { px.rect(run * Gp - 0.5, r0 * Gp - 0.5, (c0 - run) * Gp + 1, Gp + 1); run = -1; }
           if (c0 < gc2 && k0 > 0.02) arr.push(c0 * Gp + Gp / 2, r0 * Gp + Gp / 2, Gp * 0.75 * k0);
         }
       }
       px.fill();
-      MS.dots(px, arr, '#8050ED');
+      if (MS.HT && MS.htInk) MS.htInk(px, arr, '#8050ED', { w: cw, h: chh, key: 'roles', pitch: Gp, k: 0.12, ph: ph * 0.04, rmul: 1.3 });   // (Dec 12) the violet arrives as a print
+      else MS.dots(px, arr, '#8050ED');
     };
     var pdraw = function (gin, gout) {
       if (!thIn || cw !== W.innerWidth || chh !== W.innerHeight) pbuild();
