@@ -48,21 +48,23 @@
       c.insertBefore(cv, c.firstChild); parts[i].cv = cv; parts[i].cx = cv.getContext('2d');
     });
     var edge = function (p, i, E, t, a) {
-      var cv = p.cv; if (!cv) return; var vis = E > 0.001 && E < 0.995;
-      cv.style.opacity = vis ? Math.min(1, (1 - E) * 8).toFixed(3) : '0'; if (!vis) return;
+      var cv = p.cv; if (!cv) return; var ctop = cards[i].getBoundingClientRect().top, vis = E > 0.001 && ctop > 0.5;   // alive until the card has really settled at the top
+      // never faded as a whole (a faded band reads as a tinted strip with a ruled edge): near the end of the arrival the
+      // printed front recedes into the card instead, its dots shrinking away from the top down
+      cv.style.opacity = vis ? '1' : '0'; if (!vis) return; var rec = sm(cl(1 - ctop / 90));
       var bh = BAND(), w = cards[i].clientWidth, dpr = 1;
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(bh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(bh * dpr); cv.style.height = bh + 'px'; cv.style.top = (-bh + 4) + 'px'; }   // overlaps the card's top by a few pixels
-      cv.style.transformOrigin = '50% ' + (bh - 4 + ins[i].offsetHeight / 2).toFixed(1) + 'px'; cv.style.transform = ins[i].style.transform || '';   // in step with the card (same scale and lift)
-      band(p.cx, 'edge' + i, w, bh, ins[i].style.backgroundColor || getComputedStyle(ins[i]).backgroundColor, (a ? a.phase : t * 0.0002), i);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(bh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(bh * dpr); cv.style.height = bh + 'px'; cv.style.top = (-bh + 8) + 'px'; }   // overlaps the card's top by a few pixels
+      cv.style.transformOrigin = '50% ' + (bh - 8 + ins[i].offsetHeight / 2).toFixed(1) + 'px'; cv.style.transform = ins[i].style.transform || '';   // in step with the card (same scale and lift)
+      band(p.cx, 'edge' + i, w, bh, ins[i].style.backgroundColor || getComputedStyle(ins[i]).backgroundColor, (a ? a.phase : t * 0.0002), i, 0, rec);
     };
     // the printed front: dense where the arriving surface is (the band's bottom), scattering into separate dots above it
-    var band = function (x, key, w, bh, col, ph, i, amt) {
+    var band = function (x, key, w, bh, col, ph, i, amt, rec) {
       var s = S.htScreen(key, w, bh, W.innerWidth < 760 ? 3.4 : 4.2), T = s.T, K = s.K, dpr = 1;
       var nc = Math.ceil(w / 6) + 2; for (var q = 0; q < nc; q++) NZ[q] = S.T.fbm(q * 0.036 + ph * 0.3, ph * 0.1 + i * 7);   // the front's unevenness, one value per 6 px column
       for (var j = 0; j < s.n; j++) {
         var X = s.x[j], Y = s.y[j]; if (Y < -3 || Y > bh + 3) { T[j] = 0; continue; }
         var qx = X / 6, q0 = qx < 0 ? 0 : qx | 0, f = qx - q0, nz = NZ[q0] * (1 - f) + (NZ[q0 + 1] || NZ[q0]) * f, u = Y / bh + (nz - 0.5) * 0.55 + (s.h1[j] - 0.5) * 0.12 - 0.15;   // an uneven front, with ink scatter
-        var tt = cl(u * 1.25 + (Y > bh - 6 ? 1 : 0)); if (amt) { var bb = 4 * tt * (1 - tt); T[j] = bb * bb * amt; K[j] = 0; } else { T[j] = tt * tt; K[j] = cl((u - 0.55) * 2.4); }   // (amt: a veil, thinning on both sides)                                      // separate dots far out, joining toward the card
+        var tt = cl((u - (rec || 0) * 1.35) * 1.25 + (Y > bh - 10 ? 1 : 0)); if (amt) { var bb = 4 * tt * (1 - tt); T[j] = bb * bb * amt; K[j] = 0; } else { T[j] = tt * tt; K[j] = cl((u - 0.55) * 2.4); }   // (amt: a veil, thinning on both sides)                                      // separate dots far out, joining toward the card
       }
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, bh);
       S.htPaint(x, s, 0, s.cols - 1, 0, s.rows - 1, col, -1, amt ? 1.22 : 1.5);   // (full tone closes into the solid card: no tinted strip, no seam)
@@ -84,7 +86,10 @@
     };
     var lastExit = function (u, t, a) {   // u: 0 (in place) .. 1 (About 2 fully arrived)
       var el = ins[last], cr = cards[last].getBoundingClientRect(), er = el.getBoundingClientRect();
-      el.style.clipPath = u > 0.0005 ? 'inset(0 0 ' + (u * 100).toFixed(3) + '% 0)' : '';
+      // the card's content fades out into About 2 above the printed veil, rather than being cut by a ruled line
+      if (u > 0.0005) { var cutY = er.height * (1 - u), fz = Math.min(140, er.height * 0.18), mk = 'linear-gradient(to bottom,#000 0px,#000 ' + Math.max(0, cutY - fz).toFixed(1) + 'px,rgba(0,0,0,0) ' + cutY.toFixed(1) + 'px)';
+        el.style.webkitMaskImage = mk; el.style.maskImage = mk; el.style.clipPath = 'inset(0 0 ' + (u * 100).toFixed(3) + '% 0)'; }
+      else { el.style.webkitMaskImage = ''; el.style.maskImage = ''; el.style.clipPath = ''; }
       if (!XE) return; var vis = u > 0.002 && u < 0.998; XE.style.opacity = vis ? Math.min(1, (1 - u) * 10, u * 30).toFixed(3) : '0'; if (!vis) return;
       var bh = Math.round(BAND() * 1.6), w = cards[last].clientWidth, edgeY = er.top + er.height * (1 - u) - cr.top;
       if (XE.width !== w || XE.height !== bh) { XE.width = w; XE.height = bh; XE.style.height = bh + 'px'; }
