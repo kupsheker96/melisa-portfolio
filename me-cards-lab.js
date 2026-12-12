@@ -117,7 +117,9 @@
         var span = vh - 56, E = sm(cl(1 - (ct - 56) / span)), k = nx ? sm(cl(1 - (nx.getBoundingClientRect().top - 56) / span)) : 0, side = i % 2 ? 1 : -1;   // 1 exactly when the card is in place
         var tx = 0, ty = 0, rot = 0, sc = 1, rad = 0, sh = 0, dim = 0, op = '';
         if (EDIT || EDGE || LAYER) {   // flat arrivals (no tilt): A eases scale and corners, B and C slide in flat
-          if (E < 1) { var Ee = out3(E); if (EDIT) { sc = .94 + .06 * Ee; rad = 18 * (1 - Ee); sh = (1 - Ee) * .8; } if (LAYER) sc = .985 + .015 * E; }
+          if (KIND === 'e') {   // (Dec 12) no zoom: the cards keep their full size; one surface blends into the next through the printed edge
+            if (E >= 1 && k > 0) dim = .45 * k;
+          } else if (E < 1) { var Ee = out3(E); if (EDIT) { sc = .94 + .06 * Ee; rad = 18 * (1 - Ee); sh = (1 - Ee) * .8; } if (LAYER) sc = .985 + .015 * E; }
           else if (k > 0) { sc = 1 - (EDIT ? .05 : .03) * k; ty = -vh * .02 * k; rad = (EDIT ? 18 : 0) * k; dim = .55 * k; }
         } else {                       // D keeps the approved deck motion around the elastic heading
           if (E < 1) { sc = .88 + .12 * E; rot = side * 3.2 * (1 - E); rad = 26 * (1 - E); sh = 1 - E; }
@@ -126,7 +128,7 @@
         if (KIND === 'e' && i === last && xu >= 0.999) op = '0';
         if (tl > 0) {
           if (i < n - 1) op = '0';
-          else if (KIND === 'e') { var d2 = xu; sc = 1 - .04 * d2; ty = -vh * .035 * d2 + Math.max(0, -ct); rad = 18 * Math.min(1, d2 * 3); dim = 0; }   // (held in place once the deck's own space ends)
+          else if (KIND === 'e') { ty = Math.max(0, -ct); dim = 0; }   // held in place, full size, while About 2 is printed over it   // (held in place once the deck's own space ends)
           else { var d = deal; if (KIND === 'd') { tx -= W.innerWidth * .08 * d; rot -= 9 * d; } else rot -= 3 * d; ty += -vh * 1.18 * d; rad = Math.max(rad, 22 * Math.min(1, d * 4)); sh = Math.max(sh, Math.min(1, d * 3)); }
         }
         el.style.transform = (tx || ty || rot || sc !== 1) ? 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')' : '';
@@ -144,7 +146,7 @@
           if (p.num) { p.num.style.opacity = e1.toFixed(3); p.num.style.transform = e1 < 1 ? 'translate3d(0,' + (30 * (1 - e1)).toFixed(1) + 'px,0)' : ''; }
           if (p.d) p.d.style.opacity = e2.toFixed(3); if (p.cnt) p.cnt.style.opacity = e2.toFixed(3);
           p.rows.forEach(function (r, j) { var e = out3(cl((E - .5 - j * .045) / .35)); r.style.opacity = e.toFixed(3); r.style.transform = e < 1 ? 'translate3d(0,' + (16 * (1 - e)).toFixed(1) + 'px,0)' : ''; });
-          var stg = Math.min(.05, .22 / Math.max(1, p.tiles.length - 1)); p.tiles.forEach(function (tile, j) { var e = out5(cl((E - .3 - j * stg) / .4)), img = tile.querySelector('img'); tile.style.clipPath = e < 1 ? 'inset(' + ((1 - e) * 100).toFixed(2) + '% 0 0 0)' : ''; tile.style.opacity = e < .04 ? (e / .04).toFixed(3) : ''; if (img) img.style.transform = e < 1 ? 'scale(' + (1 + .07 * (1 - e)).toFixed(4) + ')' : ''; });
+          var stg = Math.min(.05, .22 / Math.max(1, p.tiles.length - 1)); p.tiles.forEach(function (tile, j) { var e = out5(cl((E - .3 - j * stg) / .4)), img = tile.querySelector('img'); tile.style.clipPath = e < 1 ? 'inset(' + ((1 - e) * 100).toFixed(2) + '% 0 0 0)' : ''; tile.style.opacity = e < .04 ? (e / .04).toFixed(3) : ''; if (img) img.style.transform = e < 1 && KIND !== 'e' ? 'scale(' + (1 + .07 * (1 - e)).toFixed(4) + ')' : ''; /* (E: no zoom on the pictures either) */ });
           if (i === last && KIND === 'e' && xu > 0) { var fx = (1 - .3 * sm(xu)).toFixed(3); if (p.tx) p.tx.style.opacity = fx; if (p.vis) p.vis.style.opacity = fx; }
           else if (k > 0 && E >= 1) { var f = (1 - .25 * k).toFixed(3); if (p.tx) p.tx.style.opacity = f; if (p.vis) p.vis.style.opacity = f; } else { if (p.tx) p.tx.style.opacity = ''; if (p.vis) p.vis.style.opacity = ''; }
         }
