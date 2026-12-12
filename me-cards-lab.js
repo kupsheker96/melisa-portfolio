@@ -1,0 +1,123 @@
+/* me-cards-lab (Dec 12): four motion-only prototypes for the approved discipline cards, ?cards=a | b | c | d (and e,
+   a combination). The cards' layout, content, sizes and positions are untouched; only how they move changes. Without
+   the parameter the approved deck motion runs as before.
+   A  Editorial: flat, eased arrivals; heading, line, rows and images enter in a short sequence; images open from below.
+   B  Halftone edge: the arriving card's leading edge is printed in the halftone material, so one surface turns into
+      the next; the dots never sit over the arriving card's own pictures or text.
+   C  Layered: heading, list, images and card ground settle at slightly different rates; nothing moves out of place.
+   D  Elastic type: the big category heading arrives stretched and springs back into its exact shape.
+   E  A + B + D, restrained.
+   The Social card is still dealt off over About 2 at the end, as approved. */
+(function () {
+  var W = window, D = document, H = D.documentElement;
+  var KIND = (location.search.match(/[?&]cards=([a-e])\b/) || [])[1];
+  if (!KIND) return;
+  H.classList.add('me-cl', 'me-cl-' + KIND);
+  var RM = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, sm = function (t) { return t * t * (3 - 2 * t); };
+  var out3 = function (t) { return 1 - Math.pow(1 - t, 3); }, out5 = function (t) { return 1 - Math.pow(1 - t, 5); };
+  var EDIT = KIND === 'a' || KIND === 'e', EDGE = KIND === 'b' || KIND === 'e', LAYER = KIND === 'c', ELAST = KIND === 'd' || KIND === 'e';
+
+  W.__meCardsLab = function (o) {
+    if (RM) return false;   // reduced motion: the approved, still deck
+    var cards = o.cards, ins = o.ins, dims = o.dims, tail = o.tail, sec = o.sec, wm = o.wm, n = cards.length;
+    if (EDIT || LAYER || KIND === 'e') H.classList.remove('me-rv');   // the scroll-tied reveals replace the one-time ones
+    var parts = ins.map(function (el) {
+      return { h: el.querySelector('.cc-h'), num: el.querySelector('.cc-n'), d: el.querySelector('.cc-d'), cnt: el.querySelector('.cc-hd > span:not(.cc-n)'),
+        rows: [].slice.call(el.querySelectorAll('.cc-ls li')), tiles: [].slice.call(el.querySelectorAll('.cc-vis .cc-t')), tx: el.querySelector('.cc-tx'), vis: el.querySelector('.cc-vis'),
+        sp: { y: 1, vy: 0, x: 1, vx: 0 }, cv: null, key: '' };
+    });
+    parts.forEach(function (p) { if (p.h) p.h.style.transformOrigin = '0 100%'; p.tiles.forEach(function (t) { t.style.willChange = 'transform, clip-path'; }); });
+
+    // B / E: a canvas above each card's leading edge, printed through the shared halftone material
+    var S = W.__meSys, BAND = function () { return Math.round(W.innerHeight * (KIND === 'e' ? 0.09 : 0.11)); }, NZ = [];
+    if (EDGE && S && S.htScreen) cards.forEach(function (c, i) {
+      if (i === 0 && false) return;
+      var cv = D.createElement('canvas'); cv.className = 'cl-edge'; cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = 'position:absolute;left:0;right:0;width:100%;pointer-events:none;z-index:2;opacity:0';
+      c.insertBefore(cv, c.firstChild); parts[i].cv = cv; parts[i].cx = cv.getContext('2d');
+    });
+    var edge = function (p, i, E, t, a) {
+      var cv = p.cv; if (!cv) return; var vis = E > 0.001 && E < 0.995;
+      cv.style.opacity = vis ? Math.min(1, (1 - E) * 8).toFixed(3) : '0'; if (!vis) return;
+      var bh = BAND(), w = cards[i].clientWidth, dpr = 1;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(bh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(bh * dpr); cv.style.height = bh + 'px'; cv.style.top = (-bh + 1) + 'px'; }
+      var x = p.cx, s = S.htScreen('edge' + i, w, bh, W.innerWidth < 760 ? 3.4 : 4.2), T = s.T, K = s.K, ph = (a ? a.phase : t * 0.0002), col = ins[i].style.backgroundColor || getComputedStyle(ins[i]).backgroundColor;
+      var nc = Math.ceil(w / 6) + 2; for (var q = 0; q < nc; q++) NZ[q] = S.T.fbm(q * 0.036 + ph * 0.3, ph * 0.1 + i * 7);   // the front's unevenness, one value per 6 px column
+      for (var j = 0; j < s.n; j++) {
+        var X = s.x[j], Y = s.y[j]; if (Y < -3 || Y > bh + 3) { T[j] = 0; continue; }
+        var qx = X / 6, q0 = qx < 0 ? 0 : qx | 0, f = qx - q0, nz = NZ[q0] * (1 - f) + (NZ[q0 + 1] || NZ[q0]) * f, u = Y / bh + (nz - 0.5) * 0.55 + (s.h1[j] - 0.5) * 0.12 - 0.15;   // an uneven front, with ink scatter
+        var tt = cl(u * 1.25); T[j] = tt * tt; K[j] = cl((u - 0.55) * 2.4);                                      // separate dots far out, joining toward the card
+      }
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, bh);
+      S.htPaint(x, s, 0, s.cols - 1, 0, s.rows - 1, col, -1, 1.22);
+    };
+
+    var lastY = W.scrollY, vel = 0, raf = 0, lastT = 0;
+    var move = function (t) {
+      var vh = W.innerHeight, dt = Math.min(50, t - (lastT || t)); lastT = t;
+      var sr = sec.getBoundingClientRect(), over = sr.top < vh * .6 && sr.bottom > vh * .4; wm.forEach(function (el) { el.style.opacity = over ? '0' : ''; });
+      var y = W.scrollY; vel += ((y - lastY) / Math.max(1, dt) - vel) * 0.25; lastY = y;
+      var tr = tail.getBoundingClientRect(), tl = cl((vh - tr.top) / (tail.offsetHeight || 1)), deal = sm(cl((tl - .05) / .85)), moving = false, a = S ? S.A : null;
+      for (var i = 0; i < n; i++) {
+        var el = ins[i], p = parts[i], ct = cards[i].getBoundingClientRect().top, nx = cards[i + 1];
+        var span = vh - 56, E = sm(cl(1 - (ct - 56) / span)), k = nx ? sm(cl(1 - (nx.getBoundingClientRect().top - 56) / span)) : 0, side = i % 2 ? 1 : -1;   // 1 exactly when the card is in place
+        var tx = 0, ty = 0, rot = 0, sc = 1, rad = 0, sh = 0, dim = 0, op = '';
+        if (EDIT || EDGE || LAYER) {   // flat arrivals (no tilt): A eases scale and corners, B and C slide in flat
+          if (E < 1) { var Ee = out3(E); if (EDIT) { sc = .94 + .06 * Ee; rad = 18 * (1 - Ee); sh = (1 - Ee) * .8; } if (LAYER) sc = .985 + .015 * E; }
+          else if (k > 0) { sc = 1 - (EDIT ? .05 : .03) * k; ty = -vh * .02 * k; rad = (EDIT ? 18 : 0) * k; dim = .55 * k; }
+        } else {                       // D keeps the approved deck motion around the elastic heading
+          if (E < 1) { sc = .88 + .12 * E; rot = side * 3.2 * (1 - E); rad = 26 * (1 - E); sh = 1 - E; }
+          else if (k > 0) { sc = 1 - .1 * k; ty = -vh * .025 * k; rad = 26 * k; dim = .6 * k; }
+        }
+        if (tl > 0) {
+          if (i < n - 1) op = '0';
+          else { var d = deal; if (KIND === 'd') { tx -= W.innerWidth * .08 * d; rot -= 9 * d; } else rot -= 3 * d; ty += -vh * 1.18 * d; rad = Math.max(rad, 22 * Math.min(1, d * 4)); sh = Math.max(sh, Math.min(1, d * 3)); }
+        }
+        el.style.transform = (tx || ty || rot || sc !== 1) ? 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')' : '';
+        el.style.borderRadius = rad > .2 ? rad.toFixed(1) + 'px' : '';
+        el.style.boxShadow = sh > .01 ? '0 ' + (30 * sh).toFixed(0) + 'px ' + (90 * sh).toFixed(0) + 'px rgba(0,0,0,' + (.45 * sh).toFixed(3) + ')' : '';
+        el.style.opacity = op; dims[i].style.opacity = dim.toFixed(3);
+        var near = ct < vh * 1.05 && ct > -vh * 1.5;
+        if (!near) continue;
+
+        // ---- inner motion ----
+        if (EDIT) {   // a short sequence: number and heading, then the line and rows, the images opening from below
+          var e1 = out5(cl((E - .3) / .5)), e2 = out3(cl((E - .45) / .45));
+          if (p.h) { p.h.style.opacity = e1.toFixed(3); if (!ELAST) p.h.style.transform = e1 < 1 ? 'translate3d(0,' + (48 * (1 - e1)).toFixed(1) + 'px,0)' : ''; }
+          if (p.num) { p.num.style.opacity = e1.toFixed(3); p.num.style.transform = e1 < 1 ? 'translate3d(0,' + (30 * (1 - e1)).toFixed(1) + 'px,0)' : ''; }
+          if (p.d) p.d.style.opacity = e2.toFixed(3); if (p.cnt) p.cnt.style.opacity = e2.toFixed(3);
+          p.rows.forEach(function (r, j) { var e = out3(cl((E - .5 - j * .045) / .35)); r.style.opacity = e.toFixed(3); r.style.transform = e < 1 ? 'translate3d(0,' + (16 * (1 - e)).toFixed(1) + 'px,0)' : ''; });
+          var stg = Math.min(.05, .22 / Math.max(1, p.tiles.length - 1)); p.tiles.forEach(function (tile, j) { var e = out5(cl((E - .3 - j * stg) / .4)), img = tile.querySelector('img'); tile.style.clipPath = e < 1 ? 'inset(' + ((1 - e) * 100).toFixed(2) + '% 0 0 0)' : ''; tile.style.opacity = e < .04 ? (e / .04).toFixed(3) : ''; if (img) img.style.transform = e < 1 ? 'scale(' + (1 + .07 * (1 - e)).toFixed(4) + ')' : ''; });
+          if (k > 0 && E >= 1) { var f = (1 - .25 * k).toFixed(3); if (p.tx) p.tx.style.opacity = f; if (p.vis) p.vis.style.opacity = f; } else { if (p.tx) p.tx.style.opacity = ''; if (p.vis) p.vis.style.opacity = ''; }
+        }
+        if (LAYER) {  // the same layout, settling at different rates: heading first, then the list, the images last
+          var u = 1 - E, hy = 64 * Math.pow(u, 1.4) - 34 * k, ly = 30 * u - 16 * k, iy = 120 * Math.pow(u, 0.9) - 8 * k;
+          if (p.h) p.h.style.transform = Math.abs(hy) > .1 ? 'translate3d(0,' + hy.toFixed(1) + 'px,0)' : '';
+          if (p.num) p.num.style.transform = Math.abs(hy) > .1 ? 'translate3d(0,' + (hy * .7).toFixed(1) + 'px,0)' : '';
+          if (p.tx) p.tx.style.transform = Math.abs(ly) > .1 ? 'translate3d(0,' + ly.toFixed(1) + 'px,0)' : '';
+          if (p.vis) { p.vis.style.transform = Math.abs(iy) > .1 ? 'translate3d(0,' + iy.toFixed(1) + 'px,0) scale(' + (1 - .03 * u).toFixed(4) + ')' : ''; p.vis.style.transformOrigin = '100% 100%'; }
+          p.tiles.forEach(function (tile, j) { var ty2 = (j % 2 ? 1 : -1) * 10 * u; tile.style.transform = Math.abs(ty2) > .1 ? 'translate3d(0,' + ty2.toFixed(1) + 'px,0)' : ''; });
+        }
+        if (ELAST && p.h) {   // the heading arrives stretched and springs back into its exact form; fast scrolling pulls it a little
+          var amt = KIND === 'e' ? 0.6 : 1, vs = Math.min(0.22, Math.abs(vel) * 0.06) * amt;
+          var ty3 = 1 + (0.6 * (1 - E) + vs) * amt - 0.22 * k * amt, tx3 = 1 - 0.16 * (1 - E) * amt + 0.06 * k * amt;
+          var kS = 1 - Math.exp(-dt / 70), dmp = Math.exp(-dt / 150), sp = p.sp;
+          sp.vy = (sp.vy + (ty3 - sp.y) * kS) * dmp; sp.y += sp.vy; sp.vx = (sp.vx + (tx3 - sp.x) * kS) * dmp; sp.x += sp.vx;
+          if (Math.abs(sp.vy) + Math.abs(sp.vx) > 0.0004 || Math.abs(sp.y - ty3) + Math.abs(sp.x - tx3) > 0.001) moving = true;
+          var off = EDIT ? 48 * (1 - out5(cl((E - .3) / .5))) : 0;
+          var key = sp.x.toFixed(4) + sp.y.toFixed(4) + off.toFixed(1);
+          if (key !== p.key) { p.key = key; p.h.style.transform = (Math.abs(sp.x - 1) + Math.abs(sp.y - 1) > 0.0005 || off > .1) ? 'translate3d(0,' + off.toFixed(1) + 'px,0) scale(' + sp.x.toFixed(4) + ',' + sp.y.toFixed(4) + ')' : ''; }
+        }
+        if (EDGE) edge(p, i, E, t, a);
+      }
+      if (Math.abs(vel) > 0.02) moving = true;
+      return moving || (EDGE && parts.some(function (p) { return p.cv && +p.cv.style.opacity > 0; }));
+    };
+    var tick = function (t) { raf = 0; if (move(t)) raf = requestAnimationFrame(tick); };
+    var kick = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    W.addEventListener('scroll', kick, { passive: true }); W.addEventListener('resize', kick);
+    kick();
+    return true;
+  };
+})();

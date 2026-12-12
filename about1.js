@@ -120,7 +120,11 @@
         if (act > 0.01) { var ex = px - mx, ey = py - my, d2 = ex * ex + ey * ey; if (d2 < R2) { var d = Math.sqrt(d2) || 1, nn = 1 - d / R0, pu = nn * nn * P * 1.6 * act / d; px += ex * pu; py += ey * pu; } }
         ((st0 === 2 && u > 0.5) || (st0 === 2 && f >= 1) ? vio : ink).push(px, py, rad);
       }
-      S.dots(x, ink, TK ? TK.paper : '#F0EEE9'); S.dots(x, vio, TK ? TK.violet : '#8050ED');
+      if (S.HT && S.htInk) {   // (Dec 12) printed through the halftone material: separate fine dots at rest, joining near the cursor and a little with the bass
+        var kAt = act > 0.01 ? function (X, Y) { var ex = X - mx, ey = Y - my, d2 = ex * ex + ey * ey; if (d2 > R2 * 1.7) return 0; var u = 1 - Math.sqrt(d2 / (R2 * 1.7)); return u * u * (3 - 2 * u) * 0.95 * act; } : null;
+        S.htInk(x, ink, TK ? TK.paper : '#F0EEE9', { w: Wd, h: Ht, key: 'a1', pitch: P, k: 0.1 + a.bass * 0.3, kAt: kAt, ph: a.phase * 0.04 });
+        S.htInk(x, vio, TK ? TK.violet : '#8050ED', { w: Wd, h: Ht, key: 'a1v', pitch: P, k: 0.1 + a.bass * 0.3, kAt: kAt, ph: a.phase * 0.04 });
+      } else { S.dots(x, ink, TK ? TK.paper : '#F0EEE9'); S.dots(x, vio, TK ? TK.violet : '#8050ED'); }
       // the paper sheet: a halftone swell of paper dots on the shared grid, rising from the bottom along an organic front
       // (noise, not per-cell randomness: no checkerboard), each dot growing smoothly until they close into paper
       if (g > 0) {

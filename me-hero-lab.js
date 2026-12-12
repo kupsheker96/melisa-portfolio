@@ -401,7 +401,7 @@
     var hide = function () { var g = stw ? stw.getBoundingClientRect().bottom < 0 : top.getBoundingClientRect().bottom < 0; cv.style.visibility = g ? 'hidden' : ''; if (B.el) B.el.style.visibility = g ? 'hidden' : ''; };
     W.addEventListener('scroll', hide, { passive: true });
     // the film stays off the letters and is lighter over the whole artwork
-    S.mask(function (X, Y) { if (cv.style.visibility === 'hidden' || top.getBoundingClientRect().bottom < 0) return 1; return C.film(X, Y); });
+    S.mask(function (X, Y) { if (cv.style.visibility === 'hidden' || (S.rect ? S.rect(top) : top.getBoundingClientRect()).bottom < 0) return 1; return C.film(X, Y); });
     var draw = function (t, dt, a) {
       if (Wd !== (H.clientWidth || W.innerWidth) || Ht !== W.innerHeight) build();
       var hr = top.getBoundingClientRect(), hh = top.offsetHeight || Ht, p0 = cl(-hr.top / (hh * 0.85)), e = sm(p0);

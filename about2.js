@@ -95,7 +95,11 @@
         if (fb && px > fb[0] && px < fb[2] && py > fb[1] && py < fb[3]) continue;
         (rad > P * 0.2 ? hi : lo).push(px, py, rad);
       }
-      S.dots(x, lo, 'rgba(240,238,233,.38)'); S.dots(x, hi, TK ? TK.paper : '#F0EEE9');
+      if (S.HT && S.htInk) {   // (Dec 12) the halftone material (see About 1)
+        var kAt = act > 0.01 ? function (X, Y) { var ex = X - mx, ey = Y - my, d2 = ex * ex + ey * ey; if (d2 > R2 * 1.7) return 0; var u = 1 - Math.sqrt(d2 / (R2 * 1.7)); return u * u * (3 - 2 * u) * 0.9 * act; } : null;
+        S.dots(x, lo, 'rgba(240,238,233,.38)');   // the scattered single dots stay single
+        S.htInk(x, hi, TK ? TK.paper : '#F0EEE9', { w: Wd, h: Ht, key: 'a2h', pitch: P, k: 0.1 + a.bass * 0.3, kAt: kAt, ph: a.phase * 0.04 });
+      } else { S.dots(x, lo, 'rgba(240,238,233,.38)'); S.dots(x, hi, TK ? TK.paper : '#F0EEE9'); }
     }
     var q = -1, covT = -1e4, covered = false, stillDrawn = false;
     // the first part of the scene sits under the cards being dealt off: it starts once they are gone

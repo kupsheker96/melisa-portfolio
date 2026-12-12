@@ -11,6 +11,7 @@
 <script src="me-sys.js"></script>
 <script src="me-home.js"></script>
 <script src="me-hero-lab.js"></script>
+<script src="me-cards-lab.js"></script>
 <script src="about1.js" defer></script>
 <script src="about2.js" defer></script>
 <script src="./support.js"></script>
@@ -457,6 +458,8 @@ class Component extends DCLogic {
     const cl = (v) => Math.min(1, Math.max(0, v));
     const sec = document.querySelector('.cc'), wm = Array.from(document.querySelectorAll('.wm'));
     wm.forEach((el) => { el.style.transition = 'opacity .4s'; });
+    // (Dec 12) card motion prototypes (?cards=a…e, me-cards-lab.js) take over the deck's motion; the layout is untouched
+    if (window.__meCardsLab && window.__meCardsLab({ cards, ins, dims, tail, sec, wm })) return;
     const move = () => {
       const vh = window.innerHeight, top = 56, span = vh - top;
       const sr = sec.getBoundingClientRect(), over = sr.top < vh * .6 && sr.bottom > vh * .4;   // the corner signature steps aside while a card fills the screen

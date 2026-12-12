@@ -107,7 +107,7 @@
     var ab1st = D.querySelector('[data-inkroot] .ab1-st') || D.querySelector('.ab1-st');
     // (round 4) the film stays off the letters and their halo (the landing's own field already frames them)
     S.mask(function (X, Y) {
-      if (!M || cv.style.visibility === 'hidden') return 1; var tb = top.getBoundingClientRect(); if (tb.bottom < 0) return 1;
+      if (!M || cv.style.visibility === 'hidden') return 1; var tb = S.rect ? S.rect(top) : top.getBoundingClientRect(); if (tb.bottom < 0) return 1;
       var c = Math.floor(X / P), r = Math.floor(Y / P) + Math.round(-tb.top * 0.4 / P), hb2 = cov(B, c, r);
       return 1 - Math.min(1, hb2 * 2.2);
     });
