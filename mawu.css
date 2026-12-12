@@ -126,7 +126,7 @@ html.cb-on .mw-sketch{margin-left:calc(-1 * var(--mw-gap))}
 .mw-layer .mw-icons{grid-column:7 / -1;width:100%;height:auto;mix-blend-mode:multiply}
 
 /* ---------- 06.5 usage ---------- */
-.mw-steps{list-style:none;margin:clamp(48px,6vw,96px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--mw-gap);row-gap:clamp(32px,4vw,56px)}
+.mw-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--mw-gap);row-gap:clamp(32px,4vw,56px)}
 .mw-steps li{display:flex;flex-direction:column;gap:14px;padding-top:12px;border-top:1px solid var(--mw-rule)}
 .mw-steps li > span{font-family:'Mondwest',serif;font-size:clamp(34px,3.4vw,56px);line-height:.9;color:var(--mw-v)}
 .mw-steps li > p{margin:0;font-family:'Archivo',sans-serif;font-size:16px;line-height:1.45;color:var(--mw-ink);text-wrap:pretty;max-width:30ch}
@@ -181,3 +181,38 @@ html.cb-on .mw-sketch{margin-left:calc(-1 * var(--mw-gap))}
   .mw-stage img{width:56%}
 }
 @media print{html.mw-page .me-grunge,html.mw-page .atmos-grid{display:none !important}}
+
+/* ---------- Phase 2: motion and storytelling ---------- */
+/* Everything below only moves when mawu.js adds html.mw-motion (JS on, no reduced-motion). Without it the page is static and complete. */
+html.mw-page .mw-wave{display:block;width:100%;height:auto;overflow:visible}
+html.mw-page .mw-seq{position:relative;margin-top:clamp(48px,6vw,96px)}
+html.mw-page .mw-route{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;display:none}
+html.mw-page .mw-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+html.mw-page .mw-route-bg{stroke:var(--mw-rule);stroke-width:1}
+html.mw-page .mw-route-fg{stroke:var(--mw-v);stroke-width:2}
+
+/* scroll-drawn lines */
+html.mw-motion .mw-draw path{stroke-dasharray:1;stroke-dashoffset:var(--mw-off,1)}
+html.mw-motion .mw-wipe img{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--mw-p,0) * 125% - 25%),transparent calc(var(--mw-p,0) * 125%));mask-image:linear-gradient(90deg,#000 calc(var(--mw-p,0) * 125% - 25%),transparent calc(var(--mw-p,0) * 125%))}
+
+/* usage sequence: one line runs through the eight steps */
+html.mw-motion .mw-route{display:block}
+html.mw-motion .mw-steps li{border-top-color:transparent}
+html.mw-motion .mw-steps li > span{color:var(--mw-mute);transition:color .5s ease}
+html.mw-motion .mw-steps li > p{opacity:.45;transition:opacity .5s ease}
+html.mw-motion .mw-steps li.is-on > span{color:var(--mw-v)}
+html.mw-motion .mw-steps li.is-on > p{opacity:1}
+
+/* editorial reveals: masks and short fades, once */
+html.mw-motion [data-mw-rv]{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),clip-path 1s cubic-bezier(.65,0,.25,1)}
+html.mw-motion [data-mw-rv="mask"]{clip-path:inset(0 0 100% 0);transform:translateY(.35em)}
+html.mw-motion [data-mw-rv="fig"]{clip-path:inset(0 0 14% 0);opacity:0}
+html.mw-motion [data-mw-rv="fade"]{opacity:0;transform:translateY(14px)}
+html.mw-motion [data-mw-rv].is-in{clip-path:inset(0 0 -10% 0);transform:none;opacity:1}
+html.mw-motion [data-mw-rv="fig"] img{transform:scale(1.035);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+html.mw-motion [data-mw-rv="fig"].is-in img{transform:none}
+@media (prefers-reduced-motion:reduce){
+  html.mw-page [data-mw-rv]{clip-path:none!important;opacity:1!important;transform:none!important;transition:none!important}
+  html.mw-page .mw-draw path{stroke-dasharray:none!important}
+  html.mw-page .mw-wipe img{-webkit-mask-image:none!important;mask-image:none!important}
+}
