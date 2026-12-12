@@ -51,8 +51,8 @@
       var cv = p.cv; if (!cv) return; var vis = E > 0.001 && E < 0.995;
       cv.style.opacity = vis ? Math.min(1, (1 - E) * 8).toFixed(3) : '0'; if (!vis) return;
       var bh = BAND(), w = cards[i].clientWidth, dpr = 1;
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(bh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(bh * dpr); cv.style.height = bh + 'px'; cv.style.top = (-bh + 1) + 'px'; }
-      cv.style.transformOrigin = '50% ' + (bh + ins[i].offsetHeight / 2).toFixed(1) + 'px'; cv.style.transform = ins[i].style.transform || '';   // in step with the card (same scale and lift)
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(bh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(bh * dpr); cv.style.height = bh + 'px'; cv.style.top = (-bh + 4) + 'px'; }   // overlaps the card's top by a few pixels
+      cv.style.transformOrigin = '50% ' + (bh - 4 + ins[i].offsetHeight / 2).toFixed(1) + 'px'; cv.style.transform = ins[i].style.transform || '';   // in step with the card (same scale and lift)
       band(p.cx, 'edge' + i, w, bh, ins[i].style.backgroundColor || getComputedStyle(ins[i]).backgroundColor, (a ? a.phase : t * 0.0002), i);
     };
     // the printed front: dense where the arriving surface is (the band's bottom), scattering into separate dots above it
@@ -62,10 +62,10 @@
       for (var j = 0; j < s.n; j++) {
         var X = s.x[j], Y = s.y[j]; if (Y < -3 || Y > bh + 3) { T[j] = 0; continue; }
         var qx = X / 6, q0 = qx < 0 ? 0 : qx | 0, f = qx - q0, nz = NZ[q0] * (1 - f) + (NZ[q0 + 1] || NZ[q0]) * f, u = Y / bh + (nz - 0.5) * 0.55 + (s.h1[j] - 0.5) * 0.12 - 0.15;   // an uneven front, with ink scatter
-        var tt = cl(u * 1.25); if (amt) { var bb = 4 * tt * (1 - tt); T[j] = bb * bb * amt; K[j] = 0; } else { T[j] = tt * tt; K[j] = cl((u - 0.55) * 2.4); }   // (amt: a veil, thinning on both sides)                                      // separate dots far out, joining toward the card
+        var tt = cl(u * 1.25 + (Y > bh - 6 ? 1 : 0)); if (amt) { var bb = 4 * tt * (1 - tt); T[j] = bb * bb * amt; K[j] = 0; } else { T[j] = tt * tt; K[j] = cl((u - 0.55) * 2.4); }   // (amt: a veil, thinning on both sides)                                      // separate dots far out, joining toward the card
       }
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, bh);
-      S.htPaint(x, s, 0, s.cols - 1, 0, s.rows - 1, col, -1, 1.22);
+      S.htPaint(x, s, 0, s.cols - 1, 0, s.rows - 1, col, -1, amt ? 1.22 : 1.5);   // (full tone closes into the solid card: no tinted strip, no seam)
     };
     /* E: the last card's own exit. About 2 arrives the way every card has arrived: its surface rises from below with the
        same printed front, the Social card recedes a little as the cards before it did, its heading gives a restrained
