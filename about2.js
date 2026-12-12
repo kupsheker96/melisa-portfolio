@@ -119,7 +119,7 @@
       var tq = target(), d = tq - q; q = S.RM || q < 0 ? tq : (Math.abs(d) < 0.0005 ? tq : q + d * (1 - Math.exp(-dt / 110)));
       // (round 4) while the last cards still lie over the stage, nothing of it shows: skip the drawing (checked 5x a second)
       if (t - covT > 200) { covT = t; var sb = st.getBoundingClientRect(), hit = 0; [[0.5, 0.5], [0.15, 0.2], [0.85, 0.2], [0.15, 0.85], [0.85, 0.85]].forEach(function (pt) { var e = D.elementFromPoint(sb.left + sb.width * pt[0], Math.max(1, Math.min(W.innerHeight - 1, sb.top + sb.height * pt[1]))); if (e && st.contains(e) || e === st) hit++; }); covered = hit === 0 && sb.top < W.innerHeight && sb.bottom > 0; }
-      if (covered && q === tq) return true;
+      if (covered && q === tq && !W.__meAb2Peek) return true;   // (Dec 12) unless the last card is being uncovered off it
       // before the scene starts (the cards are still being dealt off it) the scattered dots do not listen to the music:
       // one drawing is enough until the scroll or the cursor moves
       if (q === tq && q <= 0 && !S.cur.mv && stillDrawn) return true;

@@ -1769,7 +1769,7 @@
   /* discipline headings come in with their hover (Nov 25): hidden until the heading reaches the screen, then the square
      drops in and the letters appear left to right, each scrambling before it settles. Replays if you scroll back up. */
   function headIn(cs) {
-    if (RM) return;
+    if (RM || W.__meCardsKind) return;   // (Dec 12) ?cards=: the card motion lab drives the headings from the scroll
     var CHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&?';
     var hs = cs.map(function (card) {
       var h2 = card.querySelector('.cc-h'); if (!h2) return null;
