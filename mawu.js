@@ -137,99 +137,89 @@
         import('./mawu-3d.js').then(function (m) { m.mount(e.target); }, function () { /* the drawing stays */ });
       });
     }, { rootMargin: '600px 0px' });
-    figs.forEach(function (f) {
-      if (f.getAttribute('data-mw-load') !== 'click') { io.observe(f); return; }
-      // heavy model: only on a larger screen with a mouse or trackpad, and only when asked for
-      var big = W.matchMedia && W.matchMedia('(min-width: 900px) and (pointer: fine)').matches;
-      var go = f.querySelector('.mw-3d-go'); if (!go) return;
-      if (!big || !W.WebGLRenderingContext) return;
-      f.classList.add('mw-3d-can');
-      go.addEventListener('click', function () {
-        if (go.disabled) return; go.disabled = true;
-        var lab = go.querySelector('span'), sm = go.querySelector('small'), old = lab.textContent;
-        lab.textContent = 'Loading the model';
-        var fail = function () { go.disabled = false; lab.textContent = old; if (sm) sm.textContent = 'It did not load. Try again.'; };
-        import('./mawu-3d.js').then(function (m) {
-          m.mount(f, {
-            progress: function (p) { if (sm) sm.textContent = Math.round(p * 100) + '%'; },
-            done: function () { var pos = f.querySelector('.mw-3d-poster'); if (pos) pos.remove(); },
-            fail: fail
-          });
-        }, fail);
-      });
-    });
+    figs.forEach(function (f) { if (f.getAttribute('data-mw-load') !== 'click') io.observe(f); });
   }
+  // heavy model: loads only when asked for. The button shows on larger screens with a mouse or trackpad
+  // (set in mawu.css); the click is caught at the document so it still works if the page re-renders.
+  D.addEventListener('click', function (ev) {
+    var go = ev.target.closest && ev.target.closest('.mw-3d-go'); if (!go || go.closest('x-dc') || go.disabled) return;
+    var f = go.closest('.mw-3d'); if (!f || !W.WebGLRenderingContext) return;
+    go.disabled = true;
+    var lab = go.querySelector('span'), sm = go.querySelector('small'), old = lab.textContent;
+    lab.textContent = 'Loading the model'; if (sm) sm.textContent = '0%';
+    var fail = function () { go.disabled = false; lab.textContent = old; if (sm) sm.textContent = 'It did not load. Try again.'; };
+    import('./mawu-3d.js').then(function (m) {
+      m.mount(f, {
+        progress: function (p) { if (sm) sm.textContent = Math.round(p * 100) + '%'; },
+        done: function () { var pos = f.querySelector('.mw-3d-poster'); if (pos) pos.remove(); },
+        fail: fail
+      });
+    }, fail);
+  });
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
-/* Phase 3: the base's exploded line drawing.
+/* Phase 3: the exploded line drawings.
    - Parts list and drawing are linked: point at a part (or focus it) and its layer lights up; point at a
-     number on the drawing and the part lights up in the list.
-   - With motion allowed, the lines draw in as the drawing comes into view, then the layers spread apart
+     number on the drawing and the part lights up in the list. Events are caught at the document, so this
+     keeps working if the page re-renders.
+   - With motion allowed, the lines draw in as a drawing comes into view, then the layers spread apart
      with the scroll and the numbers appear. Scrolling back reverses it. Without motion it stays fully drawn. */
 (function () {
   'use strict';
-  var D = document, W = window, tries = 0;
+  var D = document, W = window;
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function live(el) { return el && !el.closest('x-dc'); }
+  function svgs() { return Array.prototype.filter.call(D.querySelectorAll('svg.mw-xp'), live); }
+  function partsFor(svg) { var f = svg.closest('figure'), nx = f && f.nextElementSibling; return nx && nx.matches('.mw-parts') ? nx : null; }
+  function svgFor(parts) { var f = parts.previousElementSibling; return f ? f.querySelector('svg.mw-xp') : null; }
+  function num(li) { var s = li.querySelector('span'); return s ? parseInt(s.textContent, 10) : 0; }
+  function hot(svg, n) {
+    if (!svg) return;
+    svg.classList.toggle('has-hot', !!n);
+    svg.querySelectorAll('.mw-xp-m').forEach(function (m) { m.classList.toggle('is-hot', +m.getAttribute('data-n') === n); });
+    svg.querySelectorAll('.mw-xp-l').forEach(function (l) { l.classList.toggle('is-hot', !!n && !!l.querySelector('.mw-xp-m[data-n="' + n + '"]')); });
+    var p = partsFor(svg); if (p) p.querySelectorAll('li').forEach(function (li) { li.classList.toggle('is-hot', num(li) === n); });
+  }
+  function from(ev) {
+    var t = ev.target; if (!t.closest || !live(t)) return null;
+    var li = t.closest('.mw-parts li'); if (li) { var s = svgFor(li.closest('.mw-parts')); return s ? [s, num(li)] : null; }
+    var m = t.closest('.mw-xp-m'); if (m) return [m.closest('svg.mw-xp'), +m.getAttribute('data-n')];
+    return null;
+  }
+  ['pointerover', 'focusin'].forEach(function (k) { D.addEventListener(k, function (ev) { var h = from(ev); if (h) hot(h[0], h[1]); }); });
+  ['pointerout', 'focusout'].forEach(function (k) { D.addEventListener(k, function (ev) { var h = from(ev); if (h) hot(h[0], 0); }); });
+
+  var tries = 0;
+  function prep() { // make the linked list items reachable by keyboard
+    svgs().forEach(function (s) { var p = partsFor(s); if (p) p.querySelectorAll('li').forEach(function (li) { if (!li.classList.contains('is-live')) { li.classList.add('is-live'); li.tabIndex = 0; } }); });
+  }
   function boot() {
-    var svg = Array.prototype.filter.call(D.querySelectorAll('svg.mw-xp'), function (s) { return !s.closest('x-dc'); })[0];
-    if (!svg) { if (++tries < 160) setTimeout(boot, 50); return; }
-    var fig = svg.closest('figure'), nx = fig && fig.nextElementSibling, list = nx && nx.matches('.mw-parts') ? nx.querySelector('ol') : null;
-    var layers = Array.prototype.slice.call(svg.querySelectorAll('.mw-xp-l'));
-    var marks = Array.prototype.slice.call(svg.querySelectorAll('.mw-xp-m'));
-    var items = list ? Array.prototype.slice.call(list.children) : [];
-
-    /* linking */
-    function num(li) { var s = li.querySelector('span'); return s ? parseInt(s.textContent, 10) : 0; }
-    function hot(n) {
-      svg.classList.toggle('has-hot', !!n);
-      marks.forEach(function (m) {
-        var on = +m.getAttribute('data-n') === n; m.classList.toggle('is-hot', on);
-      });
-      layers.forEach(function (l) { l.classList.toggle('is-hot', !!n && !!l.querySelector('.mw-xp-m[data-n="' + n + '"]')); });
-      items.forEach(function (li) { li.classList.toggle('is-hot', num(li) === n); });
-    }
-    items.forEach(function (li) {
-      var n = num(li); if (!n) return;
-      li.classList.add('is-live'); li.tabIndex = 0;
-      li.addEventListener('pointerenter', function () { hot(n); });
-      li.addEventListener('pointerleave', function () { hot(0); });
-      li.addEventListener('focus', function () { hot(n); });
-      li.addEventListener('blur', function () { hot(0); });
-    });
-    marks.forEach(function (m) {
-      var n = +m.getAttribute('data-n');
-      m.addEventListener('pointerenter', function () { hot(n); });
-      m.addEventListener('pointerleave', function () { hot(0); });
-    });
-
-    /* motion */
+    if (!svgs().length) { if (++tries < 160) setTimeout(boot, 50); return; }
+    prep(); setTimeout(prep, 1500);
     if (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!('IntersectionObserver' in W)) return;
-    var offs = layers.map(function (l) { return +l.getAttribute('data-xp-off') || 0; });
     var ticking = false;
     function frame() {
       ticking = false;
-      var r = svg.getBoundingClientRect(), vh = W.innerHeight;
-      // 0 when the drawing's top enters the bottom of the screen, 1 when its middle reaches 40% from the top
-      var p = clamp((vh - r.top) / (vh * 0.6 + r.height / 2));
-      var draw = clamp(p / 0.4), spread = ease(clamp((p - 0.35) / 0.55)), num = clamp((p - 0.85) / 0.15);
-      svg.style.setProperty('--mw-xd', (1 - draw).toFixed(4));
-      svg.style.setProperty('--mw-xm', num.toFixed(3));
-      layers.forEach(function (l, i) {
-        var dy = offs[i] * (1 - spread) * 0.8; // starts close to assembled, ends at the drawn positions
-        l.setAttribute('transform', dy ? 'translate(0 ' + dy.toFixed(1) + ')' : '');
+      var vh = W.innerHeight;
+      svgs().forEach(function (svg) {
+        var r = svg.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return;
+        // 0 when the drawing's top enters the bottom of the screen, 1 when its middle reaches 40% from the top
+        var p = clamp((vh - r.top) / (vh * 0.6 + r.height / 2));
+        var draw = clamp(p / 0.4), spread = ease(clamp((p - 0.35) / 0.55)), n = clamp((p - 0.85) / 0.15);
+        svg.style.setProperty('--mw-xd', (1 - draw).toFixed(4));
+        svg.style.setProperty('--mw-xm', n.toFixed(3));
+        var ax = (svg.getAttribute('data-xp-axis') || '0 1').split(' ').map(Number); // direction the parts close up in
+        svg.querySelectorAll('.mw-xp-l').forEach(function (l) {
+          var d = (+l.getAttribute('data-xp-off') || 0) * (1 - spread) * 0.8; // starts close to assembled
+          if (d) l.setAttribute('transform', 'translate(' + (ax[0] * d).toFixed(1) + ' ' + (ax[1] * d).toFixed(1) + ')'); else l.removeAttribute('transform');
+        });
       });
     }
     function req() { if (!ticking) { ticking = true; W.requestAnimationFrame(frame); } }
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting) { W.addEventListener('scroll', req, { passive: true }); req(); }
-        else W.removeEventListener('scroll', req);
-      });
-    }, { rootMargin: '200px 0px' });
-    frame(); io.observe(svg);
+    frame();
+    W.addEventListener('scroll', req, { passive: true });
     W.addEventListener('resize', req);
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();

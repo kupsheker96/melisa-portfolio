@@ -248,6 +248,8 @@ html.mw-page .mw-parts li.is-hot{color:var(--mw-v)}
 .mw-xp-m{cursor:default}
 html.mw-motion .mw-xp-s{stroke-dasharray:1;stroke-dashoffset:var(--mw-xd,0)}
 html.mw-motion .mw-xp-m{opacity:var(--mw-xm,1)}
+.mw-xp--sm .mw-xp-m text{font-size:14px}
+.mw-xp--sm{max-height:min(760px,80vh)}
 
 /* Phase 3: the whole toy in 3D, loaded only on request (the file is heavy) */
 .mw-3d-toy{margin-top:clamp(48px,6vw,96px)}
@@ -260,5 +262,4 @@ html.mw-motion .mw-xp-m{opacity:var(--mw-xm,1)}
 .mw-3d-go:focus-visible{outline:2px solid var(--mw-v);outline-offset:3px}
 .mw-3d-go[disabled]{cursor:progress}
 .mw-3d-note{margin:0;font-size:12px;color:var(--mw-mute)}
-.mw-3d-can .mw-3d-go{display:flex}
-.mw-3d-can .mw-3d-note{display:none}
+@media (min-width:900px) and (pointer:fine){.mw-3d-go{display:flex}.mw-3d-note{display:none}}
