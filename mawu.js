@@ -137,7 +137,27 @@
         import('./mawu-3d.js').then(function (m) { m.mount(e.target); }, function () { /* the drawing stays */ });
       });
     }, { rootMargin: '600px 0px' });
-    figs.forEach(function (f) { io.observe(f); });
+    figs.forEach(function (f) {
+      if (f.getAttribute('data-mw-load') !== 'click') { io.observe(f); return; }
+      // heavy model: only on a larger screen with a mouse or trackpad, and only when asked for
+      var big = W.matchMedia && W.matchMedia('(min-width: 900px) and (pointer: fine)').matches;
+      var go = f.querySelector('.mw-3d-go'); if (!go) return;
+      if (!big || !W.WebGLRenderingContext) return;
+      f.classList.add('mw-3d-can');
+      go.addEventListener('click', function () {
+        if (go.disabled) return; go.disabled = true;
+        var lab = go.querySelector('span'), sm = go.querySelector('small'), old = lab.textContent;
+        lab.textContent = 'Loading the model';
+        var fail = function () { go.disabled = false; lab.textContent = old; if (sm) sm.textContent = 'It did not load. Try again.'; };
+        import('./mawu-3d.js').then(function (m) {
+          m.mount(f, {
+            progress: function (p) { if (sm) sm.textContent = Math.round(p * 100) + '%'; },
+            done: function () { var pos = f.querySelector('.mw-3d-poster'); if (pos) pos.remove(); },
+            fail: fail
+          });
+        }, fail);
+      });
+    });
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();

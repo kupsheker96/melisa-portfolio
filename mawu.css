@@ -248,3 +248,17 @@ html.mw-page .mw-parts li.is-hot{color:var(--mw-v)}
 .mw-xp-m{cursor:default}
 html.mw-motion .mw-xp-s{stroke-dasharray:1;stroke-dashoffset:var(--mw-xd,0)}
 html.mw-motion .mw-xp-m{opacity:var(--mw-xm,1)}
+
+/* Phase 3: the whole toy in 3D, loaded only on request (the file is heavy) */
+.mw-3d-toy{margin-top:clamp(48px,6vw,96px)}
+.mw-3d-toy .mw-3d-box{aspect-ratio:16/10;background:var(--mw-tile);overflow:hidden}
+.mw-3d-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.mw-3d-go{display:none;flex-direction:column;align-items:center;gap:6px;padding:16px 22px;border:1px solid var(--mw-v);border-radius:999px;background:transparent;color:var(--mw-ink);font-family:'Archivo',sans-serif;font-size:16px;cursor:pointer;transition:background .2s,color .2s}
+.mw-3d-go small{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mw-mute)}
+.mw-3d-go:hover,.mw-3d-go:focus-visible{background:var(--mw-v);color:#fff}
+.mw-3d-go:hover small,.mw-3d-go:focus-visible small{color:#fff}
+.mw-3d-go:focus-visible{outline:2px solid var(--mw-v);outline-offset:3px}
+.mw-3d-go[disabled]{cursor:progress}
+.mw-3d-note{margin:0;font-size:12px;color:var(--mw-mute)}
+.mw-3d-can .mw-3d-go{display:flex}
+.mw-3d-can .mw-3d-note{display:none}

@@ -6,13 +6,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const VIOLET = new THREE.Color('#4a2bd6');
 
-export function mount(fig) {
+export function mount(fig, cb = {}) {
   if (fig.dataset.mw3d) return; fig.dataset.mw3d = '1';
+  const explodeOn = fig.getAttribute('data-mw-explode') !== 'off';
   const url = fig.getAttribute('data-mw-glb');
   const box = fig.querySelector('.mw-3d-box') || fig;
   const img = box.querySelector('img');
@@ -20,8 +23,8 @@ export function mount(fig) {
   const list = anat ? Array.from(anat.querySelectorAll('.mw-parts li')) : [];
 
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); }
-  catch (e) { return; }
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: explodeOn ? 'low-power' : 'high-performance' }); }
+  catch (e) { if (cb.fail) cb.fail(); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -30,7 +33,9 @@ export function mount(fig) {
   cv.setAttribute('aria-label', (img && img.alt ? img.alt : 'Mawu') + ', 3D model. Drag sideways to turn it.');
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe7e2d8, 1.6));
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xe7e2d8, .6));
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 5, 4); scene.add(key);
   const rim = new THREE.DirectionalLight(0xffffff, .6); rim.position.set(-4, 2, -3); scene.add(rim);
   const cam = new THREE.PerspectiveCamera(30, 1, .01, 1000);
@@ -74,7 +79,8 @@ export function mount(fig) {
     kick();
   }
 
-  new GLTFLoader().load(url, (gltf) => {
+  const draco = new DRACOLoader().setDecoderPath(new URL('vendor/three/addons/libs/draco/gltf/', document.baseURI).href).setDecoderConfig({ type: 'wasm' });
+  new GLTFLoader().setDRACOLoader(draco).load(url, (gltf) => {
     const model = gltf.scene; scene.add(model);
     const bb = new THREE.Box3().setFromObject(model), c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
     const R = Math.max(s.x, s.y, s.z);
@@ -84,7 +90,7 @@ export function mount(fig) {
     const named = [];
     model.traverse((o) => { if (o !== model && o.name && names.has(norm(o.name)) && !named.some((n) => n.getObjectById(o.id))) named.push(o); });
     let g = model; while (g.children.length === 1 && !g.children[0].isMesh) g = g.children[0];
-    const top = named.length ? named : g.children.slice();
+    const top = !explodeOn ? [] : named.length ? named : g.children.slice();
     top.forEach((o) => {
       const pc = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
       const d = pc.clone(); d.y *= 2.2; if (d.lengthSq() < 1e-6) d.set(0, 1, 0);
@@ -96,22 +102,24 @@ export function mount(fig) {
       parts.push({ obj: o, base: o.position.clone(), dir: o.parent ? o.parent.worldToLocal(d.clone().add(o.getWorldPosition(new THREE.Vector3()))).sub(o.position) : d, key: norm(o.name), mats });
     });
     cam.position.set(R * 1.6, R * 1.15, R * 2.1); ctl.target.set(0, 0, 0); cam.near = R / 100; cam.far = R * 50; cam.updateProjectionMatrix();
-    ctl.update();
+    ctl.update(); ctl.saveState();
 
     // the drawing hands over to the model
     box.classList.add('mw-3d-on'); box.appendChild(cv); size(); ready = true;
     buildUi(); kick();
     if (img) img.setAttribute('aria-hidden', 'true');
-  }, undefined, () => { /* keep the drawing */ renderer.dispose(); });
+    draco.dispose(); if (cb.done) cb.done();
+  }, (e) => { if (cb.progress && e.total) cb.progress(e.loaded / e.total); }, () => { /* keep the drawing */ renderer.dispose(); draco.dispose(); fig.dataset.mw3d = ''; if (cb.fail) cb.fail(); });
 
   function buildUi() {
     const ui = document.createElement('div'); ui.className = 'mw-3d-ui';
-    ui.innerHTML = '<label><span>Assembled</span><input type="range" min="0" max="100" value="0" aria-label="Explode the model"><span>Exploded</span></label>' +
+    ui.innerHTML = (explodeOn ? '<label><span>Assembled</span><input type="range" min="0" max="100" value="0" aria-label="Explode the model"><span>Exploded</span></label>' : '<span class="mw-lab">Drag sideways to turn it</span>') +
       '<button type="button" class="mw-3d-reset">Reset view</button>';
     fig.appendChild(ui);
     const rng = ui.querySelector('input');
-    rng.addEventListener('input', () => { target = rng.value / 100; kick(); });
-    ui.querySelector('.mw-3d-reset').addEventListener('click', () => { ctl.reset(); rng.value = 0; target = 0; light(null); kick(); });
+    if (rng) rng.addEventListener('input', () => { target = rng.value / 100; kick(); });
+    ui.querySelector('.mw-3d-reset').addEventListener('click', () => { ctl.reset(); if (rng) rng.value = 0; target = 0; light(null); kick(); });
+    if (!explodeOn) return;
     const have = new Set(parts.map((p) => p.key));
     list.forEach((li) => {
       const k = norm(li.textContent.replace(/^\s*\d+\s*/, '')); li.dataset.key = k;
