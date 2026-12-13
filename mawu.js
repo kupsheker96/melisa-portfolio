@@ -141,3 +141,76 @@
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* Phase 3: the base's exploded line drawing.
+   - Parts list and drawing are linked: point at a part (or focus it) and its layer lights up; point at a
+     number on the drawing and the part lights up in the list.
+   - With motion allowed, the lines draw in as the drawing comes into view, then the layers spread apart
+     with the scroll and the numbers appear. Scrolling back reverses it. Without motion it stays fully drawn. */
+(function () {
+  'use strict';
+  var D = document, W = window, tries = 0;
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function boot() {
+    var svg = Array.prototype.filter.call(D.querySelectorAll('svg.mw-xp'), function (s) { return !s.closest('x-dc'); })[0];
+    if (!svg) { if (++tries < 160) setTimeout(boot, 50); return; }
+    var fig = svg.closest('figure'), nx = fig && fig.nextElementSibling, list = nx && nx.matches('.mw-parts') ? nx.querySelector('ol') : null;
+    var layers = Array.prototype.slice.call(svg.querySelectorAll('.mw-xp-l'));
+    var marks = Array.prototype.slice.call(svg.querySelectorAll('.mw-xp-m'));
+    var items = list ? Array.prototype.slice.call(list.children) : [];
+
+    /* linking */
+    function num(li) { var s = li.querySelector('span'); return s ? parseInt(s.textContent, 10) : 0; }
+    function hot(n) {
+      svg.classList.toggle('has-hot', !!n);
+      marks.forEach(function (m) {
+        var on = +m.getAttribute('data-n') === n; m.classList.toggle('is-hot', on);
+      });
+      layers.forEach(function (l) { l.classList.toggle('is-hot', !!n && !!l.querySelector('.mw-xp-m[data-n="' + n + '"]')); });
+      items.forEach(function (li) { li.classList.toggle('is-hot', num(li) === n); });
+    }
+    items.forEach(function (li) {
+      var n = num(li); if (!n) return;
+      li.classList.add('is-live'); li.tabIndex = 0;
+      li.addEventListener('pointerenter', function () { hot(n); });
+      li.addEventListener('pointerleave', function () { hot(0); });
+      li.addEventListener('focus', function () { hot(n); });
+      li.addEventListener('blur', function () { hot(0); });
+    });
+    marks.forEach(function (m) {
+      var n = +m.getAttribute('data-n');
+      m.addEventListener('pointerenter', function () { hot(n); });
+      m.addEventListener('pointerleave', function () { hot(0); });
+    });
+
+    /* motion */
+    if (W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in W)) return;
+    var offs = layers.map(function (l) { return +l.getAttribute('data-xp-off') || 0; });
+    var ticking = false;
+    function frame() {
+      ticking = false;
+      var r = svg.getBoundingClientRect(), vh = W.innerHeight;
+      // 0 when the drawing's top enters the bottom of the screen, 1 when its middle reaches 40% from the top
+      var p = clamp((vh - r.top) / (vh * 0.6 + r.height / 2));
+      var draw = clamp(p / 0.4), spread = ease(clamp((p - 0.35) / 0.55)), num = clamp((p - 0.85) / 0.15);
+      svg.style.setProperty('--mw-xd', (1 - draw).toFixed(4));
+      svg.style.setProperty('--mw-xm', num.toFixed(3));
+      layers.forEach(function (l, i) {
+        var dy = offs[i] * (1 - spread) * 0.8; // starts close to assembled, ends at the drawn positions
+        l.setAttribute('transform', dy ? 'translate(0 ' + dy.toFixed(1) + ')' : '');
+      });
+    }
+    function req() { if (!ticking) { ticking = true; W.requestAnimationFrame(frame); } }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { W.addEventListener('scroll', req, { passive: true }); req(); }
+        else W.removeEventListener('scroll', req);
+      });
+    }, { rootMargin: '200px 0px' });
+    frame(); io.observe(svg);
+    W.addEventListener('resize', req);
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})();

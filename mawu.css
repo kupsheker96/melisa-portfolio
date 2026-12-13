@@ -232,3 +232,19 @@ html.mw-page .mw-3d-reset:focus-visible,html.mw-page .mw-parts li.is-live:focus-
 html.mw-page .mw-parts li.is-live{cursor:pointer;transition:color .25s ease}
 html.mw-page .mw-parts li.is-hot{color:var(--mw-v)}
 @media (prefers-reduced-motion:reduce){html.mw-page .mw-3d-cv,html.mw-page .mw-3d-on > img{transition:none}}
+
+/* Phase 3: the base, exploded, as line work traced from the render.
+   Static state (no script, or reduced motion): fully drawn, fully exploded, numbers showing. */
+.mw-xp-box{position:relative}
+.mw-xp{display:block;width:100%;height:auto;max-height:min(1000px,92vh);overflow:visible}
+.mw-xp-f{fill:#f4f3ef;fill-rule:evenodd}
+.mw-xp-s{fill:none;stroke:var(--mw-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke .2s}
+.mw-xp-m circle{fill:var(--mw-v);transition:transform .2s}
+.mw-xp-m text{fill:#fff;font-family:'JetBrains Mono',monospace;font-size:26px;text-anchor:middle;pointer-events:none}
+.mw-xp-l{transition:opacity .25s}
+.mw-xp.has-hot .mw-xp-l:not(.is-hot){opacity:.32}
+.mw-xp-l.is-hot .mw-xp-s{stroke:var(--mw-v)}
+.mw-xp-m.is-hot circle{transform:scale(1.25)}
+.mw-xp-m{cursor:default}
+html.mw-motion .mw-xp-s{stroke-dasharray:1;stroke-dashoffset:var(--mw-xd,0)}
+html.mw-motion .mw-xp-m{opacity:var(--mw-xm,1)}
