@@ -106,8 +106,9 @@
         var LB = IN && IN.lab ? IN : null, bl = LB ? 1 + (LB.soft || 0) * 6 : 1, kI = LB ? (LB.k || 0) : 0;   // the intro: a soft tonal field resolving into the fine print
         var kH = S.htNear(mx, my, R0 * 1.5, LB ? 0 : act * 0.95), rmH = 1 + 0.4 * sm(cl(e * 1.4)), oH = { w: Wd, h: Ht, key: 'hero', pitch: P, k: 0.08 + a.bass * 0.3 + kI, kAt: kH, ph: ph * 0.04, rmul: rmH, blur: bl, gain: LB && LB.soft ? 2.2 + LB.soft * 0.8 : 0 };
         S.htBatch(x, T.ink, function () {
+          if (!LB) { oH.blur = 0.5; oH.noise = 0.06; oH.gain = 3.4; }   // (Dec 14, V2 cleanup) crisper letters once the intro has resolved: tighter tone, cleaner edges
           S.htInk(x, ink, T.ink, oH);
-          var oF = { w: Wd, h: Ht, key: 'herof', pitch: P, k: oH.k, kAt: kH, rmul: rmH, gain: e > 0 ? 1 + 1.5 * sm(cl(e * 1.4)) : 1, noise: 0.3, blur: bl };
+          var oF = { w: Wd, h: Ht, key: 'herof', pitch: P, k: oH.k, kAt: kH, rmul: rmH, gain: e > 0 ? 1 + 1.5 * sm(cl(e * 1.4)) : (LB ? 1 : 0.6), noise: 0.3, blur: bl };   // (V2 cleanup: a lighter sound field, more paper)
           S.htInk(x, fld, T.ink, oF);   // the sound field: a lighter, airier print
         });
         oH.key = 'herov'; S.htInk(x, vio, T.violet, oH);

@@ -1356,7 +1356,7 @@
     // cards that have faded out (the last one sinks away over the index) stop catching the pointer
     var ccs = Array.prototype.map.call(D.querySelectorAll('.cc-card'), function (c) { return [c, c.querySelector('.cc-in')]; });
     if (ccs.length) { var pe = function () { ccs.forEach(function (x) { var o = x[1] ? parseFloat(x[1].style.opacity || '1') : 1; x[0].style.pointerEvents = o < 0.15 ? 'none' : ''; }); }; var mo = new MutationObserver(pe); ccs.forEach(function (x) { if (x[1]) mo.observe(x[1], { attributes: true, attributeFilter: ['style'] }); }); pe(); }
-    if (sec) {
+    if (sec && (D.querySelector('.br-pf .pf-band') || sec.querySelector('.pf-band'))) {   // (Dec 14) the band may be gone
       // (Nov 25) the dot band lives in the About bridge now: it spells ABOUT / CV, dissolves into the playground under the
       // cursor and spells it again when the cursor leaves; the index lists still reshape it
       var bd = D.querySelector('.br-pf .pf-band') || sec.querySelector('.pf-band'), ls = sec.querySelector('.pf-ls');

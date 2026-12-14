@@ -11,8 +11,9 @@
    with a click, scroll or key, and gives up waiting after a few seconds. Seen once in a session, it plays a short
    version; arriving from another page of the site, none. &replay forces the full one. */
 (function () {
-  var m = /[?&]intro=([abc])\b/.exec(location.search); if (!m) return;
-  var K = m[1], W = window, D = document, H = D.documentElement;
+  // (Dec 14, V2 cleanup) the approved A is the default; ?intro=b|c shows the other concepts, ?intro=0 the previous intro
+  var m = /[?&]intro=([abc0])\b/.exec(location.search); if (m && m[1] === '0') return;
+  var K = m ? m[1] : 'a', W = window, D = document, H = D.documentElement;
   W.__meIntroLab = K; H.classList.add('mil', 'mil-' + K);
   var RM = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var st = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };

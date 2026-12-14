@@ -529,8 +529,21 @@
     var G3 = ['rgba(133,133,137,.26)', 'rgba(133,133,137,.38)', 'rgba(133,133,137,.5)'];   // three strengths of the stipple
     var GT = ['rgba(133,133,137,.34)', 'rgba(133,133,137,.52)', 'rgba(133,133,137,.7)'];    // the cursor's trace, a little stronger
     TR.x = new Float32Array(TR.max); TR.y = new Float32Array(TR.max); TR.vx = new Float32Array(TR.max); TR.vy = new Float32Array(TR.max); TR.life = new Float32Array(TR.max); TR.span = new Float32Array(TR.max); TR.r = new Float32Array(TR.max);
+    /* (Dec 14, V2 cleanup) the film's strength follows the section on screen: full over the two approved sections
+       (About 1's Industrial Design + Psychology sequence and the footer), none over About 2 (a clean background for its
+       figure and text), and a light trace everywhere else, so surfaces and type read sharp. Where it is light it is
+       also drawn less often. */
+    var FX = { a1: null, a2: null, tail: null, mc: null, m: -1 }, pk = function (q) { return [].filter.call(D.querySelectorAll(q), function (e) { return !e.closest('x-dc'); })[0] || null; };
+    var weight = function () {
+      var vh = W.innerHeight; FX.a1 = FX.a1 || pk('.ab1'); FX.a2 = FX.a2 || pk('.ab2'); FX.tail = FX.tail || pk('.cc-tail'); FX.mc = FX.mc || pk('.mainc');
+      var vis = function (e) { if (!e) return 0; var r = e.getBoundingClientRect(); return cl((Math.min(vh, r.bottom) - Math.max(0, r.top)) / vh); };
+      var a1 = vis(FX.a1), fo = FX.mc ? cl((vh - FX.mc.getBoundingClientRect().bottom) / (vh * 0.6)) : 0, a2 = 0;
+      if (FX.a2 && FX.tail) { var tb = FX.tail.getBoundingClientRect().bottom, ab = FX.a2.getBoundingClientRect().bottom; a2 = cl((vh * 0.9 - tb) / (vh * 0.5)) * cl(ab / (vh * 0.5)); }
+      var ss = function (v) { v = cl(v); return v * v * (3 - 2 * v); }, m = 0.3 * (1 - a2); return m + (1 - m) * Math.max(ss(a1 * 1.6), ss(fo));
+    };
     var api = add(function (t, dt, a) {
-      var live = TR.n > 0, gap = RM ? 0 : LITE ? 50 : live ? 0 : 33;   // 30 fps for the texture, every frame while a trace is moving
+      var mw = HOME ? weight() : 1; if (Math.abs(mw - FX.m) > 0.01) { FX.m = mw; cv.style.opacity = mw.toFixed(2); }
+      var live = TR.n > 0, gap = RM ? 0 : LITE ? 50 : live ? 0 : mw < 0.6 ? 66 : 33;   // 30 fps for the texture (15 where it is light), every frame while a trace is moving
       if (RM) { if (W.scrollY === lastY && last > 0) return false; lastY = W.scrollY; }
       else if (t - last < gap) return true;
       var fdt = Math.min(64, t - last); last = t;
