@@ -2,7 +2,7 @@
 
 Version 3 is being explored on this branch and is not published.
 
-Nothing outside `v3/` has changed here. Version 2 stays on `main` (tagged `v2-final`) and on `version-2-checkpoint`. Every earlier branch is left as it was.
+Nothing outside `v3/` has changed here. Version 2 stays on `main`, and is also frozen on the `v2-final` branch (the same commit as live) and on `version-2-checkpoint`. Every earlier branch is left as it was.
 
 ## Status
 
