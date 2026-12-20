@@ -4,316 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arabica Kitchen — Melisa Ergani</title>
-<script>window.__mePage='case'</script>
-<link rel="stylesheet" href="motion.css">
-<script src="motion.js"></script>
-<script src="./support.js"></script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="cs5.css">
+<style>
+
+/* Arabica Kitchen: one mark, turned into another; the logos do the talking */
+.ht .pic.lg{right:var(--m);top:15vh;width:min(34vw,520px);aspect-ratio:734/596}
+.lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:clamp(40px,7vh,80px)}
+.lv figure{grid-column:span 2}
+.lv figure.w{grid-column:span 3}
+.lv .tile{background:#f2f2f2;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lv .tile img{max-width:100%;max-height:100%;object-fit:contain}
+.lv .tile.pad img{max-width:70%;max-height:60%}
+.cols3{display:flex;gap:10px;margin-top:clamp(40px,7vh,80px)}
+.cols3>div{width:clamp(110px,12vw,170px)}.cols3 i{display:block;aspect-ratio:1/1.2;border:1px solid #e3e3e3}.cols3 b{display:block;font:500 12px/1.4 'Geist Mono',monospace;margin-top:8px}
+.tf .frame .stack{aspect-ratio:1/1;height:min(62vh,560px)}
+.tf .frame .stack>*{display:flex;align-items:center;justify-content:center;background:#f2f2f2}
+.tf .frame .stack img{width:62%!important;height:auto!important;object-fit:contain}
+.tf .rot img{transform:rotate(45deg)}
+.tf .duo-l{display:flex;flex-direction:column;gap:18px;align-items:center}
+.tf .duo-l img.cm{width:40%!important}
+.tf .duo-l img.ch2{width:78%!important}
+.tf .store img{width:100%!important;height:100%!important;object-fit:cover}
+.store2{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;margin-top:clamp(72px,12vh,140px);align-items:end}
+.store2 figure{grid-column:1/7}.store2 figure img{width:100%;height:auto}
+.store2 ol{grid-column:8/13;list-style:none;margin:0;padding:0}
+.store2 li{display:grid;grid-template-columns:36px 1fr;border-top:1px solid var(--l);padding:12px 0;font-size:16px}
+.note{margin-top:28px;font-size:13px;color:#5c5c5c;max-width:60ch}
+@media (max-width:1000px){.ht .pic.lg{width:60vw;top:auto;bottom:calc(10vh + 22vw);right:var(--m)}.lv{grid-template-columns:1fr 1fr}.lv figure,.lv figure.w{grid-column:span 1}.store2 figure,.store2 ol{grid-column:1/13}.store2 ol{margin-top:28px}}
+
+</style>
+<script>
+window.CS = {
+  no: '07 / 09', disc: 'Logo design', title: 'Arabica Kitchen',
+  desc: 'The Arabica Kitchen logo, and how its mark became a spoon for Kitchen Fit.',
+  meta: [
+    ['Brand', 'Arabica Kitchen'],
+    ['Created at', 'Grafikir'],
+    ['Time', 'Up to 3 days per logo'],
+    ['Role', 'Logo Design']
+  ],
+  back: 'index.html#work', prev: { href: 'mawu.html', title: 'Mawu' }, next: { href: 'iste.html', title: 'İste Tasarlat' }
+};
+</script>
 </head>
 <body>
-<x-dc>
-<helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@300;400;500&amp;display=swap" rel="stylesheet">
-<style>
-@font-face{font-family:'Mondwest';src:url(fonts/ppmondwest-regular.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+<!-- the opening · typography, with the mark -->
+<section class="hx ht" data-tone="light" aria-labelledby="t">
+  <div class="top wipe" style="--d:.2s"><span>(07 / 09) Branding</span><span>Logo design · Grafikir</span><span>Up to 3 days per logo</span></div>
+  <p class="sub wipe" style="--d:.45s">The Arabica Kitchen logo, and its mark reshaped into a spoon for Kitchen Fit.</p>
+  <div class="pic lg" data-hp=".14"><img src="img/logo-arabica-stack.png" alt="Arabica Kitchen logo, stacked"></div>
+  <div class="base"><div class="rl"></div><h1 id="t" data-fit data-maxh=".34" data-split>Arabica Kitchen</h1></div>
+</section>
 
-/* ink: nothing is hidden by CSS - the script hides text itself only once it is running, so any viewer that
-   doesn't run scripts or animations still sees the full page */
-[data-ink] .ik{display:inline-block}
+<main>
 
-.atmos-grain{position:fixed;inset:-50%;z-index:900;pointer-events:none;opacity:var(--grain-o,.065);background-size:220px 220px;animation:atmosGrain 1s steps(8) infinite}
-@keyframes atmosGrain{0%{transform:translate(0,0)}12%{transform:translate(-7%,4%)}25%{transform:translate(3%,-9%)}37%{transform:translate(9%,6%)}50%{transform:translate(-4%,-3%)}62%{transform:translate(-9%,9%)}75%{transform:translate(6%,-6%)}87%{transform:translate(-2%,7%)}100%{transform:translate(0,0)}}
-.atmos-grid{position:fixed;inset:0;z-index:899;pointer-events:none;color:rgba(140,142,150,.42)}
-.atmos-grid .ag-l{position:absolute;top:0;bottom:0;width:1px;background:rgba(140,142,150,.16);transform-origin:50% 0;animation:agDraw 1.5s cubic-bezier(.65,0,.2,1) both}
-.atmos-grid .ag-hl{position:absolute;top:0;bottom:0;left:0;width:0;opacity:0;background:linear-gradient(180deg,rgba(140,142,150,0),rgba(140,142,150,.045) 30%,rgba(140,142,150,.045) 70%,rgba(140,142,150,0));transition:left .55s cubic-bezier(.3,.7,.2,1),width .55s cubic-bezier(.3,.7,.2,1),opacity .5s ease}
-.atmos-grid .ag-ch{position:absolute;width:44px;height:44px;line-height:0;transition:transform .2s linear}
-@keyframes agDraw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@media (prefers-reduced-motion: reduce){.atmos-grain{animation:none}.atmos-grid .ag-l{animation:none}}
-body{margin:0;background:#141518}
-a{color:#8e6bff;text-decoration:none}a:hover{color:#ffffff}
-img{display:block}
-@keyframes rise{from{transform:translateY(105%)}to{transform:translateY(0)}}
-@keyframes fadeup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.rise{display:block;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
-.fade{animation:fadeup .9s cubic-bezier(.2,.8,.2,1) both}
-.stag > :nth-child(3n+2){margin-top:clamp(40px,7vw,120px)}
-.stag > :nth-child(3n){margin-top:clamp(16px,3vw,48px)}
-.stagr > :nth-child(2){margin-top:clamp(40px,6vw,104px)}
-.bleed{margin-left:calc(-1 * clamp(16px,4vw,56px));margin-right:calc(-1 * clamp(16px,4vw,56px))}
-.bleed .fig > div{padding:clamp(24px,6vw,96px) !important}
-.bleed figcaption{padding:0 clamp(16px,4vw,56px)}
-.pn{transition:color .25s}.pn:hover{color:#8e6bff}
-@media (max-width: 760px){
-  .g12 > *{grid-column:1 / -1 !important}
-  .stag > *, .stagr > *{margin-top:0 !important}
-}
-@media (prefers-reduced-motion: reduce){.rise,.fade{animation:none}}
-</style>
-</helmet>
-<div data-inkroot style="background:#141518;color:#f4f3ef;font-family:'JetBrains Mono',monospace;font-weight:300;font-size:13px;min-height:100vh;overflow-x:clip">
-  <nav aria-label="Main" style="position:sticky;top:0;z-index:5;background:#141518;border-bottom:1px solid #2c2e33">
-    <div style="padding:0 clamp(16px,4vw,56px);height:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px">
-      <div style="display:flex;align-items:center;gap:clamp(16px,3vw,48px);min-width:0">
-        <a href="index.html" class="logo" style="display:inline-flex;align-items:baseline;line-height:1"><span style="color:#f4f3ef;font-family:'Archivo',sans-serif;font-weight:800;font-stretch:75%;font-size:22px;line-height:1;letter-spacing:-.02em">ME</span><span style="color:#f4f3ef;font-family:'Archivo',sans-serif;font-weight:800;font-stretch:75%;font-size:22px;line-height:1;letter-spacing:-.02em;color:#8e6bff">.</span></a>
-        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;line-height:1.35;color:#9a9ea6">Case 07 / 09<br>Arabica Kitchen</span></sc-if>
-      </div>
-      <div class="mainnav" style="display:flex;gap:clamp(10px,2.2vw,28px);font-size:clamp(11px,1.1vw,12px)"><a href="index.html" style="color:#f4f3ef;white-space:nowrap">Home</a><a href="/#work" aria-current="page" style="color:#f4f3ef;white-space:nowrap;text-decoration:underline;text-underline-offset:6px">Work</a><a href="about.html" style="color:#f4f3ef;white-space:nowrap"><sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">About / CV</sc-if><sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">About</sc-if></a></div>
+<section id="c1" class="chap wrap" data-ch="Arabica Kitchen" data-no="01" data-tone="light">
+  <div class="ch-h"><span class="lab"><b>01</b> Arabica Kitchen</span><h2 class="st mk">One logo, five versions</h2><p class="cap">Arabica Kitchen and Arabica Kitchen Fit · client project · created at Grafikir.</p></div>
+  <div class="lv"><figure class=""><div class="tile  rv"><img src="img/logo-arabica-stack.png" alt="Primary — stacked" loading="lazy"></div><figcaption>Primary — stacked</figcaption></figure><figure class=""><div class="tile  rv"><img src="img/logo-arabica-horiz-dark.png" alt="Horizontal — reversed" loading="lazy"></div><figcaption>Horizontal — reversed</figcaption></figure><figure class=""><div class="tile pad rv"><img src="img/logo-arabica-horiz.png" alt="Horizontal" loading="lazy"></div><figcaption>Horizontal</figcaption></figure><figure class="w"><div class="tile  rv"><img src="img/logo-arabica-fit-stack.png" alt="Arabica Kitchen Fit — stacked" loading="lazy"></div><figcaption>Arabica Kitchen Fit — stacked</figcaption></figure><figure class="w"><div class="tile  rv"><img src="img/logo-arabica-fit-horiz-dark.png" alt="Arabica Kitchen Fit — reversed" loading="lazy"></div><figcaption>Arabica Kitchen Fit — reversed</figcaption></figure></div>
+  <div class="cols3"><div><i style="background:#2C2E35"></i><b>#2C2E35</b></div><div><i style="background:#41BE7F"></i><b>#41BE7F</b></div><div><i style="background:#FFFFFF"></i><b>#FFFFFF</b></div></div>
+</section>
+
+<section id="c2" class="chap wrap" data-ch="Fit logo process" data-no="02" data-tone="light">
+  <div class="ch-h"><span class="lab"><b>02</b> Fit logo process</span><h2 class="st mk">Kitchen Fit × Arabica Coffee House</h2><p class="cap">Slightly rotated and adapted, the Arabica Coffee House mark reads as a spoon: a nod to kitchens, food and culinary culture that keeps the link to the original.</p></div>
+  <div class="seq tf">
+    <div class="frame" aria-hidden="true"><div class="stack">
+      <div class="duo-l"><img class="cm" src="img/logo-arabica-coffee-mark.png" alt=""><img class="ch2" src="img/logo-arabica-coffee-house.png" alt=""></div>
+      <div class="rot"><img src="img/logo-arabica-coffee-mark.png" alt=""></div>
+      <div><img src="img/logo-kitchen-fit-mark.png" alt=""></div>
+      <div><img src="img/logo-arabica-fit-stack.png" alt=""></div>
+    </div></div>
+    <div class="steps">
+      <div class="step"><span class="mono">01</span><b>Original reference</b><p>Arabica Coffee House — original logo.</p><img class="inl" src="img/logo-arabica-coffee-house.png" alt="Arabica Coffee House logo" loading="lazy"></div>
+      <div class="step"><span class="mono">02 · ≈ 45°</span><b>Form transformation</b><p>The original form is slightly rotated and transformed.</p><img class="inl" src="img/logo-arabica-coffee-mark.png" alt="Arabica Coffee House mark, rotated" loading="lazy" style="transform:rotate(45deg);max-width:140px"></div>
+      <div class="step"><span class="mono">03 · Spoon</span><b>Final concept</b><p>The shape takes on the appearance of a spoon, a reference to kitchens, food and culinary activities.</p><img class="inl" src="img/logo-kitchen-fit-mark.png" alt="Kitchen Fit mark" loading="lazy" style="max-width:140px"></div>
+      <div class="step"><span class="mono">04 · → Kitchen Fit</span><b>Kitchen Fit</b><p>The final logo.</p><img class="inl" src="img/logo-arabica-fit-stack.png" alt="Kitchen Fit logo" loading="lazy"></div>
     </div>
-  </nav>
-<header style="padding:clamp(28px,4vw,56px) clamp(16px,4vw,56px) 0"><div class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);row-gap:clamp(24px,3vw,48px);align-items:end"><div style="grid-column:1 / -1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:#9a9ea6"><span>[ Project 07 / 09 ]</span><span>Branding</span><span>Portfolio 2026</span></div><div style="grid-column:1 / span 4;margin-top:clamp(40px,7vw,120px)"><span aria-hidden="true" style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(120px,22vw,380px);line-height:.75;color:#8e6bff;opacity:.85">07</span></div><div style="grid-column:5 / -1;display:flex;flex-direction:column;gap:20px;margin-top:clamp(40px,7vw,120px)"><h1 aria-label="Arabica Kitchen" style="margin:0;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(51.96px,8.14vw,138.56px);line-height:.94;letter-spacing:-.01em;color:#f4f3ef"><span aria-hidden="true" data-ink="load" data-ink-p="title" data-ink-d=".1" style="display:block;padding-bottom:.08em"><span style="display:inline-block;white-space:nowrap"><span class="ik">A</span><span class="ik">r</span><span class="ik">a</span><span class="ik">b</span><span class="ik">i</span><span class="ik">c</span><span class="ik">a</span></span> <span style="display:inline-block;white-space:nowrap"><span class="ik">K</span><span class="ik">i</span><span class="ik">t</span><span class="ik">c</span><span class="ik">h</span><span class="ik">e</span><span class="ik">n</span></span></span></h1><span class="fade" style="animation-delay:.25s;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(22px,2.4vw,38px);line-height:1.1;color:#f4f3ef">Kitchen Fit logo process</span></div><div style="grid-column:5 / span 6;align-self:start;margin-top:clamp(40px,6vw,96px)"><p style="margin:0 0 1em;max-width:46ch;font-family:'Archivo',sans-serif;font-size:clamp(18px,1.6vw,23px);line-height:1.55;color:#f4f3ef;text-indent:clamp(40px,6vw,96px);text-wrap:pretty">The Arabica Kitchen logo, and how its mark was reshaped into a spoon for Kitchen Fit.</p></div><div style="grid-column:1 / span 3;align-self:start;margin-top:clamp(40px,6vw,96px)"><dl style="margin:0;border-bottom:1px solid #2c2e33"><div style="display:grid;grid-template-columns:minmax(88px,auto) minmax(0,1fr);gap:16px;padding:9px 0;border-top:1px solid #2c2e33"><dt style="font-size:11px;color:#9a9ea6">Brand</dt><dd style="margin:0;font-size:12px;color:#f4f3ef">Arabica Kitchen</dd></div><div style="display:grid;grid-template-columns:minmax(88px,auto) minmax(0,1fr);gap:16px;padding:9px 0;border-top:1px solid #2c2e33"><dt style="font-size:11px;color:#9a9ea6">Created at</dt><dd style="margin:0;font-size:12px;color:#f4f3ef">Grafikir</dd></div><div style="display:grid;grid-template-columns:minmax(88px,auto) minmax(0,1fr);gap:16px;padding:9px 0;border-top:1px solid #2c2e33"><dt style="font-size:11px;color:#9a9ea6">Time</dt><dd style="margin:0;font-size:12px;color:#f4f3ef">Up to 3 days per logo</dd></div><div style="display:grid;grid-template-columns:minmax(88px,auto) minmax(0,1fr);gap:16px;padding:9px 0;border-top:1px solid #2c2e33"><dt style="font-size:11px;color:#9a9ea6">Role</dt><dd style="margin:0;font-size:12px;color:#f4f3ef">Logo Design</dd></div></dl></div></div><div class="fade" style="animation-delay:.35s;margin-top:clamp(56px,8vw,140px)"><div style="background:#ffffff;border:1px solid #2c2e33;border-top:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"><div style="padding:40px;display:flex;align-items:center;justify-content:center;min-height:200px"><img src="img/logo-arabica-stack.png" alt="Arabica Kitchen logo, stacked" width="734" height="596" style="width:60%;max-width:220px;height:auto"></div><div style="padding:40px;display:flex;align-items:center;justify-content:center;background:#f4f3ef;min-height:200px"><img src="img/logo-arabica-fit-stack.png" alt="Arabica Kitchen Fit logo, stacked" width="734" height="692" style="width:50%;max-width:200px;height:auto"></div></div></div></header><section aria-label="Summary" style="padding:clamp(120px,16vw,280px) clamp(16px,4vw,56px) 0"><div class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);row-gap:40px;align-items:start"><div style="grid-column:1 / span 4;margin-top:0;display:flex;flex-direction:column;gap:14px;border-top:1px solid #2c2e33;padding-top:16px;min-width:0"><span style="font-size:11px;color:#8e6bff">01</span><span style="font-family:'Archivo',sans-serif;font-weight:400;letter-spacing:-.02em;font-size:clamp(26px,2.4vw,36px);line-height:1;color:#f4f3ef">Overview</span><p style="margin:0;max-width:64ch;font-family:'Archivo',sans-serif;font-size:17px;line-height:1.6;color:#f4f3ef;text-wrap:pretty">The Arabica Kitchen logo, and the Kitchen Fit logo I developed from it.</p></div><div style="grid-column:5 / span 4;margin-top:clamp(0px,5vw,88px);display:flex;flex-direction:column;gap:14px;border-top:1px solid #2c2e33;padding-top:16px;min-width:0"><span style="font-size:11px;color:#8e6bff">02</span><span style="font-family:'Archivo',sans-serif;font-weight:400;letter-spacing:-.02em;font-size:clamp(26px,2.4vw,36px);line-height:1;color:#f4f3ef">What I did</span><p style="margin:0;max-width:64ch;font-family:'Archivo',sans-serif;font-size:17px;line-height:1.6;color:#f4f3ef;text-wrap:pretty">Logo design for Arabica Kitchen and Kitchen Fit, each completed in up to three days.</p><span style="font-size:12px;line-height:1.6;color:#c9ccd1">Created at Grafikir</span></div><div style="grid-column:9 / span 4;margin-top:clamp(0px,10vw,176px);display:flex;flex-direction:column;gap:14px;border-top:1px solid #2c2e33;padding-top:16px;min-width:0"><span style="font-size:11px;color:#8e6bff">03</span><span style="font-family:'Archivo',sans-serif;font-weight:400;letter-spacing:-.02em;font-size:clamp(26px,2.4vw,36px);line-height:1;color:#f4f3ef">Outcome</span><p style="margin:0;max-width:64ch;font-family:'Archivo',sans-serif;font-size:16px;line-height:1.6;color:#f4f3ef;text-wrap:pretty">The Kitchen Fit identity takes inspiration from the original Arabica Coffee House logo.</p><span style="font-size:12px;line-height:1.6;color:#c9ccd1">Fig. 07.2a Real-life brand application</span></div></div><nav aria-label="On this page" class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);margin-top:clamp(80px,10vw,160px)"><span style="grid-column:1 / span 3;font-size:11px;color:#9a9ea6;padding-top:8px">[ On this page ]</span><div style="grid-column:7 / -1;display:flex;flex-direction:column;font-size:12px"><a href="#l-arabica" style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2c2e33;color:#f4f3ef" class="pn"><span>07.1 Arabica Kitchen</span><span style="color:#9a9ea6">↓</span></a><a href="#l-dev" style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #2c2e33;color:#f4f3ef" class="pn"><span>07.2 Fit logo process</span><span style="color:#9a9ea6">↓</span></a></div></nav></section><section id="l-arabica" aria-label="Arabica Kitchen" style="padding:clamp(120px,16vw,280px) clamp(16px,4vw,56px) 0"><div class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);row-gap:28px;align-items:end"><div style="grid-column:1 / span 3;display:flex;flex-direction:column;gap:8px;align-self:start"><span style="font-size:11px;color:#8e6bff">07.1</span><span style="font-size:11px;color:#9a9ea6">Arabica Kitchen</span></div><div style="grid-column:4 / -1"><h2 style="margin:0;font-family:'Archivo',sans-serif;font-stretch:75%;font-weight:700;font-size:clamp(48px,7.2vw,124px);line-height:.92;letter-spacing:-.03em;color:#f4f3ef;text-wrap:balance">Arabica Kitchen</h2></div><div style="grid-column:7 / -1"><div style="flex:1 1 360px;display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.02em;color:#9a9ea6">Arabica Kitchen · Arabica Kitchen Fit</span><span style="font-size:12px;color:#f4f3ef">Client project · created at Grafikir · Logo design · up to 3 days</span></div></div></div><div class="er stagr" style="display:flex;flex-wrap:wrap;gap:clamp(28px,3.4vw,56px) clamp(16px,2.2vw,36px);margin-top:clamp(32px,4vw,64px);align-items:flex-start"><div style="flex:5 1 300px;min-width:0;display:flex;flex-direction:column"><figure style="margin:0;flex:1 1 auto;background:#ffffff;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:220px"><div style="flex:1;display:flex;align-items:center;justify-content:center"><img src="img/logo-arabica-stack.png" alt="Arabica Kitchen logo, stacked" loading="lazy" width="734" height="596" style="width:60%;max-width:100%;height:auto"></div><figcaption style="font-size:11px;color:#4a4e55">Primary — stacked</figcaption></figure></div><div style="flex:7 1 420px;min-width:0;display:flex;flex-direction:column"><figure style="margin:0;flex:1 1 auto;background:#2c2e35;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:220px"><div style="flex:1;display:flex;align-items:center;justify-content:center"><img src="img/logo-arabica-horiz-dark.png" alt="Arabica Kitchen logo, horizontal, reversed" loading="lazy" width="1276" height="1024" style="width:80%;max-width:100%;height:auto"></div><figcaption style="font-size:11px;color:#c9ccd1">Horizontal — reversed</figcaption></figure></div></div><div class="eg stag" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(28px,3.4vw,56px) clamp(16px,2.2vw,36px);margin-top:clamp(32px,4vw,64px);align-items:start"><figure style="margin:0;flex:1 1 auto;background:#ffffff;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:220px"><div style="flex:1;display:flex;align-items:center;justify-content:center"><img src="img/logo-arabica-horiz.png" alt="Arabica Kitchen logo, horizontal" loading="lazy" width="1022" height="414" style="width:70%;max-width:100%;height:auto"></div><figcaption style="font-size:11px;color:#4a4e55">Horizontal</figcaption></figure><figure style="margin:0;flex:1 1 auto;background:#ffffff;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:220px"><div style="flex:1;display:flex;align-items:center;justify-content:center"><img src="img/logo-arabica-fit-stack.png" alt="Arabica Kitchen Fit logo, stacked" loading="lazy" width="734" height="692" style="width:50%;max-width:100%;height:auto"></div><figcaption style="font-size:11px;color:#4a4e55">Arabica Kitchen Fit — stacked</figcaption></figure><figure style="margin:0;flex:1 1 auto;background:#2c2e35;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:220px"><div style="flex:1;display:flex;align-items:center;justify-content:center"><img src="img/logo-arabica-fit-horiz-dark.png" alt="Arabica Kitchen Fit logo, horizontal, reversed" loading="lazy" width="1276" height="1024" style="width:80%;max-width:100%;height:auto"></div><figcaption style="font-size:11px;color:#c9ccd1">Arabica Kitchen Fit — reversed</figcaption></figure></div><div class="eg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:clamp(28px,3.4vw,56px) clamp(16px,2.2vw,36px);margin-top:clamp(32px,4vw,64px);align-items:start"><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><div style="height:56px;background:#2c2e35;border:1px solid #2c2e33"></div><span style="font-size:12px;line-height:1.6;color:#f4f3ef">HEX #2C2E35</span></div><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><div style="height:56px;background:#41be7f;border:1px solid #2c2e33"></div><span style="font-size:12px;line-height:1.6;color:#f4f3ef">HEX #41BE7F</span></div><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><div style="height:56px;background:#ffffff;border:1px solid #2c2e33"></div><span style="font-size:12px;line-height:1.6;color:#f4f3ef">HEX #FFFFFF</span></div></div></section><section id="l-dev" aria-label="Fit logo process" style="padding:clamp(120px,16vw,280px) clamp(16px,4vw,56px) 0"><div style="border-top:1px solid #2c2e33;padding-top:20px"><div class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);row-gap:24px;align-items:end"><span aria-hidden="true" style="grid-column:1 / span 4;font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(86px,12.6vw,216px);line-height:.8;color:#8e6bff;opacity:.9">07.2</span><div style="grid-column:6 / -1;display:flex;flex-direction:column;gap:14px"><span style="font-size:11px;color:#9a9ea6">07.2 — Fit logo process</span><h2 style="margin:0;font-family:'Archivo',sans-serif;font-stretch:75%;font-weight:700;font-size:clamp(36px,4.8vw,80px);line-height:.92;letter-spacing:-.03em;color:#f4f3ef;text-wrap:balance">Kitchen Fit × Arabica Coffee House</h2></div><div style="grid-column:6 / span 6"><p style="margin:0;max-width:52ch;font-family:'Archivo',sans-serif;font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:#c9ccd1;text-indent:clamp(32px,5vw,80px);text-wrap:pretty">The Kitchen Fit identity takes inspiration from the original Arabica Coffee House logo. By slightly rotating and adapting its distinctive shape, the form is reinterpreted as a spoon—a subtle reference to kitchens, food, and culinary culture. This approach creates a recognizable visual connection to the original identity while establishing a new meaning for Kitchen Fit.</p></div></div></div><div class="eg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(28px,3.4vw,56px) clamp(16px,2.2vw,36px);margin-top:clamp(32px,4vw,64px);align-items:start"><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><span style="font-size:11px;letter-spacing:.02em;color:#9a9ea6">01</span><span style="font-family:'Archivo',sans-serif;font-size:16px;font-weight:600;line-height:1.35;color:#f4f3ef">Original reference</span><div style="background:#ffffff;padding:20px;display:flex;align-items:center;justify-content:center;gap:16px;min-height:180px"><img src="img/logo-arabica-coffee-mark.png" alt="Arabica Coffee House mark" loading="lazy" width="511" height="511" style="width:38%;height:auto"><img src="img/logo-arabica-coffee-house.png" alt="Arabica Coffee House logo" loading="lazy" width="1932" height="666" style="width:50%;height:auto"></div><span style="font-size:12px;line-height:1.6;color:#c9ccd1">Arabica Coffee House — original logo</span></div><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><span style="font-size:11px;letter-spacing:.02em;color:#9a9ea6">02</span><span style="font-family:'Archivo',sans-serif;font-size:16px;font-weight:600;line-height:1.35;color:#f4f3ef">Form transformation</span><div style="background:#ffffff;padding:20px;display:flex;align-items:center;justify-content:center;min-height:180px;position:relative"><img src="img/logo-arabica-coffee-mark.png" alt="Arabica Coffee House mark, rotated" loading="lazy" width="511" height="511" style="width:46%;height:auto;transform:rotate(-45deg)"><span style="position:absolute;right:12px;top:10px;font-size:11px;color:#2b35ff">≈ 45°</span></div><p style="margin:0;max-width:64ch;font-family:'Archivo',sans-serif;font-size:14px;line-height:1.6;color:#c9ccd1;text-wrap:pretty">The original form is slightly rotated and transformed.</p></div><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><span style="font-size:11px;letter-spacing:.02em;color:#9a9ea6">03</span><span style="font-family:'Archivo',sans-serif;font-size:16px;font-weight:600;line-height:1.35;color:#f4f3ef">Final concept</span><div style="background:#ffffff;padding:20px;display:flex;align-items:center;justify-content:center;min-height:180px"><img src="img/logo-kitchen-fit-mark.png" alt="Kitchen Fit mark" loading="lazy" width="358" height="358" style="width:42%;height:auto"></div><span style="font-size:12px;line-height:1.6;color:#8e6bff">Spoon</span><p style="margin:0;max-width:64ch;font-family:'Archivo',sans-serif;font-size:14px;line-height:1.6;color:#c9ccd1;text-wrap:pretty">The shape takes on the appearance of a spoon, a reference to kitchens, food and culinary activities.</p></div><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><span style="font-size:11px;letter-spacing:.02em;color:#8e6bff">→ Kitchen Fit</span><span style="font-family:'Archivo',sans-serif;font-size:16px;font-weight:600;line-height:1.35;color:#f4f3ef">Kitchen Fit</span><div style="background:#ffffff;padding:20px;display:flex;align-items:center;justify-content:center;min-height:180px"><img src="img/logo-arabica-fit-stack.png" alt="Kitchen Fit logo" loading="lazy" width="734" height="692" style="width:56%;height:auto"></div></div></div><div class="er stagr" style="display:flex;flex-wrap:wrap;gap:clamp(28px,3.4vw,56px) clamp(16px,2.2vw,36px);margin-top:clamp(32px,4vw,64px);align-items:flex-start"><div style="flex:5 1 320px;min-width:0;display:flex;flex-direction:column"><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:16px;min-width:0;flex:1 1 auto"><span style="font-size:11px;letter-spacing:.02em;color:#9a9ea6">04 Application</span><h3 style="margin:0;font-family:'Archivo',sans-serif;font-stretch:75%;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.02em;color:#f4f3ef">Real-life brand application</h3><ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;border-top:1px solid #2c2e33"><li style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #2c2e33;font-size:12px;line-height:1.55"><span style="color:#8e6bff">01</span><span style="min-width:0">Inspiration — Arabica Coffee House</span></li><li style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #2c2e33;font-size:12px;line-height:1.55"><span style="color:#8e6bff">02</span><span style="min-width:0">Development — rotated, read as a spoon</span></li><li style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #2c2e33;font-size:12px;line-height:1.55"><span style="color:#8e6bff">03</span><span style="min-width:0">Final — Kitchen Fit logo</span></li><li style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #2c2e33;font-size:12px;line-height:1.55"><span style="color:#8e6bff">04</span><span style="min-width:0">Application — storefront signage</span></li></ol><div style="background:#ffffff;width:72px;padding:6px"><img src="img/logo-kitchen-fit-mark.png" alt="" loading="lazy" width="358" height="358" style="width:100%;height:auto"></div></div></div><div style="flex:7 1 420px;min-width:0;display:flex;flex-direction:column"><figure class="fig" style="margin:0;flex:1 1 auto;display:flex;flex-direction:column;gap:12px"><div style="background:#e8e7e1;padding:clamp(20px,2.00vw,36px);display:flex;justify-content:center;align-items:center;"><img src="img/kitchen-fit-storefront.jpg" alt="Kitchen Fit logo on a storefront sign" loading="lazy" width="972" height="1622" style="width:100%;height:auto;max-width:420px"></div><figcaption style="display:flex;gap:10px;font-size:11px;line-height:1.5;color:#4a4e55;justify-content:center;text-align:center"><span aria-hidden="true" style="color:#8e6bff">↳</span><span>Fig. 07.2a Real-life brand application</span></figcaption></figure></div></div><div class="eg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(28px,3.4vw,56px) clamp(16px,2.2vw,36px);margin-top:clamp(32px,4vw,64px);align-items:start"><div class="cell" style="padding:18px 0 0;border-top:1px solid #2c2e33;display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto"><span style="font-size:11px;line-height:1.6;color:#9a9ea6">Arabica Coffee House logo shown as the design reference. Both logos are reproduced unaltered; the step 02 rotation is the original mark turned for illustration.</span></div></div></section><nav aria-label="Project navigation" style="padding:clamp(120px,16vw,280px) clamp(16px,4vw,56px) clamp(80px,10vw,160px)"><div style="border-top:1px solid #f4f3ef;padding-top:16px;display:flex;justify-content:space-between;gap:16px;font-size:11px;color:#9a9ea6"><span>[ Continue ]</span><a href="/#work" class="pn" style="color:#f4f3ef;text-decoration:underline;text-underline-offset:4px">Back to Work</a></div><div class="g12" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);row-gap:40px;margin-top:clamp(48px,6vw,96px);align-items:end"><a href="mawu.html" class="pn" style="grid-column:1 / span 5;display:flex;flex-direction:column;gap:10px;color:#f4f3ef"><span style="font-size:11px;color:#9a9ea6">← Previous · 06</span><span style="font-family:'Archivo',sans-serif;font-weight:700;font-stretch:75%;font-size:clamp(32px,4vw,64px);line-height:.95;letter-spacing:-.03em">Mawu</span></a><a href="iste.html" class="pn" style="grid-column:7 / -1;justify-self:end;text-align:right;display:flex;flex-direction:column;gap:10px;color:#f4f3ef;margin-top:clamp(0px,6vw,96px)"><span style="font-size:11px;color:#9a9ea6">Next · 08 →</span><span style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(41.57px,6.93vw,117.78px);line-height:.94;letter-spacing:-.01em">İste Tasarlat <span style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-weight:400">→</span></span></a></div></nav>
-  <footer id="contact" aria-label="Contact" style="background:#121316;color:#f4f3ef;overflow:hidden">
-    <div class="g12" style="padding:clamp(80px,10vw,160px) clamp(16px,4vw,56px) 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);row-gap:32px;align-items:end">
-      <span style="grid-column:1 / span 3;font-size:11px;color:#9a9ea6">[ Contact ]</span>
-      <div style="grid-column:4 / -1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 32px;font-size:clamp(13px,1.2vw,16px)">
-        <span style="color:#9a9ea6">Cell</span><a href="tel:+905369593036" style="color:#f4f3ef;text-decoration:underline;text-underline-offset:4px">+905369593036</a>
-        <span style="color:#9a9ea6">LinkedIn</span><a href="https://linkedin.com/in/melisa-ergani" target="_blank" rel="noopener noreferrer" style="color:#f4f3ef;text-decoration:underline;text-underline-offset:4px;word-break:break-all">linkedin.com/in/melisa-ergani</a>
-        <span style="color:#9a9ea6">Behance</span><a href="https://www.behance.net/melisaergani" target="_blank" rel="noopener noreferrer" style="color:#f4f3ef;text-decoration:underline;text-underline-offset:4px">behance.net/melisaergani</a>
-        <span style="color:#9a9ea6">Mail</span><a href="mailto:melisaergani@gmail.com" style="color:#f4f3ef;text-decoration:underline;text-underline-offset:4px;word-break:break-all">melisaergani@gmail.com</a>
-      </div>
-    </div>
-    <div style="padding:clamp(56px,7vw,112px) clamp(16px,4vw,56px) 0"><span style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;font-size:clamp(48px,9vw,150px);line-height:.86;letter-spacing:-.01em;white-space:nowrap">Thank <span style="font-family:'Mondwest',serif;font-weight:400;font-synthesis:none;letter-spacing:0">you</span></span></div>
-    <div style="margin-top:24px;padding:16px clamp(16px,4vw,56px) 24px;border-top:1px solid #2c2e33;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:#9a9ea6"><span>Melisa Ergani</span><span>Design Portfolio</span><span>//2026</span></div>
-  </footer>
-</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":8000}}'>
-class Component extends DCLogic {
-  state = { narrow: window.innerWidth < 760 };
-  componentDidMount() { this.inkInit(); this.atmosInit(); this.onR = () => { const n = window.innerWidth < 760; if (n !== this.state.narrow) this.setState({ narrow: n }); }; window.addEventListener('resize', this.onR); }
-  componentWillUnmount() { this.inkStop(); this.atmosStop(); window.removeEventListener('resize', this.onR); }
-  inkInit() {
-    const root = document.querySelector('[data-inkroot]');
-    if (!root) { if ((this.inkTries = (this.inkTries || 0) + 1) < 60) this.inkT = setTimeout(() => this.inkInit(), 50); return; }
-    if (this.inkOn) return; this.inkOn = true;
-    const html = document.documentElement;
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // reduced motion, or the canvas overview frame (very tall viewport): everything is simply shown, crisp
-    if (reduce || window.innerHeight >= 1500) { html.classList.add('ink-armed', 'ink-off'); document.querySelectorAll('[data-ink]').forEach((el) => el.setAttribute('data-ink-done', '')); return; }
-    const NS = 'http://www.w3.org/2000/svg';
-    let host = document.getElementById('ink-defs');
-    if (!host) { host = document.createElementNS(NS, 'svg'); host.id = 'ink-defs'; host.setAttribute('aria-hidden', 'true'); host.setAttribute('focusable', 'false'); host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none'; document.body.appendChild(host); }
-    // blur/sd/disp are fractions of the font size; K = alpha threshold slope at full ink; win = how long the text stays soft
-    const PRE = {
-      hero:    { dur: 4400, blur: 0.15, sd: 0.030, K: 24, disp: 0.055, freq: 2.4, stg: 0.07, win: 0.40, lend: 0.74, inkEnd: 0.56 },
-      title:   { dur: 3000, blur: 0.11, sd: 0.024, K: 16, disp: 0.035, freq: 3.0, stg: 0.035, win: 0.42, lend: 0.72, inkEnd: 0.52 },
-      display: { dur: 3000, blur: 0.13, sd: 0.028, K: 22, th: 0.3, disp: 0.050, freq: 2.4, win: 0.50, inkEnd: 0.46 },
-      head:    { dur: 2200, blur: 0.12, sd: 0.028, K: 18, th: 0.3, disp: 0.045, freq: 2.8, win: 0.50, inkEnd: 0.44 },
-      text:    { dur: 1500, blur: 0.15, sd: 0.040, K: 10, th: 0.34, disp: 0.060, freq: 3.4, win: 0.50, inkEnd: 0.42 } };
-    const pick = (fs) => (fs >= 72 ? PRE.display : fs >= 26 ? PRE.head : PRE.text);
-    const cl = (v) => Math.max(0, Math.min(1, v));
-    const eo = (t) => 1 - Math.pow(1 - t, 3), eio = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const G = this.inkG = new Map(); this.inkRafs = []; this.inkTs = []; let uid = 0;
-    // build(g) gives a text its filter and a pure apply(t) that draws the ink state at progress t (0..1),
-    // so the same look can run on a timer (start) or be driven directly by a scroll scene (inkScrub)
-    const build = (g) => {
-      if (g.apply) return;
-      const { el, L, P, fs } = g, solo = L[0] === el;
-      const f = document.createElementNS(NS, 'filter'); f.id = 'ink' + (uid++) + '_' + Math.random().toString(36).slice(2, 6);
-      const fa = { x: '-12%', y: '-45%', width: '124%', height: '190%', 'color-interpolation-filters': 'sRGB' };
-      Object.keys(fa).forEach((k) => f.setAttribute(k, fa[k]));
-      f.innerHTML = '<feTurbulence type="fractalNoise" baseFrequency="' + (P.freq / fs).toFixed(5) + '" numOctaves="2" seed="' + (3 + uid * 7) + '" result="n"/>'
-        + '<feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>'
-        + '<feGaussianBlur in="d" stdDeviation="0" result="b"/>'
-        + '<feColorMatrix in="b" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/>';
-      host.appendChild(f); g.f = f;
-      const dm = f.querySelector('feDisplacementMap'), gb = f.querySelector('feGaussianBlur'), cm = f.querySelector('feColorMatrix');
-      const url = 'url(#' + f.id + ')';
-      const n = L.length, stg = n > 1 ? Math.min(P.stg, (P.lend - P.win) / (n - 1)) : 0;
-      let last = '';
-      g.apply = (t) => {
-        if (!solo) { el.style.filter = url; L.forEach((s) => { s.style.animation = 'none'; s.style.opacity = '1'; }); }
-        el.style.willChange = 'filter';
-        L.forEach((s, j) => {
-          const lt = cl((t - j * stg) / P.win), le = eo(lt);
-          const soft = 'opacity(' + cl(lt * 2.2).toFixed(3) + ') blur(' + (P.blur * fs * (1 - le)).toFixed(2) + 'px)';
-          s.style.filter = solo ? soft + ' ' + url : (le >= 1 && lt * 2.2 >= 1 ? '' : soft);
-        });
-        const T = eio(cl((t - P.inkEnd) / (1 - P.inkEnd))), u = 1 - T;
-        const sd = (P.sd * fs * u).toFixed(2), k = (1 + (P.K - 1) * u).toFixed(2), o = (-(P.K * (P.th || 0.5)) * u).toFixed(2), d = (P.disp * fs * Math.pow(u, 1.4)).toFixed(2);
-        const key = sd + k + o + d;
-        if (key !== last) { last = key; gb.setAttribute('stdDeviation', sd); cm.setAttribute('values', '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 ' + k + ' ' + o); dm.setAttribute('scale', d); }
-      };
-      g.clean = () => {
-        el.style.filter = ''; el.style.willChange = ''; if (!solo) L.forEach((s) => { s.style.filter = ''; s.style.opacity = ''; });
-        el.setAttribute('data-ink-done', '');
-      };
-    };
-    const start = (g) => {
-      if (g.run) return; g.run = true;
-      build(g);
-      const t0 = performance.now();
-      const frame = (now) => {
-        const t = cl((now - t0) / (g.P.dur * (window.__inkK || 1)));
-        g.apply(t);
-        if (t < 1) { g.raf = requestAnimationFrame(frame); return; }
-        finish();
-      };
-      const finish = () => {
-        if (g.done) return; g.done = true; cancelAnimationFrame(g.raf); clearTimeout(g.fin);
-        g.clean(); g.f.remove();
-      };
-      // if frames are throttled (background tab, embedded preview) the text still lands crisp on time
-      g.fin = setTimeout(finish, g.P.dur * (window.__inkK || 1) + 400);
-      g.raf = requestAnimationFrame(frame); this.inkRafs.push(g);
-    };
-    this.inkBuild = build;
-    this.inkStart = start;
-    // entries that arrive together ink in reading order with a short stagger
-    const queue = (gs) => {
-      gs.sort((a, b) => (a.el.compareDocumentPosition(b.el) & 2 ? 1 : -1));
-      gs.forEach((g, i) => { const d = ((g.delay || 0) * 1000 + Math.min(i * 45, 540)) * (window.__inkK || 1); const go = () => this.inkTs.push(setTimeout(() => start(g), d)); window.__introWait ? window.__introWait(go) : go(); });
-    };
-    const io = this.inkIO = new IntersectionObserver((es) => {
-      const gs = [];
-      es.forEach((en) => { if (!en.isIntersecting) return; io.unobserve(en.target); const g = G.get(en.target); if (g && !g.run && !g.held) gs.push(g); });
-      if (gs.length) queue(gs);
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
-    // only the filter property is ever touched on page elements, so scroll scenes keep full control of opacity/transform
-    const hidden = (g) => { if (g.L[0] === g.el) g.el.style.filter = 'opacity(0)'; else g.L.forEach((s) => { s.style.animation = 'none'; s.style.opacity = '1'; s.style.filter = 'opacity(0)'; }); };
-    const add = (el, L, P, delay) => {
-      if (G.has(el)) return;
-      const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
-      const g = { el, L, P: P || pick(fs), fs, delay: delay || 0, held: !!el.closest('[data-ink-hold]') };
-      G.set(el, g); hidden(g);
-      if (!g.held) io.observe(el);
-    };
-    const MEDIA = 'img,video,canvas,svg,picture,iframe';
-    const scan = (scope) => {
-      // explicit per-letter groups first
-      scope.querySelectorAll('[data-ink]').forEach((el) => {
-        if (G.has(el)) return;
-        const L = Array.from(el.querySelectorAll('.ik'));
-        add(el, L.length ? L : [el], PRE[el.getAttribute('data-ink-p')] || null, parseFloat(el.getAttribute('data-ink-d') || '0'));
-      });
-      // every other element that directly holds text (outermost one wins, so a paragraph inks as one block)
-      const cand = new Set();
-      const w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
-      for (let t = w.nextNode(); t; t = w.nextNode()) { if (t.nodeValue.trim()) { const p = t.parentElement; if (p) cand.add(p); } }
-      scope.querySelectorAll('button').forEach((b) => cand.add(b));
-      cand.forEach((el) => {
-        if (G.has(el) || el.closest('[data-ink-skip],[data-ink],.sr,script,style,svg,#ink-defs')) return;
-        for (let a = el.parentElement; a && a !== root.parentElement; a = a.parentElement) { if (cand.has(a) || G.has(a)) return; }
-        if (el.querySelector(MEDIA)) return;
-        const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
-        add(el, [el], null, 0);
-      });
-    };
-    scan(root);
-    html.classList.add('ink-armed');
-    // text sitting in the last strip of the page can never pass the bottom margin: ink it once the page bottoms out
-    this.inkEnd = () => {
-      if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 4) return;
-      const gs = []; G.forEach((g) => { if (!g.run && !g.held && g.el.getBoundingClientRect().top < window.innerHeight) { io.unobserve(g.el); gs.push(g); } });
-      if (gs.length) queue(gs);
-    };
-    window.addEventListener('scroll', this.inkEnd, { passive: true });
-    // content mounted later (toggles, previews) joins the system
-    this.inkMO = new MutationObserver((ms) => {
-      if (ms.some((m) => m.addedNodes.length)) { clearTimeout(this.inkMT); this.inkMT = setTimeout(() => scan(root), 90); }
-    });
-    this.inkMO.observe(root, { childList: true, subtree: true });
-  }
-  inkScrub(scope, t) {
-    // a scroll scene drives its held text directly: the ink state follows the scroll position, both ways,
-    // and the text is plain crisp type whenever the scene is complete
-    if (!this.inkG) return;
-    this.inkG.forEach((g, el) => {
-      if (!g.held || g.run || !(scope === el || scope.contains(el))) return;
-      if (t >= 1) { if (g.apply && !g.crisp) { g.clean(); g.crisp = true; } else if (!g.apply) { el.style.filter = ''; g.crisp = true; } return; }
-      this.inkBuild(g); g.crisp = false; g.apply(Math.max(0, t));
-    });
-  }
-  inkRelease(scope) {
-    // a scroll scene says its text is now on stage
-    if (!this.inkG) return;
-    const gs = [];
-    this.inkG.forEach((g, el) => { if (g.held && !g.run && (scope === el || scope.contains(el))) { g.held = false; gs.push(g); } });
-    gs.sort((a, b) => (a.el.compareDocumentPosition(b.el) & 2 ? 1 : -1));
-    gs.forEach((g, i) => { const go = () => this.inkTs.push(setTimeout(() => this.inkStart(g), ((g.delay || 0) * 1000 + Math.min(i * 45, 540)) * (window.__inkK || 1))); window.__introWait ? window.__introWait(go) : go(); });
-  }
-  inkStop() {
-    (this.inkRafs || []).forEach((g) => { cancelAnimationFrame(g.raf); clearTimeout(g.fin); }); (this.inkTs || []).forEach(clearTimeout); clearTimeout(this.inkT); clearTimeout(this.inkMT);
-    if (this.inkIO) this.inkIO.disconnect(); if (this.inkMO) this.inkMO.disconnect();
-    if (this.inkEnd) window.removeEventListener('scroll', this.inkEnd);
-  }
-  atmosInit() {
-    if (this.atmosOn) return;
-    const root = document.querySelector('[data-inkroot]');
-    if (!root) { if ((this.atTries = (this.atTries || 0) + 1) < 60) this.atT = setTimeout(() => this.atmosInit(), 50); return; }
-    this.atmosOn = true;
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // --- grain: a 220px tile of luminance noise ---
-    try {
-      const c = document.createElement('canvas'); c.width = c.height = 220;
-      const g = c.getContext('2d'), im = g.createImageData(220, 220);
-      for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
-      g.putImageData(im, 0, 0);
-      const gr = document.createElement('div'); gr.className = 'atmos-grain'; gr.setAttribute('aria-hidden', 'true');
-      gr.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
-      document.body.appendChild(gr); this.atGrain = gr;
-    } catch (e) {}
-    // --- column grid (after ashaharidas.framer.website): margin frame + a margin column whose edge is the
-    //     site's vertical rule (16% into the content), then equal columns; lines draw in once, the column
-    //     under the cursor warms faintly, and a registration crosshair turns with scroll ---
-    const reduceG = reduce || window.innerHeight >= 1500;
-    const gw = document.createElement('div'); gw.className = 'atmos-grid'; gw.setAttribute('aria-hidden', 'true');
-    const hl = document.createElement('div'); hl.className = 'ag-hl'; gw.appendChild(hl);
-    const ch = document.createElement('div'); ch.className = 'ag-ch';
-    ch.innerHTML = '<svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="10" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0 22H44M22 0V44" stroke="currentColor" stroke-width="1"/></svg>';
-    gw.appendChild(ch);
-    document.body.appendChild(gw); this.atGrid = gw;
-    let xs = [], drawn = false;
-    const layout = () => {
-      const W = window.innerWidth, H = window.innerHeight;
-      const pad = Math.max(16, Math.min(56, W * 0.04));
-      const CW = document.documentElement.clientWidth || W; const inner = CW - 2 * pad, rule = pad + inner * 0.16;
-      const n = W < 640 ? 2 : W < 1100 ? 4 : 6;
-      xs = [pad, rule];
-      for (let k = 1; k < n; k++) xs.push(rule + (CW - pad - rule) * k / n);
-      xs.push(CW - pad);
-      gw.querySelectorAll('.ag-l').forEach((e) => e.remove());
-      xs.forEach((x, k) => {
-        const l = document.createElement('i'); l.className = 'ag-l'; l.style.left = Math.round(x) + 'px';
-        if (!drawn && !reduceG) l.style.animationDelay = (0.15 + k * 0.07) + 's'; else l.style.animation = 'none';
-        gw.insertBefore(l, hl);
-      });
-      // the crosshair marks where the right frame line meets the header's bottom rule (clear of the corner name)
-      let ny = 72; const nv = document.querySelector('[data-inkroot] nav');
-      if (nv) { let e = nv; for (let k = 0; k < 4 && e; k++) { if (parseFloat(getComputedStyle(e).borderBottomWidth) > 0) break; e = e.parentElement; } ny = (e || nv).getBoundingClientRect().bottom; }
-      ch.style.left = Math.round(CW - pad - 22) + 'px'; ch.style.top = Math.round(ny - 22) + 'px';
-      drawn = true;
-    };
-    layout();
-    this.atResize = () => layout(); window.addEventListener('resize', this.atResize);
-    if (!reduceG && window.matchMedia('(pointer: fine)').matches) {
-      this.atMove = (e) => {
-        let a = -1; for (let k = 0; k < xs.length - 1; k++) if (e.clientX >= xs[k] && e.clientX < xs[k + 1]) a = k;
-        if (a < 0) { hl.style.opacity = '0'; return; }
-        hl.style.left = Math.round(xs[a]) + 'px'; hl.style.width = Math.round(xs[a + 1] - xs[a]) + 'px'; hl.style.opacity = '1';
-      };
-      this.atLeave = () => { hl.style.opacity = '0'; };
-      window.addEventListener('pointermove', this.atMove, { passive: true }); document.addEventListener('pointerleave', this.atLeave);
-    }
-    if (!reduceG) {
-      this.atScroll = () => { ch.style.transform = 'rotate(' + ((window.scrollY || 0) * 0.06).toFixed(1) + 'deg)'; };
-      window.addEventListener('scroll', this.atScroll, { passive: true });
-    }
-  }
-  atmosStop() {
-    cancelAnimationFrame(this.atRaf); clearTimeout(this.atT);
-    if (this.atMove) { window.removeEventListener('pointermove', this.atMove); document.removeEventListener('pointerleave', this.atLeave); }
-    if (this.atResize) window.removeEventListener('resize', this.atResize);
-    if (this.atScroll) window.removeEventListener('scroll', this.atScroll);
-    if (this.atGrain) this.atGrain.remove(); if (this.atGrid) this.atGrid.remove();
-  }
-  renderVals() {
-    const s = this.state;
-    const flip = (k) => () => this.setState({ [k]: !this.state[k] });
-    return {
-      narrow: s.narrow, wide: !s.narrow
-    };
-  }
-}
+  </div>
+  <div class="store2">
+    <figure><div class="rv"><img src="img/kitchen-fit-storefront.jpg" alt="Kitchen Fit logo on a storefront sign" loading="lazy"></div><figcaption>Fig. 02a · Real-life brand application</figcaption></figure>
+    <ol><li><span class="mono">01</span>Inspiration — Arabica Coffee House</li><li><span class="mono">02</span>Development — rotated, read as a spoon</li><li><span class="mono">03</span>Final — Kitchen Fit logo</li><li><span class="mono">04</span>Application — storefront signage</li></ol>
+  </div>
+  <p class="note">Arabica Coffee House logo shown as the design reference. Both logos are reproduced unaltered; the step 02 rotation is the original mark turned for illustration.</p>
+</section>
+
+</main>
+
+<div class="hold-n" data-tone="light" data-full><a class="nextp" href="iste.html" data-pp><span class="mono"><span>(Next) 08 / 09 · Branding</span><span>Previous · <u>Mawu</u></span></span><span class="t">İste Tasarlat →</span></a></div>
+
+<footer id="foot" data-tone="dark">
+ <div class="fst" id="fst">
+  <canvas id="fgl" aria-hidden="true"></canvas>
+  <span class="lbl tag">[ Contact ]</span>
+  <div class="fl">
+    <a href="mailto:melisaergani@gmail.com" data-fx="0">melisaergani@gmail.com</a>
+    <a href="https://linkedin.com/in/melisa-ergani" target="_blank" rel="noopener" data-fx="1">LinkedIn ↗</a>
+    <a href="https://www.behance.net/melisaergani" target="_blank" rel="noopener" data-fx="2">Behance ↗</a>
+    <a href="about.html" data-fx="3">About &amp; CV ↗</a>
+  </div>
+  <div class="meta"><span class="tag">Based in Ankara · <span id="clock">--:--</span> TR</span><button type="button" class="tag" id="totop">Back to top ↑</button></div>
+ </div>
+</footer>
+
+<script type="module">
+import './cs5.js';
+
 </script>
 </body>
 </html>
