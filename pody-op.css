@@ -1,0 +1,81 @@
+/* Pody · two openings (A immersive, B editorial) and the case study's own opening, the cover.
+   On wide screens the opening holds still for one screen of scrolling while it condenses into the cover:
+   the black field contracts into the cover's rectangle, the phone travels into the cover's phone, the type leaves
+   first. The case study waits underneath, already in place with its sidebar, and is uncovered by the same masks. */
+
+.pdo{background:none;color:#fff;overflow:visible}
+.pdo .pin{position:relative;height:100vh;min-height:600px;overflow:hidden}
+.pdo .plane{position:absolute;inset:0;background:#000;clip-path:inset(50% 0 50% 0);transition:clip-path 1.4s var(--ease)}
+.pdo.in .plane{clip-path:inset(0 0 0 0)}
+.pdo .owv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pdo .ox{display:block;overflow:hidden}
+.pdo .ox>*{display:block;will-change:transform}
+.pdo .top .ox{display:inline-block}
+.pdo .tl{padding:.12em 0 .14em;margin:-.12em 0 -.14em}
+.pdo .top{position:absolute;left:var(--m);right:var(--m);top:22px;display:flex;justify-content:space-between;gap:16px;font:500 12px/1.4 'Geist Mono',monospace;z-index:2}
+.pdo .wipe{display:inline-block}
+.pdo h1{margin:0;font-weight:600;letter-spacing:-.05em;line-height:.8;white-space:nowrap}
+.pdo dl{margin:0}.pdo dd{margin:0}
+.pdo .fx dt{opacity:.62;margin-bottom:4px}
+.pdo .fx dd{font-size:15px;line-height:1.35}
+
+/* the phone: one shape at every size, so it scales into the cover's phone exactly */
+.pdo .ph,.pa-cover .ph{aspect-ratio:540/1170;z-index:3}
+.pdo .ph>div,.pa-cover .ph>div{height:100%;border-radius:5.6% / 2.6%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.12);background:#0f0f0f}
+.pdo .ph video,.pa-cover .ph video{display:block;width:100%;height:100%;object-fit:cover}
+.pdo .ph{position:absolute;transform-origin:0 0}
+.pdo .ph>div{clip-path:inset(50% 0 50% 0);transition:clip-path 1.3s var(--ease) .2s}
+.pdo.in .ph>div{clip-path:inset(0 0 0 0)}
+
+/* A · immersive: the product in the middle of one black field; the title sits on the field itself */
+.pdoA .ph{left:50%;top:50%;height:min(78vh,800px);translate:-50% -50%}
+.pdoA .tl{position:absolute;left:var(--m);bottom:calc(clamp(76px,10vh,104px) - .06em);z-index:2}
+.pdoA h1{font-size:clamp(72px,min(12vw,21vh),200px)}
+.pdoA .ds{position:absolute;left:var(--m);top:15vh;margin:0;max-width:min(17ch,calc(50vw - 260px));font-size:clamp(22px,2.2vw,36px);font-weight:500;letter-spacing:-.025em;line-height:1.15;z-index:2}
+.pdoA .fx{position:absolute;right:var(--m);bottom:clamp(76px,10vh,104px);display:grid;gap:18px;width:min(260px,calc(50vw - 240px));z-index:2}
+
+/* B · editorial: type on paper on the left, the product on black on the right, a straight line between them */
+.pdoB{color:var(--k)}
+.pdoB .paper{position:absolute;inset:0;background:#fff;color:var(--k)}
+.pdoB .plane{clip-path:inset(0 0 100% 50%)}
+.pdoB.in .plane{clip-path:inset(0 0 0 50%)}
+.pdoB .top{right:calc(50vw + var(--m))}
+.pdoB .sub{position:absolute;left:var(--m);top:15vh;margin:0;max-width:16ch;font-size:clamp(24px,2.5vw,42px);font-weight:500;letter-spacing:-.025em;line-height:1.12}
+.pdoB .fx{position:absolute;left:var(--m);top:calc(15vh + clamp(150px,22vh,220px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;width:calc(50vw - 2 * var(--m))}
+.pdoB .fx>div>div{border-top:1px solid currentColor;padding-top:10px}
+.pdoB .tl{position:absolute;left:var(--m);bottom:calc(clamp(76px,10vh,104px) - .06em)}
+.pdoB h1{font-size:clamp(88px,min(16vw,32vh),300px)}
+.pdoB .ph{left:75%;top:50%;height:min(74vh,760px);translate:-50% -50%}
+.pdoB .ph>div{box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+
+/* the case study's cover: only when one of these openings leads into it, and only on wide screens */
+.pa-cover{display:none}
+@media (min-width:1001px){
+  .pdo{height:200vh}
+  .pdo .pin{position:sticky;top:0;z-index:45}
+  .pdo ~ main{margin-top:-100vh}
+  .pdo ~ main .pa-cover{display:block;position:relative;margin:24px var(--m) 0;height:max(420px,calc(100vh - 324px));background:#000;border-radius:5px}
+  .pdo ~ main .pa-cover .ph{position:absolute;left:50%;top:50%;height:86%;translate:-50% -50%}
+  .pdo ~ main #c1{padding-top:clamp(56px,9vh,96px)}
+}
+
+/* narrow screens: no hold; the opening is one screen and the shared top bar works as before */
+@media (max-width:1000px){
+  .pdo .pin{height:100svh}
+  .pdoA .ph{top:42%;height:54svh}
+  .pdoA .ds{top:auto;bottom:calc(76px + clamp(64px,17vw,104px));max-width:20ch;font-size:18px}
+  .pdoA .tl{bottom:76px}
+  .pdoA h1{font-size:clamp(64px,22vw,120px)}
+  .pdoA .fx{display:none}
+  .pdoA .top>span:nth-child(2){display:none}
+  .pdoB .top{right:var(--m)}
+  .pdoB .plane{clip-path:inset(100% 0 0 0)}
+  .pdoB.in .plane{clip-path:inset(46% 0 0 0)}
+  .pdoB .sub{top:64px;font-size:20px;max-width:22ch}
+  .pdoB .fx{display:none}
+  .pdoB .tl{top:auto;bottom:calc(54% + 12px)}
+  .pdoB h1{font-size:clamp(72px,26vw,140px)}
+  .pdoB .ph{left:50%;top:71%;height:40svh}
+}
+@media (max-width:1000px) and (max-height:700px){.pdoB .sub{display:none}}
+@media (prefers-reduced-motion:reduce){.pdo .plane,.pdo .ph>div{transition:none}}

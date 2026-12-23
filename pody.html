@@ -3,49 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Pody — Melisa Ergani</title>
+<meta name="description" content="Pody: AI news podcasts, designed in a 48-hour hackathon. UI/UX case study by Melisa Ergani.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="cs5.css">
-<style>
-
-/* Pody: black and white, the app's own dark screens carry the colour */
-.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:clamp(56px,9vh,104px)}
-.vs>div{border-top:1px solid currentColor;padding-top:14px}
-.vs b{display:block;font-size:clamp(64px,9vw,168px);font-weight:600;letter-spacing:-.05em;line-height:.85;margin:clamp(24px,4vh,48px) 0 10px}
-.vs .g{font-size:15px}
-.ans{color:var(--k)!important;font-weight:500;margin-top:14px!important}
-.tag-l{margin-top:clamp(96px,16vh,180px);font-size:clamp(40px,6.4vw,116px);font-weight:600;letter-spacing:-.045em;line-height:.9;margin-bottom:0}
-.tl{position:relative;margin-top:clamp(56px,9vh,104px)}
-.tl .ax{height:1px;background:var(--k)}
-.tl .hrs{display:flex;justify-content:space-between;margin-top:10px}
-.tl .ev{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));margin-top:36px;row-gap:28px}
-.tl .ev>div{border-left:1px solid var(--k);padding:0 0 0 12px;font-size:15px}
-.tl .ev b{display:block;font:500 12px/1.4 'Geist Mono',monospace;margin-bottom:8px}
-.team{--n:3;margin-top:clamp(72px,12vh,140px)}
-.duo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.duo2>div{border-top:1px solid currentColor;padding-top:14px}
-.duo2 b{display:block;font-size:var(--st);font-weight:500;letter-spacing:-.03em;line-height:1.04;margin:18px 0 10px}
-.duo2 p{margin:0;font-size:16px;max-width:40ch;color:#3d3d3d}
-.kept{--n:3;margin-top:clamp(56px,9vh,104px);max-width:900px}
-.dec{--n:4;margin-top:clamp(56px,9vh,104px)}
-.cr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:start}
-.cr .tb{grid-column:1/7}
-.cr .scr2{grid-column:8/13;--n:2}
-table.cost{width:100%;border-collapse:collapse;margin-top:28px}
-.cost th,.cost td{padding:16px 0;border-bottom:1px solid var(--l);text-align:left}
-.cost thead th{font:500 12px/1.4 'Geist Mono',monospace;border-bottom:1px solid var(--k)}
-.cost td{font-size:clamp(22px,2vw,32px);font-weight:500;letter-spacing:-.02em}
-.cost td:first-child{font-size:15px;font-weight:400;letter-spacing:0}
-.launch{padding-top:clamp(120px,20vh,240px)}
-.launch .ch-h{padding:0 var(--m)}
-.launch .run{--sh:min(70vh,680px);--runh:260vh}
-.outc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:0 var(--m) clamp(120px,20vh,220px)}
-.outc2>div{border-top:1px solid #fff;padding-top:14px}
-.outc2 b{display:block;font-size:var(--st);font-weight:500;letter-spacing:-.03em;line-height:1.04;margin-top:18px}
-.onb .run{--sh:min(60vh,600px);--runh:240vh}
-@media (max-width:1000px){.vs,.duo2,.outc2{grid-template-columns:1fr;gap:36px}.cr .tb,.cr .scr2{grid-column:1/13}.cr .scr2{margin-top:40px}.tl .ev{grid-template-columns:1fr}.tl .ev>div{grid-column:auto!important}}
-
-</style>
+<link rel="stylesheet" href="pody-kit.css">
+<link rel="stylesheet" href="pody-a.css">
+<link rel="stylesheet" href="pody-op.css">
 <script>
 window.CS = {
   no: '02 / 09', disc: 'UI/UX', title: 'Pody',
@@ -62,141 +27,140 @@ window.CS = {
 };
 </script>
 </head>
-<body>
-<!-- the opening · typography, on black -->
-<section class="hx ht dk" data-tone="dark" aria-labelledby="t">
-  <div class="top wipe" style="--d:.2s"><span>(02 / 09) UI/UX</span><span>48 hours · Istanbul · April 2026</span><span>One of 6 finalists</span></div>
-  <p class="sub wipe" style="--d:.45s">The last few hours of news, as a short podcast built around your topics.</p>
-  <ul class="facts wipe" style="--d:.6s"><li><span class="mono">Event</span>App Growth Championship hackathon</li><li><span class="mono">Role</span>UI/UX design and all creative</li></ul>
-  <div class="base"><div class="rl"></div><h1 id="t" data-fit data-split>Pody</h1></div>
+<body class="pody-a">
+<!-- OA · immersive product showcase: one black field, the product in it, the title set straight on the field -->
+<section class="hx pdo pdoA dk" data-tone="dark" aria-labelledby="t">
+  <div class="pin">
+    <div class="plane"><canvas class="owv" aria-hidden="true"></canvas>
+      <div class="top"><span class="ox"><span class="wipe" style="--d:.3s">(02 / 09) UI/UX</span></span><span class="ox"><span class="wipe" style="--d:.4s">48 hours · Istanbul · April 2026</span></span><span class="ox"><span class="wipe" style="--d:.5s">One of six finalist teams</span></span></div>
+      <p class="ds ox"><span class="wipe" style="--d:.8s">The last few hours of news, as a short podcast built around your topics.</span></p>
+      <div class="tl ox"><h1 id="t" data-split>Pody</h1></div>
+      <dl class="fx"><div class="ox"><div class="wipe" style="--d:.9s"><dt class="mono">Event</dt><dd>App Growth Championship hackathon</dd></div></div><div class="ox"><div class="wipe" style="--d:1s"><dt class="mono">Role</dt><dd>UI/UX design and all creative</dd></div></div></dl>
+    </div>
+    <div class="ph"><div><video id="opv" muted loop playsinline preload="none" poster="vid/pody-create.jpg" data-src="vid/pody-create.mp4" width="540" height="1170" aria-label="Pody: creating an episode, from a topic to listening"></video></div></div>
+  </div>
 </section>
 
 <main>
+<!-- the case study's own opening: the product on black, beside the sidebar. The opening above condenses into it,
+     and its one clip moves in with it (pody-op.js), so the picture never jumps. -->
+<div class="pa-cover" data-tone="dark" aria-hidden="true"><div class="ph"><div></div></div></div>
 
-<section id="c1" class="chap wrap" data-ch="The problem" data-no="01" data-tone="light">
-  <div class="ch-h"><span class="lab"><b>01</b> The problem</span><h2 class="st mk">What did I miss today?</h2><p class="cap">Busy 25–40-year-old professionals want the news, but not the hour it takes to scroll X and jump between news sites.</p></div>
-  <div class="vs"><div><span class="mono">Catching up today</span><b>≈ 1 hour</b><span class="g">of reading</span></div><div><span class="mono">With Pody</span><b>5 min</b><span class="g">of audio</span></div></div>
-  <div class="pts" style="--n:3;margin-top:clamp(72px,12vh,140px)">
-    <div><span class="n">01 · Problem</span><b>Information overload</b><p>More news than anyone can read, from dozens of sources.</p><p class="ans">→ Pody scans X and the web for you, and keeps only the last 6 hours.</p></div>
-    <div><span class="n">02 · Problem</span><b>Time scarcity</b><p>5 minutes in the car, not 45 for a podcast.</p><p class="ans">→ Episodes are 1, 3 or 5 minutes, made for your topic.</p></div>
-    <div><span class="n">03 · Problem</span><b>Reading fatigue</b><p>Keeping up feels like a job, not a habit.</p><p class="ans">→ You listen instead, with one voice or two.</p></div>
+<section id="c1" class="chap wrap" data-ch="Your news, your terms" data-no="01" data-tone="light">
+  <div class="ch-h"><span class="lab"><b>01</b> The product</span><h2 class="st mk">Your news, on your terms.</h2><p class="cap">Pody reads X, news sites and newsletters, then turns the last few hours into a short podcast about the topics you choose.</p><p class="pa-note mono">The interface shown includes post-hackathon design refinements.</p></div>
+  <dl class="pa-spec">
+    <div><dt class="mono">Length</dt><dd>1, 3 or 5 minutes</dd></div>
+    <div><dt class="mono">Format</dt><dd>One voice or two</dd></div>
+    <div><dt class="mono">Narrators</dt><dd>Academic, Storyteller, Skeptic, Sarcastic</dd></div>
+    <div><dt class="mono">Topics</dt><dd>Finance, Tech, Politics, Business, Sports, Science, Culture</dd></div>
+  </dl>
+  <div class="pa-me">
+    <p><span class="mono">My role</span><b>UI/UX designer in a team of four.</b> I designed the product experience and everything you see: onboarding, the create flow, the player, the narrator system, the logo and the App Store screenshots.</p>
+    <p class="lk"><a class="tag" href="https://apps.apple.com/app/id6762081414" target="_blank" rel="noopener">Pody on the App Store ↗</a><a class="tag ol" href="https://appgrowthchampionship.com/teams/upside" target="_blank" rel="noopener">UpSide at the championship ↗</a></p>
   </div>
-  <p class="tag-l mk">One tap. Your topics. Your voice.</p>
 </section>
 
-<section id="c2" class="chap wrap" data-ch="The hackathon" data-no="02" data-tone="light">
-  <div class="ch-h"><span class="lab"><b>02</b> The hackathon</span><h2 class="st mk">48 hours, from a blank page to the App Store</h2><p class="cap">20 teams, picked from 200+ applications, got one weekend in Istanbul to build a subscription app from scratch. Our team, Upside, met there as strangers.</p></div>
-  <div class="tl" aria-label="Timeline">
-    <div class="ax rule" data-draw></div>
-    <div class="hrs mono"><span>Hour 0</span><span>12</span><span>24</span><span>36</span><span>48</span></div>
-    <div class="ev">
-      <div style="grid-column:1/12"><b>Friday night</b>Brainstorming on site. First idea: microlearning.</div>
-      <div style="grid-column:20/31"><b>≈ Hour 20 · the pivot</b>We switch to news podcasts.</div>
-      <div style="grid-column:28/39;grid-row:2"><b>Design + build</b>Design and code in parallel.</div>
-      <div style="grid-column:38/49;grid-row:3"><b>Sunday afternoon</b>Submitted to the App Store.</div>
-    </div>
+<section id="c2" class="chap wrap" data-ch="The problem" data-no="02" data-tone="light">
+  <div class="ch-h"><span class="lab"><b>02</b> The problem</span><h2 class="st mk">Staying informed shouldn’t feel like work.</h2><p class="cap">Our audience was busy professionals, commuters and curious people who want to know what happened today, not spend their morning scrolling X and jumping between news sites.</p></div>
+  <div class="pa-rl">
+    <div class="r rd"><span class="mono k">Reading</span><div class="txt" aria-hidden="true"></div><p class="v"><b>Many sources</b><span class="mono">X, news sites, newsletters</span></p></div>
+    <div class="r ls"><span class="mono k">Listening</span><div class="au" aria-hidden="true"><canvas></canvas><div class="ru"></div></div><p class="v"><b>1 · 3 · 5 min</b><span class="mono">one episode, the length you pick</span></p></div>
+    <p class="mono nt">The three lengths are the app’s options. How long reading takes wasn’t measured.</p>
   </div>
-  <div class="pts team">
-    <div><span class="n">[ Growth ]</span><b>Öznur</b><p>Growth marketing</p></div>
-    <div><span class="n">[ iOS ]</span><b>Utku &amp; Doğancan</b><p>iOS developers</p></div>
-    <div><span class="n">[ Design ]</span><b>Melisa (me)</b><p>UI/UX and all creative</p></div>
+  <div class="pa-needs">
+    <span class="lab">Three needs, three answers</span>
+    <ol>
+      <li><span class="mono">01</span><b>Too much to read.</b><p>Pody does the reading and keeps only the last six hours.</p></li>
+      <li><span class="mono">02</span><b>Too little time.</b><p>Episodes are 1, 3 or 5 minutes, made for your topic.</p></li>
+      <li><span class="mono">03</span><b>Reading feels like work.</b><p>You listen instead, to one voice or a conversation.</p></li>
+    </ol>
   </div>
 </section>
 
 <section id="c3" class="chap wrap" data-ch="The pivot" data-no="03" data-tone="light">
-  <div class="ch-h"><span class="lab"><b>03</b> The pivot</span><h2 class="st mk">We started with microlearning</h2></div>
-  <div class="duo2">
-    <div><span class="mono">[ Hour 0 to 20 ]</span><b>A microlearning app</b><p>Short lessons on any subject, with a tutor and a level for each learner.</p></div>
-    <div><span class="mono">[ Why we pivoted ]</span><b>Mentors pushed back, and the market was full</b><p>So about 20 hours in, we pointed the same engine at the news.</p></div>
-  </div>
-  <span class="lab" style="margin-top:clamp(72px,12vh,140px)">What we kept from the first idea</span>
-  <div class="gal kept">
-    <figure><div class="phone rv"><img src="img/pody/c-tutor.jpg" alt="Choose your tutor" loading="lazy"></div><figcaption>Choose your tutor</figcaption></figure>
-    <figure><div class="phone rv"><img src="img/pody/c-level.jpg" alt="How well do you know this?" loading="lazy"></div><figcaption>How well do you know this?</figcaption></figure>
-    <figure><div class="phone rv"><img src="img/pody/debate.jpg" alt="Debate modes" loading="lazy"></div><figcaption>Debate modes</figcaption></figure>
-  </div>
-</section>
-
-<section id="c4" class="chap wrap" data-ch="Making a podcast" data-no="04" data-tone="light">
-  <div class="ch-h"><span class="lab"><b>04</b> Making a podcast</span><h2 class="st mk">From a topic to your ears</h2></div>
-  <div class="seq">
-    <div class="frame" aria-hidden="true"><div class="stack"><div class="phone"><img src="img/pody/c-category.jpg" alt="" style="object-fit:cover" loading="lazy"></div>
-<div class="phone"><img src="img/pody/c-time.jpg" alt="" style="object-fit:contain" loading="lazy"></div>
-<div class="phone"><img src="img/pody/c-level.jpg" alt="" style="object-fit:contain" loading="lazy"></div>
-<div class="phone"><img src="img/pody/c-format.jpg" alt="" style="object-fit:contain" loading="lazy"></div>
-<div class="phone"><img src="img/pody/c-tutor.jpg" alt="" style="object-fit:contain" loading="lazy"></div>
-<div class="phone"><img src="img/pody/c-generating.jpg" alt="" style="object-fit:contain" loading="lazy"></div>
-<div class="phone"><img src="img/pody/player.jpg" alt="" style="object-fit:cover" loading="lazy"></div></div></div>
-    <div class="steps"><div class="step"><span class="mono">01</span><b>Pick a topic</b><p>Describe your own, or open a category and pick a subtopic.</p><img class="inl phone" src="img/pody/c-category.jpg" alt="Step 01: Pick a topic" loading="lazy"></div>
-<div class="step"><span class="mono">02</span><b>Set the length</b><p>1, 3 or 5 minutes. 3 is marked as the sweet spot.</p><img class="inl phone" src="img/pody/c-time.jpg" alt="Step 02: Set the length" loading="lazy"></div>
-<div class="step"><span class="mono">03</span><b>Your level</b><p>New to this, know the basics, or expert.</p><img class="inl phone" src="img/pody/c-level.jpg" alt="Step 03: Your level" loading="lazy"></div>
-<div class="step"><span class="mono">04</span><b>One voice or two</b><p>Monologue for focus, dialogue for perspective.</p><img class="inl phone" src="img/pody/c-format.jpg" alt="Step 04: One voice or two" loading="lazy"></div>
-<div class="step"><span class="mono">05</span><b>Choose a narrator</b><p>Academic, Storyteller, Skeptic or Sarcastic.</p><img class="inl phone" src="img/pody/c-tutor.jpg" alt="Step 05: Choose a narrator" loading="lazy"></div>
-<div class="step"><span class="mono">06</span><b>Pody builds it</b><p>Researches the last 6 hours of X and the web, then writes and voices the script. Minimise it and it keeps going on Home.</p><img class="inl phone" src="img/pody/c-generating.jpg" alt="Step 06: Pody builds it" loading="lazy"></div>
-<div class="step"><span class="mono">07</span><b>Listen</b><p>Two voices, a live transcript, sources and tags.</p><img class="inl phone" src="img/pody/player.jpg" alt="Step 07: Listen" loading="lazy"></div></div>
-  </div>
-  <div class="pts dec">
-    <div><span class="n">01</span><b>A recommended answer</b><p>“Sweet Spot” marks the middle option.</p></div>
-    <div><span class="n">02</span><b>Next waits for a choice</b><p>Grey until you pick, then lime.</p></div>
-    <div><span class="n">03</span><b>Colour as personality</b><p>Each narrator keeps one colour everywhere.</p></div>
-    <div><span class="n">04</span><b>Never stuck waiting</b><p>Minimise generation and Home keeps the progress.</p></div>
-  </div>
-</section>
-
-<section id="c5" class="chap onb" data-ch="Onboarding" data-no="05" data-tone="light">
-  <div class="wrap"><div class="ch-h"><span class="lab"><b>05</b> Onboarding</span><h2 class="st mk">Three promises, then a few questions</h2></div>
-  <div class="pts" style="--n:4">
-    <div><span class="n">01</span><b>Three promises</b><p>Tailored news, a dialogue instead of a lecture, and listening that fits your routine.</p></div>
-    <div><span class="n">02</span><b>Sign in</b><p>Apple or Google, one tap.</p></div>
-    <div><span class="n">03</span><b>Seven questions</b><p>Topics, your frustration with the news, a default narrator and when you listen.</p></div>
-    <div><span class="n">04</span><b>Your feed is built</b><p>Scanning your topics, tuning the host’s tone, filtering the noise.</p></div>
-  </div></div>
-  <div class="run"><div class="pin"><div class="ttl"><span class="lab">My Figma onboarding frames, in order</span></div><div class="strip"><div class="phone"><img src="img/pody/onb-1.jpg" alt="Onboarding frame 1" loading="lazy"></div>
-<div class="phone"><img src="img/pody/onb-2.jpg" alt="Onboarding frame 2" loading="lazy"></div>
-<div class="phone"><img src="img/pody/onb-3.jpg" alt="Onboarding frame 3" loading="lazy"></div>
-<div class="phone"><img src="img/pody/login.jpg" alt="Onboarding frame 4" loading="lazy"></div>
-<div class="phone"><img src="img/pody/q-about.jpg" alt="Onboarding frame 5" loading="lazy"></div>
-<div class="phone"><img src="img/pody/q-identify.jpg" alt="Onboarding frame 6" loading="lazy"></div>
-<div class="phone"><img src="img/pody/q-topics.jpg" alt="Onboarding frame 7" loading="lazy"></div>
-<div class="phone"><img src="img/pody/q-frustration.jpg" alt="Onboarding frame 8" loading="lazy"></div>
-<div class="phone"><img src="img/pody/q-voice.jpg" alt="Onboarding frame 9" loading="lazy"></div>
-<div class="phone"><img src="img/pody/q-when.jpg" alt="Onboarding frame 10" loading="lazy"></div></div></div></div>
-</section>
-
-<section id="c6" class="chap wrap" data-ch="Listen &amp; debate" data-no="06" data-tone="light">
-  <div class="ch-h"><span class="lab"><b>06</b> Listen &amp; debate</span><h2 class="st mk">Read along, then argue back</h2><p class="cap">When an episode ends, Pody invites you to debate it out loud.</p></div>
-  <div class="gal" style="--n:3;max-width:960px">
-    <figure><div class="phone rv"><img src="img/pody/player.jpg" alt="Live transcript follows the voice" loading="lazy"></div><figcaption>Live transcript follows the voice</figcaption></figure>
-    <figure><div class="phone rv"><img src="img/pody/wrap.jpg" alt="Episode ends: share, save, up next" loading="lazy"></div><figcaption>Episode ends: share, save, up next</figcaption></figure>
-    <figure><div class="phone rv"><img src="img/pody/debate.jpg" alt="Live voice debate: pick a mode" loading="lazy"></div><figcaption>Live voice debate: pick a mode</figcaption></figure>
-  </div>
-</section>
-
-<section id="c7" class="chap wrap" data-ch="Credits" data-no="07" data-tone="light">
-  <div class="ch-h"><span class="lab"><b>07</b> Credits</span><h2 class="st mk">Every episode has a price tag</h2></div>
-  <div class="cr">
-    <div class="tb"><span class="mono">[ Token economics ]</span><h3 class="h3" style="margin-top:14px">Two voices cost more than one</h3>
-      <table class="cost"><thead><tr><th>Duration</th><th>Monolog</th><th>Dialog</th></tr></thead><tbody>
-      <tr><td>1 min</td><td>4 cr</td><td>8 cr</td></tr><tr><td>3 min</td><td>6 cr</td><td>17 cr</td></tr><tr><td>5 min</td><td>8 cr</td><td>25 cr</td></tr></tbody></table></div>
-    <div class="gal scr2">
-      <figure><div class="phone rv"><img src="img/pody/no-credits.jpg" alt="Credit packs" loading="lazy"></div><figcaption>Credit packs</figcaption></figure>
-      <figure><div class="phone rv"><img src="img/pody/paywall.jpg" alt="Subscription" loading="lazy"></div><figcaption>Subscription</figcaption></figure>
+  <div class="ch-h"><span class="lab"><b>03</b> The hackathon</span><h2 class="st mk">Twenty hours in, we changed direction.</h2><p class="cap">More than 200 teams applied to the App Growth Championship by Neon Apps and RevenueCat. Twenty were picked to build an app from scratch in 48 hours, in Istanbul, 10–12 April 2026.</p></div>
+  <div class="pa-hr" role="img" aria-label="The 48 hours: microlearning from hour 0, the pivot at about hour 20, submitted at hour 48">
+    <div class="ax" aria-hidden="true"><div class="tk"></div><i class="ln a"></i><i class="ln b"></i><i class="mk"></i><i class="dr"></i></div>
+    <div class="nm mono" aria-hidden="true"></div>
+    <div class="ms">
+      <div class="m0"><b class="mono">Hour 0 · Friday</b><span>Microlearning: short lessons with a tutor and a level for each learner.</span></div>
+      <div class="m1"><b class="mono">≈ Hour 20 · the pivot</b><span>Mentors pushed back, and microlearning apps were everywhere. We pointed the same engine at the news.</span></div>
+      <div class="m2"><b class="mono">Hour 48 · Sunday</b><span>Designed, built and sent to the App Store.</span></div>
     </div>
   </div>
+  <div class="pa-kept">
+    <p class="h3">The first idea didn’t go to waste. <span class="g">Three parts carried over and became core to Pody: choosing who explains, how much you already know, and debating what you heard.</span></p>
+  </div>
+  <div class="pa-team">
+    <div class="me"><span class="mono">Me · UI/UX</span><b>Melisa Ergani</b><p>Every screen and every visual, from the first wireframe to the App Store listing. I used Google Stitch to get first layouts down fast, then designed the final screens in Figma.</p></div>
+    <div><span class="mono">Growth &amp; marketing</span><b>Öznur Enli</b></div>
+    <div><span class="mono">iOS</span><b>Doğancan Akkuyu</b></div>
+    <div><span class="mono">iOS</span><b>Utku Gökçen</b></div>
+  </div>
 </section>
 
-<section id="c8" class="launch dark bleed" data-full data-ch="Launch" data-no="08" data-tone="dark">
-  <div class="ch-h"><span class="lab"><b>08</b> Launch</span><h2 class="st mk">Shipped on Sunday</h2><p class="cap g">The App Store screenshots I designed during the hackathon.</p></div>
-  <div class="run"><div class="pin"><div class="strip"><div><img src="img/pody/as-anywhere.jpg" alt="App Store screenshot: Your news. Anywhere you go." loading="lazy"></div>
-<div><img src="img/pody/as-breaking.jpg" alt="App Store screenshot: Breaking now. In your ears in minutes." loading="lazy"></div>
-<div><img src="img/pody/as-topics.jpg" alt="App Store screenshot: Your topics. Your tone. One tap." loading="lazy"></div>
-<div><img src="img/pody/as-voices.jpg" alt="App Store screenshot: One voice or two. You decide." loading="lazy"></div>
-<div><img src="img/pody/as-world.jpg" alt="App Store screenshot: What the world is listening to." loading="lazy"></div>
-<div><img src="img/pody/as-ready.jpg" alt="App Store screenshot: Your briefing is ready." loading="lazy"></div></div></div></div>
-  <div class="outc2"><div><span class="mono">[ Outcome ]</span><b>In the App Store within 48 hours</b></div><div><span class="mono">[ Result ]</span><b>One of 6 finalists from 200+ applications</b></div></div>
+<section id="c4" class="chap wrap" data-ch="Four narrators" data-no="04" data-tone="light">
+  <div class="ch-h"><span class="lab"><b>04</b> The narrators</span><h2 class="st mk">The same news. Four perspectives.</h2><p class="cap">The narrator sets an episode’s tone, pacing and vocabulary. You choose a default during onboarding and can switch for any episode. Each one keeps its own icon and colour across the app.</p></div>
+  <p class="pa-same mono"><span>Same topic: The Future of AI</span><span class="g">Open a narrator to see how they’d start. The sample lines were written for this page to show each style.</span></p>
+  <div class="pa-nar" id="paNar">
+    <article class="nc" style="--c:#9BB8E6" tabindex="0" role="button" aria-expanded="false" aria-labelledby="n1">
+      <div class="art" aria-hidden="true"></div>
+      <div class="tx"><span class="mono">01</span><h3 id="n1">Academic</h3><p class="d">Cited sources, structured.</p>
+        <blockquote>“Deep learning replaced hand-written rules with patterns learned from data. Here are the two papers that explain why that mattered.”</blockquote></div>
+    </article>
+    <article class="nc" style="--c:#C5D86D" tabindex="0" role="button" aria-expanded="false" aria-labelledby="n2">
+      <div class="art" aria-hidden="true"></div>
+      <div class="tx"><span class="mono">02</span><h3 id="n2">Storyteller</h3><p class="d">Narrative, drama, history.</p>
+        <blockquote>“In the 80s, AI was a rulebook. Then a few researchers asked a different question: what if the machine could learn on its own?”</blockquote></div>
+    </article>
+    <article class="nc" style="--c:#E39A7B" tabindex="0" role="button" aria-expanded="false" aria-labelledby="n3">
+      <div class="art" aria-hidden="true"></div>
+      <div class="tx"><span class="mono">03</span><h3 id="n3">Skeptic</h3><p class="d">Critical thinking, doubt.</p>
+        <blockquote>“Every decade calls its AI a breakthrough. So what is actually different this time, and who benefits from saying so?”</blockquote></div>
+    </article>
+    <article class="nc" style="--c:#E7B7C8" tabindex="0" role="button" aria-expanded="false" aria-labelledby="n4">
+      <div class="art" aria-hidden="true"></div>
+      <div class="tx"><span class="mono">04</span><h3 id="n4">Sarcastic</h3><p class="d">Witty, sharp, cynical.</p>
+        <blockquote>“Good news: computers can finally learn. Bad news: they learned it from us.”</blockquote></div>
+    </article>
+  </div>
+
+</section>
+
+<section id="c5" class="pa-prod dark" data-ch="The experience" data-no="05" data-tone="dark">
+  <div class="wrap"><div class="ch-h"><span class="lab"><b>05</b> The experience</span><h2 class="st mk">From a topic to an episode.</h2><p class="cap g">One journey, from the first question to the first episode. Scroll to play it.</p></div></div>
+  <div class="pa-pin"><div class="stage">
+    <ol class="steps" aria-label="Steps">
+      <li><span class="mono">01</span>Onboarding</li><li><span class="mono">02</span>Home</li><li><span class="mono">03</span>Topic</li><li><span class="mono">04</span>Length &amp; level</li>
+      <li><span class="mono">05</span>Voices &amp; narrator</li><li><span class="mono">06</span>Generating</li><li><span class="mono">07</span>Listening</li>
+    </ol>
+    <div class="ph"><div id="paPhone"></div></div>
+    <div class="why"><div class="cs" aria-live="polite">
+      <div><b>Five questions build the first feed.</b><p>Topics fill Home, and the narrator question sets your default. The refined flow drops a question nothing used.</p></div>
+      <div><b>Your topics, ready to play.</b><p>Home opens on trending episodes; making your own is always one tap away.</p></div>
+      <div><b>Describe it, or pick it.</b><p>Free text for anything specific; categories and regions for everything else.</p></div>
+      <div><b>A recommended answer.</b><p>“Sweet Spot” marks the middle option for both length and level, so there is always a safe choice.</p></div>
+      <div><b>One voice or two, then a narrator.</b><p>Monologue for a single deep dive, dialogue for a host-and-expert chat. Each narrator keeps its icon and colour.</p></div>
+      <div><b>Made for you, while you wait.</b><p>Generating keeps the topic, narrator and length in view while Pody researches and writes the episode.</p></div>
+      <div><b>Listen first, read if you like.</b><p>The waveform leads; the transcript shows one sentence at a time, with the full text a tap away. Word-by-word highlighting came in an update after launch.</p></div>
+    </div>
+    </div>
+  </div></div>
+</section>
+
+<section id="c6" class="pa-launch dark" data-ch="Outcome" data-no="06" data-tone="dark">
+  <div class="wrap"><div class="ch-h"><span class="lab"><b>06</b> Outcome</span><h2 class="st mk">Designed, built and submitted in 48 hours.</h2></div></div>
+  <div class="wrap pa-out">
+    <figure class="rv"><img src="img/pody/team-upside.jpg" alt="Team UpSide holding the App Growth Championship photo frame, 2026" loading="lazy" width="1600" height="901"><figcaption class="mono"><span>Team UpSide at the App Growth Championship, 2026</span><span>Photo: App Growth Championship</span></figcaption></figure>
+    <div class="row ach"><span class="lab">Result</span><p class="big mk">One of six finalist teams.</p></div>
+    <div class="row lnc"><span class="lab">Launch</span><div><p>On the last day, the jury picked six finalists from the twenty teams. Pody went live on the App Store on 23 April 2026, and during the Growth Lab that followed the team kept shipping: daily personal episodes and word-by-word highlighting.</p>
+      <p class="lk"><a class="tag lt" href="https://apps.apple.com/app/id6762081414" target="_blank" rel="noopener">Pody on the App Store ↗</a><a class="tag ol lt2" href="https://appgrowthchampionship.com/teams/upside" target="_blank" rel="noopener">UpSide at the championship ↗</a></p></div></div>
+  </div>
 </section>
 
 </main>
+
+
 
 <div class="hold-n" data-tone="light" data-full><a class="nextp" href="toyago.html" data-pp><span class="mono"><span>(Next) 03 / 09 · UI/UX</span><span>Previous · <u>PTT GençKart</u></span></span><span class="t">Toyago →</span></a></div>
 
@@ -216,7 +180,7 @@ window.CS = {
 
 <script type="module">
 import './cs5.js';
-
+import './pody-a.js';
 </script>
 </body>
 </html>
