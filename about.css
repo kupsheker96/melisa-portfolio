@@ -1,0 +1,62 @@
+/* About / CV explorations — shared layer on top of the V3 page system (pp.css) */
+.tag{display:inline-block;background:#000;color:#fff;border-radius:3px;padding:5px 9px;font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap;margin:0;text-decoration:none}
+.tag.w{background:#fff;color:#000}
+a.tag:hover,a.tag:focus-visible{background:#fff;color:#000;box-shadow:inset 0 0 0 1px #000}
+.k{color:var(--k)}.dark{background:#000;color:#fff}
+section{position:relative}
+
+
+/* the download action */
+.dl{display:inline-flex;align-items:center;gap:10px;font-weight:500;text-decoration:none;border:1px solid currentColor;border-radius:3px;padding:8px 12px;font-size:15px;white-space:nowrap}
+a.dl:hover{background:currentColor}a.dl:hover>*{color:#fff;mix-blend-mode:difference}
+.dl.off{opacity:.45;border-style:dashed;cursor:not-allowed}
+
+/* gates — a full-screen cover between sections */
+.gate{position:relative;height:200vh;margin-top:-100vh;z-index:6;pointer-events:none}
+.gate .gst{position:sticky;top:0;height:100vh;overflow:hidden}
+.gate canvas{display:block}
+@media (prefers-reduced-motion:reduce){.gate{display:none}}
+
+/* experience: shared behaviour of the expandable rows */
+.role .rh{width:100%;text-align:left;display:grid;align-items:baseline;cursor:pointer}
+.role .rd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.role.open .rd{grid-template-rows:1fr}
+.role .rd>.in{overflow:hidden;min-height:0}
+.role .pm{position:relative;width:14px;height:14px;justify-self:end}
+.role .pm::before,.role .pm::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:currentColor;transition:transform .45s var(--ease)}
+.role .pm::after{transform:rotate(90deg)}
+.role.open .pm::after{transform:rotate(0)}
+.tags{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tags li{border:1px solid currentColor;border-radius:3px;padding:4px 8px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.role .rd{transition:none}}
+
+/* footer: the homepage's */
+#foot{position:relative;height:195vh;margin-top:-100vh;z-index:5}
+#foot .fst{position:sticky;top:0;height:100vh;min-height:640px;background:#000;color:#fff;overflow:hidden}
+#fgl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+#foot .lbl{position:absolute;left:var(--m);top:22px;z-index:1}
+#foot .fl{position:absolute;left:var(--m);top:14vh;display:flex;flex-direction:column;gap:4px;font-size:clamp(26px,3vw,46px);font-weight:500;letter-spacing:-.015em;z-index:1}
+#foot .fl a{text-decoration:none;background:#000;border-radius:3px;padding:2px 8px;display:inline-block;width:max-content;color:#fff}
+#foot .fl a:hover,#foot .fl a:focus-visible{background:#fff;color:#000}
+#foot .meta{position:absolute;right:var(--m);top:22px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:13px;z-index:1}
+#foot .tag{background:#fff;color:#000}
+@media (max-width:760px){#foot .fl{top:16vh}}
+.foot-pad{height:100vh}
+
+/* the closing screen, under the rising footer */
+#nx{height:100vh;background:#fff;color:#000;position:relative}
+#nx a.go{position:absolute;left:var(--m);right:var(--m);top:30%;text-decoration:none;display:block}
+#nx a.go .t{display:block;font-size:clamp(56px,10vw,170px);font-weight:600;letter-spacing:-.04em;line-height:.86}
+#nx a.go .s{display:block;margin-top:22px;color:#7d7d7d;font-size:clamp(18px,1.55vw,24px)}
+#nx a.go:hover .t,#nx a.go:focus-visible .t{text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.08em}
+
+/* reveals (round 3): the incoming section's first screen, seen through a shape */
+.reveal{position:relative;z-index:7;height:200vh;margin-top:-200vh;pointer-events:none}
+.reveal.flow{margin-top:-100vh}
+.reveal.flow::before{content:"";position:absolute;left:0;right:0;top:100vh;height:100vh;background:var(--prev)}
+.rsticky{position:sticky;top:0;height:100vh;overflow:hidden}
+.rstage{position:absolute;inset:0;background:var(--bg,#fff);color:var(--fg,#000);will-change:clip-path,transform}
+.reveal .edge{position:absolute;opacity:0;pointer-events:none;background:var(--line,#000);z-index:2}
+.reveal[data-shape=split] .edge{left:0;right:0;height:1px;margin-top:-.5px;transform-origin:50% 50%;transform:scaleX(0)}
+.reveal[data-shape=wipe] .edge,.reveal[data-shape=slide] .edge{left:0;top:0;bottom:0;width:1px}
+@media (prefers-reduced-motion:reduce){.reveal .edge{display:none}}
